@@ -708,7 +708,8 @@ fn table_items(rows: &[Vec<Cell>]) -> Option<TableItems> {
     if is_factor_table(rows) {
         return None;
     }
-    // Semantic differential rows: a run of consecutive numbers 1..n inside the row.
+    // Semantic differential rows: a run of consecutive numbers inside the row, one number to a cell or several in one
+    // cell ("1   2   3   4   5   6   7"). A row whose numbers run down ("7 6 5 ... 1") is printed for a reversed item.
     let mut sd = Vec::new();
     let mut sd_points: Vec<i32> = Vec::new();
     for row in rows {
@@ -716,13 +717,26 @@ fn table_items(rows: &[Vec<Cell>]) -> Option<TableItems> {
         let nums: Vec<(usize, i32)> = cells
             .iter()
             .enumerate()
-            .filter_map(|(i, c)| c.parse::<i32>().ok().map(|v| (i, v)))
+            .flat_map(|(i, c)| {
+                let parts: Vec<i32> = c
+                    .split_whitespace()
+                    .map(|w| w.parse::<i32>())
+                    .collect::<Result<_, _>>()
+                    .unwrap_or_default();
+                if parts.len() == 1 || parts.len() >= 3 {
+                    parts.into_iter().map(|v| (i, v)).collect()
+                } else {
+                    Vec::new()
+                }
+            })
             .collect();
-        if nums.len() >= 3
-            && nums
-                .windows(2)
-                .all(|w| w[1].0 == w[0].0 + 1 && w[1].1 == w[0].1 + 1)
-        {
+        // Next to each other: the same cell or the next one.
+        let together = nums
+            .windows(2)
+            .all(|w| w[1].0 == w[0].0 || w[1].0 == w[0].0 + 1);
+        let up = nums.windows(2).all(|w| w[1].1 == w[0].1 + 1);
+        let down = nums.windows(2).all(|w| w[1].1 == w[0].1 - 1);
+        if nums.len() >= 3 && together && (up || down) {
             let first = nums[0].0;
             let last = nums[nums.len() - 1].0;
             let before: Vec<&String> = cells[..first].iter().collect();
@@ -743,11 +757,23 @@ fn table_items(rows: &[Vec<Cell>]) -> Option<TableItems> {
                 .find(|c| !c.is_empty())
                 .map(|s| s.to_string())
                 .unwrap_or_default();
-            sd_points = nums.iter().map(|n| n.1).collect();
+            let mut points: Vec<i32> = nums.iter().map(|n| n.1).collect();
+            points.sort_unstable();
+            sd_points = points;
             let n = number.unwrap_or(sd.len() as u32 + 1);
             let mut it = Item::new(n, "");
             it.left = Some(left);
             it.right = Some(right);
+            if down {
+                it.reverse = ReverseFlag {
+                    state: ReverseState::Suggested,
+                    reason: Some(format!(
+                        "the row prints its numbers from {} down to {}, as for a reversed item",
+                        nums[0].1,
+                        nums[nums.len() - 1].1
+                    )),
+                };
+            }
             sd.push(it);
         }
     }
@@ -1905,6 +1931,46 @@ pub fn map_development(dev: &mut DevelopmentRecord, items: &[Item]) {
 mod tests {
     use super::*;
     use crate::document::read_txt;
+
+    #[test]
+    fn a_semantic_differential_with_its_numbers_in_one_cell_is_read() {
+        use crate::document::{Block, Cell, Document, Paragraph};
+        let para = |t: &str| {
+            Block::Para(Paragraph {
+                text: t.into(),
+                bold: None,
+            })
+        };
+        let cell = |t: &str| Cell {
+            text: t.into(),
+            bold: None,
+        };
+        let row =
+            |n: &str, l: &str, nums: &str, r: &str| vec![cell(n), cell(l), cell(nums), cell(r)];
+        let doc = Document {
+            blocks: vec![
+                para("Kayak Feelings"),
+                para("Circle the number that shows how you feel when you paddle."),
+                Block::Table(vec![
+                    row("1.", "Calm", "1   2   3   4   5   6   7", "Tense"),
+                    row("2.", "Steady", "1   2   3   4   5   6   7", "Shaky"),
+                    row("3.", "Nervous", "7   6   5   4   3   2   1", "Relaxed"),
+                ]),
+                para("Recode: 3"),
+            ],
+        };
+        let r = import_document(&doc, "test.doc").remove(0);
+        let s = &r.scale;
+        assert_eq!(s.format, Format::SemanticDifferential);
+        assert_eq!(s.items.len(), 3, "{:?}", r.notes);
+        assert_eq!(s.response.points, 7);
+        assert_eq!(s.items[2].left.as_deref(), Some("Nervous"));
+        assert!(
+            s.items[2].reverse.is_reversed(),
+            "the recode line confirms the reversed row"
+        );
+        assert!(!s.items[0].reverse.is_reversed());
+    }
 
     #[test]
     fn the_same_items_under_new_prompts_are_one_scale() {

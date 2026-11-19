@@ -29,4 +29,4 @@ The source and any adapted-from source, in APA 7; the licence status and a permi
 
 ## Saving
 
-**Save** (Ctrl+S) saves to the library; a new scale asks where. **Save as** (Ctrl+Shift+S) saves a copy under a new name.
+**Save** (Ctrl+S) saves to the library. A scale not yet saved shows **Confirm and save…** instead, which asks where. **Save as** (Ctrl+Shift+S) saves a copy under a new name.

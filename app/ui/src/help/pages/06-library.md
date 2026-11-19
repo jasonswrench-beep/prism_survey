@@ -6,4 +6,4 @@ The library is a folder of `.pscale` files, by default **Prism Survey Library** 
 - **Tag**, **Format** and **Points** narrow the list. With a tag chosen, **Rename or merge this tag** renames it on every scale that has it; a name already in use merges the two.
 - A scale that is a variant of another says so under its title.
 
-Click a scale to open it. With a questionnaire open, **Add to questionnaire** beside a scale adds a copy of it.
+Click a scale to open it. With a questionnaire open, **Add to questionnaire** beside a scale adds a copy of it (on the Questionnaire tab the same button is called **Add**).

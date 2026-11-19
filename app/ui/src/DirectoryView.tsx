@@ -91,12 +91,14 @@ export function DirectoryView({
   onFindInArticle,
   onImportStored,
   onStartBlank,
+  say,
   fail,
 }: {
   initialEntry?: string | null;
   onFindInArticle: (e: Entry) => void;
   onImportStored: (e: Entry) => void;
   onStartBlank: (e: Entry) => void;
+  say: (t: string) => void;
   fail: (e: unknown) => void;
 }) {
   const [info, setInfo] = useState<Info | null>(null);
@@ -263,7 +265,10 @@ export function DirectoryView({
             <button
               className="small"
               onClick={() => {
-                navigator.clipboard.writeText(entry.sourceApa7).catch(() => {});
+                navigator.clipboard
+                  .writeText(entry.sourceApa7)
+                  .then(() => say('The reference is copied. Paste it where you need it.'))
+                  .catch(() => fail({ code: 'clipboard', message: 'The reference could not be copied to the clipboard.' }));
               }}
             >
               <Icon name="ui-copy" size={16} />

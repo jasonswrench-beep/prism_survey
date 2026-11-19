@@ -599,10 +599,21 @@ fn list_numbers(n: &[u32]) -> String {
     match n.len() {
         0 => String::new(),
         1 => n[0].to_string(),
+        2 => format!("{} and {}", n[0], n[1]),
         _ => {
             let s: Vec<String> = n.iter().map(|x| x.to_string()).collect();
             format!("{}, and {}", s[..s.len() - 1].join(", "), s[s.len() - 1])
         }
+    }
+}
+
+#[cfg(test)]
+mod list_tests {
+    #[test]
+    fn two_numbers_take_and_without_a_comma() {
+        assert_eq!(super::list_numbers(&[3]), "3");
+        assert_eq!(super::list_numbers(&[3, 5]), "3 and 5");
+        assert_eq!(super::list_numbers(&[3, 5, 7]), "3, 5, and 7");
     }
 }
 

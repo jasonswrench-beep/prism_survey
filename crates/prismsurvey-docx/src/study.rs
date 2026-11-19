@@ -8,7 +8,7 @@
 //! sources in APA 7 and any self-check findings still open).
 
 use super::{package, scale_body, Copy, ExportOptions, Exported, P};
-use prismsurvey_core::cover_letter::heading;
+use prismsurvey_core::cover_letter::{heading, placeholders};
 use prismsurvey_core::demographics::is_choice_line;
 use prismsurvey_core::study::{Part, Study, TitleMode};
 use prismsurvey_core::{LicenceStatus, SourcePlacement};
@@ -109,6 +109,31 @@ pub fn export_study(study: &Study, copy: Copy) -> Exported {
                 }
             }
             Part::CoverLetter { title, text } => {
+                // The templates mark what the researcher fills in with square brackets; say so when any are left.
+                let left = placeholders(&format!("{title}\n{text}"));
+                if !left.is_empty() {
+                    let shown: Vec<String> = left
+                        .iter()
+                        .take(4)
+                        .map(|p| {
+                            if p.chars().count() > 42 {
+                                format!("{}...]", p.chars().take(40).collect::<String>().trim_end())
+                            } else {
+                                p.clone()
+                            }
+                        })
+                        .collect();
+                    let more = if left.len() > 4 {
+                        format!(" and {} more", left.len() - 4)
+                    } else {
+                        String::new()
+                    };
+                    notes.push(format!(
+                        "The cover letter still has {} part(s) in square brackets to fill in, which print as they are: {}{more}.",
+                        left.len(),
+                        shown.join(", ")
+                    ));
+                }
                 if !title.trim().is_empty() {
                     body.push_str(&P::new("Heading1").text(title.trim()).keep_next().xml());
                 }
@@ -211,6 +236,31 @@ mod tests {
             text: "What is your age? ______\nWhat is your major? ______\nDo you supervise other employees?\n☐ Yes\n☐ No".into(),
         });
         st
+    }
+
+    #[test]
+    fn brackets_left_in_the_cover_letter_are_named_on_export() {
+        let mut st = study();
+        assert!(
+            !export_study(&st, Copy::Respondent)
+                .notes
+                .iter()
+                .any(|n| n.contains("square brackets")),
+            "a filled-in letter says nothing"
+        );
+        st.parts[0] = Part::CoverLetter {
+            title: "About this survey".into(),
+            text: "You are invited to [STUDY TITLE] by [RESEARCHER NAME].".into(),
+        };
+        let notes = export_study(&st, Copy::Respondent).notes;
+        let n = notes
+            .iter()
+            .find(|n| n.contains("square brackets"))
+            .expect("the export names the brackets");
+        assert!(
+            n.contains("2 part(s)") && n.contains("[STUDY TITLE], [RESEARCHER NAME]"),
+            "{n}"
+        );
     }
 
     #[test]
