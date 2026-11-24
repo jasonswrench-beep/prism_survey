@@ -31,7 +31,8 @@
 ## Phase 3
 
 - [ ] Make the answer keys: in the window, tick **Benchmark mode**, then for each article in the three article folders use **Find in an article…**, pick the right candidate (or outline the items), correct every field against the page, and save. Each save writes the article's key.
-- [ ] Run **Prism Survey Benchmark.bat** and read the totals against the targets.
+- [ ] List your article folders in `local-check\benchmark-folders.txt`, one to a line, then run **Prism Survey Benchmark.bat** and read the totals against the targets.
+- [ ] In the installed program, use **Find in an article…** on a PDF that closed 0.2.0 if you have one: the window stays open. The build session checked the release program with a made-up PDF whose font names an encoding the PDF library panics on (the one the `pdf.rs` test makes; it is not a file in the repository): 0.2.0 closed, the fixed program went on.
 - [ ] Try a phone photo of a printed measure (.jpg) with **Find in an article…**.
 - [ ] Check that text recognition works on this computer's Windows language (Settings, Time and language, Language: the OCR language pack).
 

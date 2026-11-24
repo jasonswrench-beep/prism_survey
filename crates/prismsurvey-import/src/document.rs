@@ -154,17 +154,44 @@ impl ParaBuilder {
     }
 }
 
+/// The most a .docx's text may unpack to. A long book is a few megabytes; a crafted file can unpack to more than the
+/// computer's memory.
+const MAX_DOCUMENT_XML: u64 = 200 * 1024 * 1024;
+
+/// The text of `word/document.xml`, refused above `limit` bytes whether the file says it is that large or only turns
+/// out to be.
+fn document_xml(bytes: &[u8], limit: u64) -> Result<String, ReadError> {
+    let docx = |e: String| ReadError::Docx(e);
+    let too_large = || {
+        ReadError::Docx(format!(
+            "its text unpacks to more than {} MB, which is too large to be a scale or a questionnaire",
+            limit / (1024 * 1024)
+        ))
+    };
+    let mut zip =
+        zip::ZipArchive::new(std::io::Cursor::new(bytes)).map_err(|e| docx(e.to_string()))?;
+    let entry = zip
+        .by_name("word/document.xml")
+        .map_err(|e| docx(e.to_string()))?;
+    if entry.size() > limit {
+        return Err(too_large());
+    }
+    let mut raw = Vec::new();
+    entry
+        .take(limit + 1)
+        .read_to_end(&mut raw)
+        .map_err(|e| docx(e.to_string()))?;
+    if raw.len() as u64 > limit {
+        return Err(too_large());
+    }
+    String::from_utf8(raw).map_err(|e| docx(e.to_string()))
+}
+
 /// Reads `word/document.xml`: paragraphs, runs (bold or not), tabs, breaks and tables. A table inside a table is read
 /// into its cell as text.
 pub fn read_docx(bytes: &[u8]) -> Result<Document, ReadError> {
     use quick_xml::events::Event;
-    let mut zip = zip::ZipArchive::new(std::io::Cursor::new(bytes))
-        .map_err(|e| ReadError::Docx(e.to_string()))?;
-    let mut xml = String::new();
-    zip.by_name("word/document.xml")
-        .map_err(|e| ReadError::Docx(e.to_string()))?
-        .read_to_string(&mut xml)
-        .map_err(|e| ReadError::Docx(e.to_string()))?;
+    let xml = document_xml(bytes, MAX_DOCUMENT_XML)?;
     let mut reader = quick_xml::Reader::from_str(&xml);
     let mut blocks = Vec::new();
     // Table stack: each level holds rows, the current row's cells, and the current cell's paragraphs.
@@ -895,6 +922,48 @@ fn blocks_from_word_chars(chars: &[WordChar]) -> Document {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A .docx holding nothing but its text.
+    fn docx_of(xml: &[u8]) -> Vec<u8> {
+        use std::io::Write;
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        z.start_file(
+            "word/document.xml",
+            zip::write::SimpleFileOptions::default()
+                .compression_method(zip::CompressionMethod::Deflated),
+        )
+        .unwrap();
+        z.write_all(xml).unwrap();
+        z.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn a_docx_that_says_its_text_is_huge_is_refused() {
+        let mut bytes = docx_of(b"<w:document><w:body><w:p/></w:body></w:document>");
+        // The uncompressed size sits 24 bytes into the central directory's record of the file.
+        let at = bytes
+            .windows(4)
+            .position(|w| w == b"PK\x01\x02")
+            .expect("the central directory")
+            + 24;
+        bytes[at..at + 4].copy_from_slice(&0xF000_0000u32.to_le_bytes());
+        let e = read_docx(&bytes).unwrap_err().to_string();
+        assert!(e.contains("more than 200 MB"), "{e}");
+    }
+
+    #[test]
+    fn a_docx_whose_text_turns_out_larger_than_it_says_is_refused() {
+        let limit = 1024 * 1024;
+        let mut bytes = docx_of(&vec![b' '; limit as usize * 3]);
+        for (mark, offset) in [(b"PK\x01\x02", 24), (b"PK\x03\x04", 22)] {
+            let at = bytes.windows(4).position(|w| w == mark).unwrap() + offset;
+            bytes[at..at + 4].copy_from_slice(&100u32.to_le_bytes());
+        }
+        // Refused either by the zip reader or by the limit; never unpacked past it.
+        assert!(document_xml(&bytes, limit).is_err());
+        assert!(document_xml(&docx_of(&vec![b' '; limit as usize + 1]), limit).is_err());
+        assert!(document_xml(&docx_of(&vec![b' '; limit as usize]), limit).is_ok());
+    }
 
     /// Word text for tests: "~" stands for a row-end mark, "*x*" spans are bold.
     fn chars(s: &str) -> Vec<WordChar> {

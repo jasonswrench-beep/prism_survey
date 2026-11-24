@@ -158,8 +158,7 @@
             "summary": "Practice scale made for Prism Survey"
           }
         ]
-      },
-      "library_path": "C:/Dev/PrismSurvey/.claude/worktrees/restyle-window-d3069a/samples\\Campus Belonging Scale (Practice).pscale"
+      }
     },
     {
       "kind": "scale",
@@ -280,8 +279,7 @@
             "summary": "Practice scale made for Prism Survey"
           }
         ]
-      },
-      "library_path": "C:/Dev/PrismSurvey/.claude/worktrees/restyle-window-d3069a/samples\\Weekend Plans Scale (Practice).pscale"
+      }
     },
     {
       "kind": "section",
@@ -433,8 +431,7 @@
             "summary": "Practice scale made for Prism Survey"
           }
         ]
-      },
-      "library_path": "C:/Dev/PrismSurvey/.claude/worktrees/restyle-window-d3069a/samples\\Study Habits Scale (Practice).pscale"
+      }
     },
     {
       "kind": "section",

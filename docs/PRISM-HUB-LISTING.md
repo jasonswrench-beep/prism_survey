@@ -1,6 +1,6 @@
 # Prism Hub listing (draft)
 
-Prism Survey is listed in Prism Hub like its siblings. The listing lives in the hub's repository (`C:\Dev\OpenStage-Hub`, brand folder `brands/prism`), not here, and a hub installs only signed releases whose SHA-256 matches the signed catalog. This page holds the entry to add there once the first signed release exists; nothing in the hub has been changed.
+Prism Survey is listed in Prism Hub like its siblings. The listing lives in the hub's repository (OpenStage-Hub, brand folder `brands/prism`), not here, and a hub installs only signed releases whose SHA-256 matches the signed catalog. This page holds the entry to add there once the first signed release exists; nothing in the hub has been changed.
 
 ## Entry for `brands/prism/apps.json`
 

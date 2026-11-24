@@ -43,3 +43,17 @@ fn main() {
         .run(tauri::generate_context!())
         .expect("Prism Survey could not start its window");
 }
+
+#[cfg(test)]
+mod tests {
+    /// Tests always unwind, whatever the profile says, so the setting itself is checked: with it, a PDF that makes the
+    /// reader panic closes the window and anything unsaved is lost.
+    #[test]
+    fn the_shipped_program_lets_a_panic_be_caught() {
+        let manifest = include_str!("../Cargo.toml");
+        for line in manifest.lines().map(|l| l.split('#').next().unwrap_or("")) {
+            let line: String = line.chars().filter(|c| !c.is_whitespace()).collect();
+            assert!(!line.contains("panic="), "a release profile sets how panics end: {line}");
+        }
+    }
+}

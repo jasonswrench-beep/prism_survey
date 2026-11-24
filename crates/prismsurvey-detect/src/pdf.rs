@@ -485,6 +485,55 @@ mod tests {
         }
     }
 
+    /// A one-page PDF whose font names an encoding the PDF library panics on.
+    fn pdf_with_a_bad_font() -> Vec<u8> {
+        let text = "BT /F1 12 Tf 72 700 Td (Kayak feelings) Tj ET";
+        let objects = [
+            "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_string(),
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>".to_string(),
+            format!("<< /Length {} >>\nstream\n{text}\nendstream", text.len()),
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /NoSuchEncoding >>".to_string(),
+        ];
+        let mut out = b"%PDF-1.4\n".to_vec();
+        let mut at = Vec::new();
+        for (i, o) in objects.iter().enumerate() {
+            at.push(out.len());
+            out.extend(format!("{} 0 obj\n{o}\nendobj\n", i + 1).bytes());
+        }
+        let xref = out.len();
+        out.extend(format!("xref\n0 {}\n0000000000 65535 f \n", at.len() + 1).bytes());
+        for a in &at {
+            out.extend(format!("{a:010} 00000 n \n").bytes());
+        }
+        out.extend(
+            format!(
+                "trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n",
+                at.len() + 1
+            )
+            .bytes(),
+        );
+        out
+    }
+
+    #[test]
+    fn a_panic_inside_the_pdf_library_is_a_failed_page() {
+        let bytes = pdf_with_a_bad_font();
+        // The library really does panic on it; a library version that stops doing so needs another file here.
+        let doc = Document::load_mem(&bytes).unwrap();
+        let direct = std::thread::spawn(move || {
+            let mut c = Collector::default();
+            let _ = pdf_extract::output_doc_page(&doc, &mut c, 1);
+        });
+        assert!(
+            direct.join().is_err(),
+            "this file no longer makes the library panic"
+        );
+        let pages = read_text_layer(&bytes).unwrap();
+        assert_eq!(pages.len(), 1);
+        assert!(pages[0].failed);
+    }
+
     #[test]
     fn ordinary_text_is_not_garbled() {
         let words: Vec<Word> = "the scale of the measure is in the appendix and the items are listed with the anchors for each".split(' ').map(w).collect();

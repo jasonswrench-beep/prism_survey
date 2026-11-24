@@ -162,7 +162,7 @@ pub struct Api {
 }
 
 /// Where add-ons are looked for, in order: the person's add-ons folder, beside the program (the installer puts them
-/// there), and the repository's own folder when running from source.
+/// there), and the repository's own folder in a development build.
 fn addon_folders(config: &Path) -> Vec<PathBuf> {
     let mut v = vec![config.join("Add-ons")];
     if let Ok(exe) = std::env::current_exe() {
@@ -171,12 +171,14 @@ fn addon_folders(config: &Path) -> Vec<PathBuf> {
             v.push(dir.join("resources").join("addons"));
         }
     }
+    #[cfg(debug_assertions)]
     v.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../addons"));
     v
 }
 
 /// Where the practice scales and the sample questionnaire are (decision 80): beside the program (the installer puts
-/// them there), else the repository's own folder when running from source.
+/// them there), else the repository's own folder in a development build. A release build never looks in the folder it
+/// was built in: the folder's name would be in the program, and anyone could make a folder of that name.
 fn samples_folder() -> Option<PathBuf> {
     let mut v = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
@@ -185,6 +187,7 @@ fn samples_folder() -> Option<PathBuf> {
             v.push(dir.join("resources").join("samples"));
         }
     }
+    #[cfg(debug_assertions)]
     v.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../samples"));
     v.into_iter().find(|d| d.is_dir())
 }
@@ -1240,7 +1243,7 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
-            .all(|p| p.get("libraryPath").is_none()));
+            .all(|p| p.get("library_path").is_none()));
         let out = dir.path().join("sample.docx");
         api.call(
             "study.export",

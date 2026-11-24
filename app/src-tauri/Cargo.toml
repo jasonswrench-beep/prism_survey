@@ -30,8 +30,9 @@ semver = "1"
 tauri = { version = "2", features = ["test"] }
 tiny_http = "0.12"
 
+# Panics must unwind here: the PDF reader and renderer catch them (a damaged PDF is a message, never a crash), and
+# `panic = "abort"` would turn every one of them into the window closing. main.rs tests that it stays out.
 [profile.release]
 lto = "thin"
 codegen-units = 1
-panic = "abort"
 strip = true

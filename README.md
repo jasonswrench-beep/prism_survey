@@ -41,7 +41,7 @@ Double-click:
 - **Prism Survey Import Check.bat**: choose a folder of stored scales; for each one it writes the `.pscale` file, a respondent copy and a researcher copy in Word, and one report, under `Documents\Prism Survey Import Check`. Set the researcher copies beside your originals.
 - **RUN PRISM SURVEY.bat**: starts the window from the source.
 - **TEST PRISM SURVEY.bat**: runs every automatic check.
-- **Prism Survey Benchmark.bat**: runs detection over the benchmark folders and compares it with the answer keys made in benchmark mode.
+- **Prism Survey Benchmark.bat**: runs detection over folders of articles (dropped on it, or listed in `local-check\benchmark-folders.txt`, which is never committed) and compares it with the answer keys made in benchmark mode.
 - **BUILD PRISM SURVEY INSTALLER.bat**: builds the Windows installer (unsigned) into `app\src-tauri\target\release\bundle\nsis`, with its SHA-256 and the tag it was built from beside it. It builds only from a tagged commit with nothing uncommitted. A signed build is described at the top of `app\BUILD-INSTALLER.ps1`.
 
 You need Rust (1.92 or newer) and Node.js.
