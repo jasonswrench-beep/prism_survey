@@ -3,7 +3,7 @@
 // installing is a second step that needs their go-ahead.
 
 import { useEffect, useMemo, useState } from 'react';
-import { call, errorText, inTauri } from './bridge';
+import { askYesNo, call, errorText, inTauri } from './bridge';
 import { PAGES, search } from './help';
 import { Markdown } from './help/markdown';
 import { progressPercent, readPrefs, writePrefs } from './updates';
@@ -64,7 +64,7 @@ function UpdatesPanel({ unsaved }: { unsaved: boolean }) {
   }
 
   async function install(back: boolean) {
-    if (unsaved && !window.confirm('Some work is not saved. Installing closes Prism Survey. Install anyway?')) return;
+    if (unsaved && !(await askYesNo('Some work is not saved. Installing closes Prism Survey. Install anyway?', 'Install anyway', 'Not now'))) return;
     setError(null);
     setPhase('installing');
     let stop: (() => void) | undefined;

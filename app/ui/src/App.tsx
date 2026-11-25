@@ -3,8 +3,9 @@
 // confirm screen comes with journal article detection in phase 3.
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { call, errorText, inTauri, pickFile, pickFolder, pickSave } from './bridge';
+import { askYesNo, call, errorText, inTauri, pickFile, pickFolder, pickSave } from './bridge';
 import { HelpView } from './HelpView';
+import { keepOneLine, oneLine, provenanceText } from './wording';
 import { dailyCheckDue, readPrefs, writePrefs } from './updates';
 import type {
   AnchorSet,
@@ -234,7 +235,7 @@ export function App() {
     setView('variant');
   }
 
-  const confirmDiscard = () => !dirty || window.confirm('This scale has changes that are not saved. Leave them?');
+  const confirmDiscard = async () => !dirty || (await askYesNo('This scale has changes that are not saved. Leave them?', 'Leave them', 'Stay'));
 
   const load = (s: Scale, p: string | null, n: string[], isDirty: boolean) => {
     setEditingPart(null);
@@ -273,7 +274,7 @@ export function App() {
   }
 
   async function newScale(format: Format, entry?: Entry) {
-    if (!confirmDiscard()) return;
+    if (!(await confirmDiscard())) return;
     try {
       load(await linkEntry(await call<Scale>('scale.new', { format }), entry), null, [], true);
       say(`New ${FORMAT_LABEL[format]} scale from the blank template.`);
@@ -283,7 +284,7 @@ export function App() {
   }
 
   async function importFile(entry?: Entry) {
-    if (!confirmDiscard()) return;
+    if (!(await confirmDiscard())) return;
     const p = await pickFile('Import a stored scale', ['doc', 'docx', 'txt'], 'Stored scales');
     if (!p) return;
     try {
@@ -299,7 +300,7 @@ export function App() {
   }
 
   async function findInArticle(entry?: Entry) {
-    if (!confirmDiscard()) return;
+    if (!(await confirmDiscard())) return;
     const p = await pickFile('Find a measure in a journal article', ['pdf', 'png', 'jpg', 'jpeg'], 'Articles and page pictures');
     if (!p) return;
     say('Reading the article. Scanned pages are read by text recognition, which takes a little while…');
@@ -336,7 +337,7 @@ export function App() {
     if (!article) return;
     try {
       const s = await call<Scale>('article.parseRegion', { path: article.path, page, region });
-      if (window.confirm(`Replace the fields with the ${s.items.length} item(s) read inside the outline?`)) {
+      if (await askYesNo(`Replace the fields with the ${s.items.length} item(s) read inside the outline?`, 'Replace them', 'Keep the fields')) {
         setScale(s);
         setDirty(true);
         say('Read again from the outline. Check every field.');
@@ -362,10 +363,11 @@ export function App() {
     setStudyDirty(true);
   };
 
-  const confirmStudyDiscard = () => !study || !studyDirty || window.confirm('The open questionnaire has changes that are not saved. Leave them?');
+  const confirmStudyDiscard = async () =>
+    !study || !studyDirty || (await askYesNo('The open questionnaire has changes that are not saved. Leave them?', 'Leave them', 'Stay'));
 
   async function newStudy() {
-    if (!confirmStudyDiscard()) return;
+    if (!(await confirmStudyDiscard())) return;
     try {
       setStudy(await call<Study>('study.new', { title: 'New questionnaire' }));
       setStudyPath(null);
@@ -378,7 +380,7 @@ export function App() {
   }
 
   async function openStudy() {
-    if (!confirmStudyDiscard()) return;
+    if (!(await confirmStudyDiscard())) return;
     const p = await pickFile('Open a questionnaire', ['pstudy'], 'Prism Survey questionnaires');
     if (!p) return;
     try {
@@ -394,7 +396,7 @@ export function App() {
 
   /// The sample questionnaire opens as a new, unsaved copy, so saving asks where to keep it.
   async function openSample(p: string) {
-    if (!confirmStudyDiscard()) return;
+    if (!(await confirmStudyDiscard())) return;
     try {
       setStudy(await call<Study>('study.open', { path: p }));
       setStudyPath(null);
@@ -452,7 +454,7 @@ export function App() {
     if (!p) return [];
     try {
       const reports = await call<ImportReport[]>('scale.import', { path: p });
-      if (reports.length > 1) say(`The file held ${reports.length} scales; all were added. Check each one with Edit.`);
+      if (reports.length > 1) say(`The file held ${reports.length} scales; all were added. Open each one to check it.`);
       return reports.map((r) => r.scale);
     } catch (e) {
       fail(e);
@@ -460,8 +462,8 @@ export function App() {
     }
   }
 
-  function editStudyScale(sc: Scale, index: number) {
-    if (!confirmDiscard()) return;
+  async function editStudyScale(sc: Scale, index: number) {
+    if (!(await confirmDiscard())) return;
     load(sc, null, [], false);
     setEditingPart(index);
     setView('scale');
@@ -502,7 +504,7 @@ export function App() {
   }
 
   async function openFile(p?: string) {
-    if (!confirmDiscard()) return;
+    if (!(await confirmDiscard())) return;
     const file = p ?? (await pickFile('Open a scale', ['pscale'], 'Prism Survey scales'));
     if (!file) return;
     try {
@@ -883,6 +885,7 @@ export function App() {
               onFindInArticle={(e) => findInArticle(e)}
               onImportStored={(e) => importFile(e)}
               onStartBlank={(e) => newScale('likertBlankLine', e)}
+              say={say}
               fail={fail}
             />
           ) : view === 'study' ? (
@@ -901,6 +904,7 @@ export function App() {
                 setDirectoryEntry(id);
                 setView('directory');
               }}
+              say={say}
               fail={fail}
             />
           ) : article && showCandidates ? (
@@ -938,8 +942,15 @@ export function App() {
         ) : (
           !status && (view === 'study' && study ? !studyDirty : !!scale && !dirty) && <Icon name="st-saved" size={16} />
         )}
-        {status?.text ??
-          (view === 'study' && study ? (studyDirty ? 'The questionnaire is not saved.' : 'The questionnaire is saved.') : scale ? (dirty ? 'Not saved.' : 'Saved.') : 'Ready.')}
+        {status?.kind === 'error' ? (
+          // An error says so in words, not only by its color and an icon screen readers skip.
+          <span>
+            <strong>Error:</strong> {status.text}
+          </span>
+        ) : (
+          (status?.text ??
+            (view === 'study' && study ? (studyDirty ? 'The questionnaire is not saved.' : 'The questionnaire is saved.') : scale ? (dirty ? 'Not saved.' : 'Saved.') : 'Ready.'))
+        )}
       </footer>
     </div>
   );
@@ -1135,6 +1146,14 @@ function SelfCheck({ scale, findings, notes, edit, fail }: { scale: Scale; findi
   const published = findings.filter((f) => f.status === 'published');
   const corrected = notes.filter((n) => n.handling === 'corrected');
 
+  /// Escape closes an open box under a finding and puts focus back on the button that opened it.
+  function closeBox(e: React.KeyboardEvent, opener: string) {
+    e.stopPropagation();
+    setNoting(null);
+    setDismissing(null);
+    setTimeout(() => document.getElementById(opener)?.focus(), 0);
+  }
+
   function startNote(key: string) {
     setNoting(noting === key ? null : key);
     setDismissing(null);
@@ -1217,17 +1236,17 @@ function SelfCheck({ scale, findings, notes, edit, fail }: { scale: Scale; findi
                 <Icon name="ui-check" size={16} />
                 Keep as it is
               </button>
-              <button className="small" onClick={() => { setDismissing(dismissing === f.key ? null : f.key); setNoting(null); }} aria-expanded={dismissing === f.key}>
+              <button id={`open-dismiss-${f.key}`} className="small" onClick={() => { setDismissing(dismissing === f.key ? null : f.key); setNoting(null); }} aria-expanded={dismissing === f.key}>
                 <Icon name="chk-dismiss" size={16} />
                 Does not apply…
               </button>
-              <button className="small" onClick={() => startNote(f.key)} aria-expanded={noting === f.key}>
+              <button id={`open-note-${f.key}`} className="small" onClick={() => startNote(f.key)} aria-expanded={noting === f.key}>
                 <Icon name="chk-published" size={16} />
                 As published…
               </button>
             </div>
             {noting === f.key && (
-              <div className="note-form">
+              <div className="note-form" onKeyDown={(e) => e.key === 'Escape' && closeBox(e, `open-note-${f.key}`)}>
                 <div className="row">
                   <label className="field grow">
                     <span className="field-label">What the original publication says</span>
@@ -1254,7 +1273,7 @@ function SelfCheck({ scale, findings, notes, edit, fail }: { scale: Scale; findi
               </div>
             )}
             {dismissing === f.key && (
-              <div className="row">
+              <div className="row" onKeyDown={(e) => e.key === 'Escape' && closeBox(e, `open-dismiss-${f.key}`)}>
                 <label className="field">
                   <span className="field-label">Why it does not apply (kept with the scale)</span>
                   <input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && reason.trim() && decide(f.key, 'dismissed', reason)} />
@@ -1443,12 +1462,12 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
   }
   /// Sets how many item rows the scale has: empty rows are added at the end, or rows are taken from the end. Rows that
   /// would go and have text are only taken after the person agrees.
-  function setItemCount(raw: string) {
+  async function setItemCount(raw: string) {
     setCountDraft(null);
     const n = parseInt(raw, 10);
     if (!Number.isFinite(n) || n < 0 || n === scale.items.length) return;
     const going = scale.items.slice(n).filter((it) => it.text.trim() || (it.left ?? '').trim() || (it.right ?? '').trim());
-    if (going.length && !window.confirm(`Items ${going.map((it) => it.number).join(', ')} have text. Remove them?`)) return;
+    if (going.length && !(await askYesNo(`Items ${going.map((it) => it.number).join(', ')} have text. Remove them?`, 'Remove them', 'Keep them'))) return;
     edit((s) => {
       const items = s.items.slice(0, n);
       while (items.length < n) items.push({ number: 0, text: '', reverse: { state: 'notReversed' }, ...(sd ? { left: '', right: '' } : {}) });
@@ -1496,7 +1515,7 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
       const merged: Item = { ...a, text: `${a.text} ${b.text}`.trim() };
       return { ...s, items: renumber([...s.items.slice(0, i), merged, ...s.items.slice(i + 2)]) };
     });
-  const splitAt = (i: number, input: HTMLInputElement | null) =>
+  const splitAt = (i: number, input: HTMLTextAreaElement | null) =>
     edit((s) => {
       const it = s.items[i];
       const at = input?.selectionStart ?? Math.floor(it.text.length / 2);
@@ -1516,7 +1535,7 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
       return { ...s, items: renumber(items) };
     });
 
-  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const inputs = useRef<(HTMLTextAreaElement | null)[]>([]);
   const statedRange = scale.scoreRange.stated;
 
   return (
@@ -1529,7 +1548,7 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
           <ul>
             {lowConfidence.map((p) => (
               <li key={'p' + p.field}>
-                <strong>{p.field}</strong>: found by {p.rule ?? 'a guess'} ({Math.round(p.confidence * 100)}% sure)
+                <strong>{p.field}</strong>: {provenanceText(p.rule)} ({Math.round(p.confidence * 100)}% sure)
               </li>
             ))}
             {notes.map((n, i) => (
@@ -1649,13 +1668,16 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
               <th scope="row">Label</th>
               {scale.response.labels.map((l, i) => (
                 <td key={i}>
-                  <input
+                  <textarea
+                    className="oneline"
+                    rows={1}
                     aria-label={`Label of point ${i + 1}`}
                     value={l ?? ''}
+                    onKeyDown={keepOneLine}
                     onChange={(e) =>
                       edit((s) => ({
                         ...s,
-                        response: { ...s.response, anchorSet: 'custom', labels: s.response.labels.map((x, k) => (k === i ? e.target.value || null : x)) },
+                        response: { ...s.response, anchorSet: 'custom', labels: s.response.labels.map((x, k) => (k === i ? oneLine(e.target.value) || null : x)) },
                       }))
                     }
                   />
@@ -1769,7 +1791,9 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
                     </>
                   ) : (
                     <td>
-                      <input
+                      <textarea
+                        className="oneline"
+                        rows={1}
                         ref={(el) => {
                           inputs.current[i] = el;
                         }}
@@ -1777,7 +1801,8 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
                         id={fieldId(`item:${it.number}`)}
                         onFocus={() => onFocusField?.(`item:${it.number}`)}
                         value={it.text}
-                        onChange={(e) => setItem(i, { text: e.target.value })}
+                        onKeyDown={keepOneLine}
+                        onChange={(e) => setItem(i, { text: oneLine(e.target.value) })}
                       />
                       {changed && (
                         <span className="badge" title={`Source text: ${it.sourceText}`}>

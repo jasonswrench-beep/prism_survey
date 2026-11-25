@@ -615,9 +615,11 @@ textarea:disabled {
   color: var(--muted);
   cursor: not-allowed;
 }
+/* Hints must read at 4.5 to 1 like any other text; --faint is for lines and borders only. */
 input::placeholder,
 textarea::placeholder {
-  color: var(--faint);
+  color: var(--muted);
+  opacity: 1;
 }
 input[type='checkbox'],
 input[type='radio'] {
@@ -868,7 +870,8 @@ tr.lead-in td {
 .panel:has(> table.items) {
   overflow-x: auto;
 }
-table.items td > input {
+table.items td > input,
+table.items td > textarea {
   min-width: 11em;
 }
 table.items select {
@@ -1069,7 +1072,7 @@ table.items select {
 }
 .drag-handle {
   cursor: grab;
-  color: var(--faint);
+  color: var(--muted);
 }
 .suggestions {
   list-style: none;
@@ -1660,6 +1663,65 @@ table.items select {
 }
 
 /* ---- Windows high contrast and other forced colors: borders and the system highlight carry what fills did ---- */
+/* Very narrow windows (about 400 percent zoom): the page never scrolls sideways. The items table folds into one block
+   per item; the points table keeps its grid and scrolls inside its own box, as a table of values may. */
+@media (max-width: 560px) {
+  table.anchors {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  table.items,
+  table.items tbody,
+  table.items tr,
+  table.items td {
+    display: block;
+    width: 100%;
+  }
+  table.items thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table.items tr {
+    border-bottom: 1px solid var(--line);
+    padding: 6px 0;
+  }
+  table.items td {
+    border: 0;
+    padding: 2px 0;
+  }
+  table.items td.num {
+    text-align: left;
+    font-weight: 600;
+  }
+  table.items td > input,
+  table.items td > textarea,
+  table.items select,
+  table.items td.actions {
+    min-width: 0;
+    max-width: 100%;
+  }
+  table.items td.actions {
+    white-space: normal;
+  }
+}
+/* A one-paragraph box that grows with its text, so a long item or a label such as "Strongly disagree" is never cut
+   off (items and point labels on the scale form). */
+textarea.oneline {
+  field-sizing: content;
+  resize: none;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 1.35;
+}
+table.anchors textarea.oneline {
+  min-width: 60px;
+  text-align: center;
+}
 @media (forced-colors: active) {
   .titlebar {
     border-bottom: 1px solid CanvasText;

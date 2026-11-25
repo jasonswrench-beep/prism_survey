@@ -9,6 +9,7 @@ import { call } from './bridge';
 import type { Check, LibraryEntry, Scale } from './types';
 import { FORMAT_LABEL } from './types';
 import { Icon } from './Icon';
+import { minutesText } from './wording';
 
 /// A ready-made demographic question (demographics.bank): `text` is what it adds to the block.
 interface BankQuestion {
@@ -105,6 +106,7 @@ export function StudyBuilder({
   onNew,
   onOpen,
   onOpenSample,
+  say,
   fail,
 }: {
   study: Study | null;
@@ -118,6 +120,7 @@ export function StudyBuilder({
   onNew: () => void;
   onOpen: () => void;
   onOpenSample: (path: string) => void;
+  say: (t: string) => void;
   fail: (e: unknown) => void;
 }) {
   const [length, setLength] = useState<{ items: number; minutes: number } | null>(null);
@@ -273,7 +276,10 @@ export function StudyBuilder({
       let text = t.text;
       const title = study.title.trim();
       if (title && title !== 'New study' && title !== 'New questionnaire') text = text.split('[STUDY TITLE]').join(title);
-      if (length && length.minutes > 0) text = text.split('[MINUTES]').join(String(length.minutes));
+      if (length && length.minutes > 0) {
+        text = text.split('[MINUTES] minutes').join(minutesText(length.minutes));
+        text = text.split('[MINUTES]').join(String(length.minutes));
+      }
       set({ parts: [{ kind: 'coverLetter', title: t.title, text }, ...parts] });
       setSelected(0);
     } catch (e) {
@@ -549,7 +555,11 @@ export function StudyBuilder({
             try {
               const r = await call<{ study: Study; changed: string[] }>('study.refresh', { study });
               setStudy(r.study);
-              if (!r.changed.length) alert('Every scale already matches its library file.');
+              say(
+                r.changed.length
+                  ? `Brought ${r.changed.length} scale(s) up to date from the library: ${r.changed.join(', ')}.`
+                  : 'Every scale already matches its library file.',
+              );
             } catch (e) {
               fail(e);
             }
@@ -575,7 +585,7 @@ export function StudyBuilder({
               <span className="qchip">{length.items} items</span>
               <span className="qchip">
                 <Icon name="ui-clock" size={14} />
-                about {length.minutes} minutes
+                about {minutesText(length.minutes)}
               </span>
             </span>
           )}

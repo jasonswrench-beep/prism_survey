@@ -991,6 +991,11 @@ fn check_instructions(scale: &Scale, out: &mut Vec<Finding>) {
 }
 
 fn check_leftover_source(scale: &Scale, out: &mut Vec<Finding>) {
+    // A blank scale started from a Comm Directory entry carries that entry's reference on purpose: it is the measure
+    // about to be typed in, not a source left from an earlier use.
+    if scale.directory_entry.is_some() {
+        return;
+    }
     if let Some(src) = &scale.source {
         if filled_items(scale) == 0 {
             out.push(finding(
@@ -2002,6 +2007,25 @@ mod tests {
         // Deciding something else on the same key later keeps the record of the correction.
         decide(&mut s, key, None, "", "t").unwrap();
         assert_eq!(s.source_notes.len(), 1);
+    }
+
+    #[test]
+    fn a_blank_scale_from_a_directory_entry_has_no_leftover_source() {
+        let mut s = crate::scale::new_blank(Format::LikertBlankLine);
+        s.source = Some(Citation {
+            apa: "Author, A. (2001). A measure. Journal, 1, 2-3.".into(),
+            doi: None,
+            reference_manager_id: None,
+        });
+        assert!(
+            keys(&s).contains(&"leftoverSource".to_string()),
+            "a blank scale with a stray source is flagged"
+        );
+        s.directory_entry = Some("a-measure-12".into());
+        assert!(
+            !keys(&s).contains(&"leftoverSource".to_string()),
+            "the entry's own reference is not a leftover"
+        );
     }
 
     #[test]

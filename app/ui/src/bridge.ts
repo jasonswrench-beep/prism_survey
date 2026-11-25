@@ -3,7 +3,7 @@
 // trying the screens) it is the development bridge, and the file pickers become typed paths.
 
 import { invoke } from '@tauri-apps/api/core';
-import { open, save } from '@tauri-apps/plugin-dialog';
+import { ask, open, save } from '@tauri-apps/plugin-dialog';
 
 export interface ApiError {
   code: string;
@@ -23,6 +23,14 @@ export async function call<T>(cmd: string, args?: Record<string, unknown>): Prom
 export function errorText(e: unknown): string {
   if (e && typeof e === 'object' && 'message' in e) return String((e as ApiError).message);
   return String(e);
+}
+
+/// Asks a yes-or-no question and waits for the answer. Inside the window this is the dialog plug-in's own question
+/// box. Never use window.confirm there: the plug-in replaces it with a function that returns a promise without waiting,
+/// so `!dirty || window.confirm(...)` is always true and work is thrown away without asking (src/dialogs.test.ts).
+export async function askYesNo(message: string, yes: string, no: string): Promise<boolean> {
+  if (!inTauri) return window.confirm(message);
+  return ask(message, { title: 'Prism Survey', kind: 'warning', okLabel: yes, cancelLabel: no });
 }
 
 export async function pickFile(title: string, extensions: string[], label: string): Promise<string | null> {

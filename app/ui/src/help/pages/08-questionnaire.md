@@ -6,8 +6,8 @@ A questionnaire puts scales and blocks in order and prints them as one Word docu
 
 The panel on the left adds:
 
-- Scales from **your library** (search by title or tag) and the **practice scales**.
-- **Add the scale on the form**, or **Import a stored scale or questionnaire** (every scale found in the file is added).
+- Scales from **your library** (search by title or tag) and the **practice scales**, each with its **Add** button.
+- **Add the scale on the form** (shown while a scale is open on the scale form), or **Import a stored scale or questionnaire** (every scale found in the file is added).
 - **Blocks**: a short or long [cover letter](topic:cover-letters), a section, a transition sentence, and [demographic questions](topic:demographics).
 
 ## Boxes and sections
