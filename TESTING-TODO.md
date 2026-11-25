@@ -61,3 +61,4 @@ The build session built the setup on 2026-11-17, installed it silently into a te
 - [ ] In the installed program: open Comm Directory (the add-on ships inside the setup), make a scale, save it, and export it to Word.
 - [ ] Double-click a `.pscale` file: it should open in Prism Survey.
 - [ ] Uninstall from Windows Settings, Apps: the program goes and your library folder stays.
+- [ ] Install again, pair with Prism Reference Manager, and uninstall with "delete the application data" ticked: `settings.json` and `reference-manager.token` go from `%APPDATA%\Prism Survey`, and any add-ons, corrections and answer keys there stay. Without the tick, everything there stays.
