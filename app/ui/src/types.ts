@@ -157,6 +157,7 @@ export type Fix =
   | { kind: 'recodeRepeat'; number: number; with: number | null }
   | { kind: 'syncTitleCount' }
   | { kind: 'useComputedRange' }
+  | { kind: 'correctFormulaConstant'; line: string; corrected: string; constant: number }
   | { kind: 'clearSource' }
   | { kind: 'useHouseInstructions' }
   | { kind: 'useTotalName'; name: string }

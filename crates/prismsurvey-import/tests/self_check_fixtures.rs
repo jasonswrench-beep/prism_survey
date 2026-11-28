@@ -196,3 +196,84 @@ fn guards_raise_no_false_alarm() {
         self_check(&b)
     );
 }
+
+#[test]
+fn formula_constant_that_does_not_reverse_its_items() {
+    let mut s = import("18-formula-constant.txt");
+    let f = findings(&s, CheckKind::FormulaConstant);
+    assert_eq!(f.len(), 1, "{:?}", s.scoring.stated);
+    // Six items added and four subtracted on 1 to 5: 20 gives 6 to 46, 24 gives 10 to 50.
+    assert_eq!(f[0].items, vec![3, 6, 8, 9]);
+    assert!(
+        f[0].message.contains("should be 24 (4 x 6)"),
+        "{}",
+        f[0].message
+    );
+    assert!(
+        f[0].message
+            .contains("run 10 to 50. With 20 they run 6 to 46."),
+        "{}",
+        f[0].message
+    );
+    // The formula's lines are kept with the scoring, not left as lines nobody read.
+    assert!(s
+        .scoring
+        .stated
+        .iter()
+        .any(|l| l == "Crowd Comfort = 20 + Y - X"));
+    // The fix puts 18 in the formula, and the finding goes.
+    let fix = f[0].fixes[0].clone();
+    assert_eq!(fix.label(), "Make the constant 24");
+    prismsurvey_core::selfcheck::apply_fix(&mut s, &fix);
+    assert!(s
+        .scoring
+        .stated
+        .iter()
+        .any(|l| l == "Crowd Comfort = 24 + Y - X"));
+    assert!(findings(&s, CheckKind::FormulaConstant).is_empty());
+}
+
+#[test]
+fn formula_constant_that_fits() {
+    let s = import("19-formula-constant-pass.txt");
+    assert!(
+        s.scoring
+            .stated
+            .iter()
+            .any(|l| l.contains("12 - Total from Step 1")),
+        "{:?}",
+        s.scoring.stated
+    );
+    assert!(
+        findings(&s, CheckKind::FormulaConstant).is_empty(),
+        "{:?}",
+        self_check(&s)
+    );
+}
+
+#[test]
+fn formula_constant_in_steps_written_out() {
+    let mut s = import("20-formula-constant-steps.txt");
+    let f = findings(&s, CheckKind::FormulaConstant);
+    assert_eq!(f.len(), 1, "{:?}", s.scoring.stated);
+    assert_eq!(f[0].items, vec![2, 4, 7, 8]);
+    assert!(
+        f[0].message.contains("should be 24 (4 x 6)"),
+        "{}",
+        f[0].message
+    );
+    assert!(
+        f[0].message
+            .contains("run 8 to 40. With 30 they run 14 to 46."),
+        "{}",
+        f[0].message
+    );
+    // The constant is in Step 3; that is the line the fix changes.
+    prismsurvey_core::selfcheck::apply_fix(&mut s, &f[0].fixes[0]);
+    assert!(s
+        .scoring
+        .stated
+        .iter()
+        .any(|l| l == "Step 3: Add 24 to the score from Step 1."));
+    assert!(findings(&s, CheckKind::FormulaConstant).is_empty());
+}

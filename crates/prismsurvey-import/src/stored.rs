@@ -1337,6 +1337,14 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     }
                     continue;
                 }
+                // A scoring formula with a constant, or a line naming an item list for one ("Step 1: Add your scores
+                // for items 2, 4 and 6"), is kept with the scoring for the self-check's formula check. The line still
+                // goes on to the rules below, since a step can also be a subscale, a range or a recode list.
+                let formula_line = prismsurvey_core::formula::is_formula_line(&t);
+                if formula_line {
+                    let rest = scoring_prefix().replace(&t, "").to_string();
+                    scoring.stated.push(rest);
+                }
                 // Recode table "1 = 5".
                 if let Some(c) = recode_table_line().captures(&t) {
                     recode_pairs.push((c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0)));
@@ -1513,13 +1521,17 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     ));
                     continue;
                 }
-                unparsed.push(UnparsedLine {
-                    line: *n,
-                    text: t.clone(),
-                });
+                if !formula_line {
+                    unparsed.push(UnparsedLine {
+                        line: *n,
+                        text: t.clone(),
+                    });
+                }
             }
         }
     }
+    // A formula line that another rule also kept is there once.
+    scoring.stated.dedup();
 
     // Development notes seen before the table itself.
     let early_notes = early_dev_notes;

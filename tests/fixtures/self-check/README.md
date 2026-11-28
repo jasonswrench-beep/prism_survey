@@ -21,3 +21,6 @@ Synthetic stored scales, written in the layout of the stored scale files, that r
 | 15-score-names-agree | Score names agree | The total is both the "composite Theatre Nerves score" and the "Overall Stage Fright Score". |
 | 16-guard-negation-not-reversed | Guard | Item 4 ("I don't respect...") has a negation but scores with the construct; it is correctly not recoded. No finding. |
 | 17-guard-reversed-without-negation | Guard | Item 4 ("...is limited") has no negation word but is correctly recoded. No finding. |
+| 18-formula-constant | Formula constant | "Crowd Comfort = 20 + Y - X" subtracts 4 items on 1 to 5, so the constant should be 24 (10 to 50); with 20 the scores run 6 to 46. |
+| 19-formula-constant-pass | Formula constant | Passes: "12 - Total from Step 1 + Total from Step 2" subtracts 2 items on 1 to 5, giving 6 to 30. |
+| 20-formula-constant-steps | Formula constant | Four steps in words: "Add 30 to the score from Step 1", then subtract Step 2 (4 items on 1 to 5). The constant should be 24 (8 to 40); with 30 the scores run 14 to 46. |

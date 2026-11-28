@@ -28,6 +28,7 @@ pub enum CheckKind {
     SubscaleNames,
     ItemCount,
     ScoreRange,
+    FormulaConstant,
     InstructionsFormat,
     LeftoverSource,
     TypingSlip,
@@ -48,6 +49,7 @@ impl CheckKind {
             CheckKind::SubscaleNames => "Subscale names agree",
             CheckKind::ItemCount => "Item count against title",
             CheckKind::ScoreRange => "Score range",
+            CheckKind::FormulaConstant => "Formula constant",
             CheckKind::InstructionsFormat => "Instructions against format",
             CheckKind::LeftoverSource => "Leftover source",
             CheckKind::TypingSlip => "Typing slips",
@@ -82,6 +84,13 @@ pub enum Fix {
     },
     SyncTitleCount,
     UseComputedRange,
+    /// Puts the right constant into a scoring formula: `line` is the scoring line as stated, `corrected` the same
+    /// line with the constant changed.
+    CorrectFormulaConstant {
+        line: String,
+        corrected: String,
+        constant: i64,
+    },
     ClearSource,
     UseHouseInstructions,
     UseTotalName {
@@ -110,6 +119,7 @@ impl Fix {
             Fix::RecodeRepeat { number, with: None } => format!("Remove the second {number}"),
             Fix::SyncTitleCount => "Make the title match the item count".into(),
             Fix::UseComputedRange => "Use the computed range".into(),
+            Fix::CorrectFormulaConstant { constant, .. } => format!("Make the constant {constant}"),
             Fix::ClearSource => "Remove the source".into(),
             Fix::UseHouseInstructions => "Use house instructions for this format".into(),
             Fix::UseTotalName { name } => format!("Call the total \"{name}\" throughout"),
@@ -137,6 +147,11 @@ impl Fix {
             }
             Fix::SyncTitleCount => "the title gives the number of items the scale has".into(),
             Fix::UseComputedRange => "the score range is the one computed from the items".into(),
+            Fix::CorrectFormulaConstant { constant, .. } => {
+                format!(
+                    "the formula's constant is {constant}, so its subtracted items are reversed"
+                )
+            }
             Fix::ClearSource => "the source is removed".into(),
             Fix::UseHouseInstructions => "the instructions are rewritten for this format".into(),
             Fix::UseTotalName { name } => format!("the total is called \"{name}\" throughout"),
@@ -959,6 +974,49 @@ fn check_range(scale: &Scale, out: &mut Vec<Finding>) {
     }
 }
 
+/// Formula constant: a formula such as "Score = 24 - Step 1 + Step 2" reverses the items it subtracts only when its
+/// constant is the lowest plus the highest response times the number of subtracted items (`formula.rs`).
+fn check_formulas(scale: &Scale, out: &mut Vec<Finding>) {
+    let count = scale.items.len() as u32;
+    let subscales: Vec<(String, Vec<u32>)> = scale
+        .subscales
+        .iter()
+        .map(|s| (s.name.clone(), s.items.resolve(count)))
+        .collect();
+    let lo = scale.response.lowest() as i64;
+    let hi = scale.response.highest() as i64;
+    for f in crate::formula::read_formulas(&scale.scoring.stated, &subscales, lo, hi, count) {
+        if f.fits() {
+            continue;
+        }
+        let n = f.subtracted.len();
+        let items = if n == 1 { "item" } else { "items" };
+        out.push(finding(
+            format!("formulaConstant:{}", f.formula.trim().to_lowercase()),
+            CheckKind::FormulaConstant,
+            Severity::Warning,
+            format!(
+                "\"{}\" subtracts {n} {items} scored {lo} to {hi}, so its constant should be {} ({n} x {}) for the \
+                 scores to run {} to {}. With {} they run {} to {}.",
+                f.formula.trim(),
+                f.expected,
+                lo + hi,
+                f.expected_range.0,
+                f.expected_range.1,
+                f.constant,
+                f.stated_range.0,
+                f.stated_range.1,
+            ),
+            f.subtracted.clone(),
+            vec![Fix::CorrectFormulaConstant {
+                line: f.line.clone(),
+                corrected: f.corrected.clone(),
+                constant: f.expected,
+            }],
+        ));
+    }
+}
+
 fn check_instructions(scale: &Scale, out: &mut Vec<Finding>) {
     for f in fit_findings(&scale.instructions.text, scale.format, &scale.response) {
         let fixes = if scale.instructions.origin == InstructionsOrigin::House {
@@ -1514,6 +1572,7 @@ pub fn self_check(scale: &Scale) -> Vec<Finding> {
     check_subscales(scale, &mut out);
     check_counts(scale, &mut out);
     check_range(scale, &mut out);
+    check_formulas(scale, &mut out);
     check_instructions(scale, &mut out);
     check_leftover_source(scale, &mut out);
     check_score_names(scale, &mut out);
@@ -1753,6 +1812,13 @@ pub fn apply_fix(scale: &mut Scale, fix: &Fix) {
         Fix::UseComputedRange => {
             scale.score_range.stated = computed_range(scale);
             scale.score_range.stated_text = None;
+        }
+        Fix::CorrectFormulaConstant {
+            line, corrected, ..
+        } => {
+            for s in scale.scoring.stated.iter_mut().filter(|s| *s == line) {
+                *s = corrected.clone();
+            }
         }
         Fix::ClearSource => scale.source = None,
         Fix::UseHouseInstructions => crate::scale::use_house_instructions(scale, None),

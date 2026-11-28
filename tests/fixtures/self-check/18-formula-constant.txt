@@ -1,0 +1,36 @@
+Crowd Comfort-10
+
+Directions: The statements below are about being in a crowd. Please indicate the degree to which each statement applies to you by marking whether you:
+
+Strongly Disagree	Disagree	Neutral	Agree	Strongly Agree
+             1	    	      2 	 	     3 		    4 		           5
+
+_____1. I enjoy a busy market.
+
+_____2. I like standing in a full stadium.
+
+_____3. I leave a party when the room fills up.
+
+_____4. I am at ease on a packed train.
+
+_____5. I like a crowded concert.
+
+_____6. I wait for the shop to empty before I go in.
+
+_____7. I feel relaxed in a queue of people.
+
+_____8. I cross the road to avoid a crowd.
+
+_____9. I keep to the edge of a big gathering.
+
+_____10. I am happy in a crowded lift.
+
+Scoring:
+
+Y = the sum of items 1, 2, 4, 5, 7 and 10
+
+X = the sum of items 3, 6, 8 and 9
+
+Crowd Comfort = 20 + Y - X
+
+Scores should range between 10 and 50.
