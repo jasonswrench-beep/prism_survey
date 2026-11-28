@@ -96,7 +96,7 @@ The pipeline runs from end to end on the benchmark folders: of the 57 articles, 
 ## Phase 6: still to do
 
 - **Refreshed critiques** (Jason, 2026-11-17): drafted by a build session from each entry's reliability and validity text against current reporting standards, for Jason to review, after 0.1.0. 0.1.0 ships the book's critiques. A draft goes in `critiqueUpdated` beside the book's critique and is marked as a draft until Jason approves it.
-- **Newer measures** (Jason, 2026-11-17): a build session searches the literature for communication measures published since 2007 and gives Jason a list to choose from; entries are written for the ones he picks.
+- **Newer measures**: done in 0.3.0 (decision 87).
 
 ## Phase 6: DOIs and issue numbers (2026-11-17)
 
@@ -174,3 +174,7 @@ The pipeline runs from end to end on the benchmark folders: of the 57 articles, 
     - A .docx is read only if its text unpacks to 200 MB or less, by its stated size and by what actually comes out.
     - The benchmark's folders come from what is dropped on the script or from `local-check\benchmark-folders.txt`, never from the repository.
 86. **What uninstalling removes** (Jason, 2026-11-24: settings and token only). With "delete the application data" ticked, the uninstaller also removes `settings.json` and `reference-manager.token` from `%APPDATA%\Prism Survey` (`app/src-tauri/installer-hooks.nsh`). The add-ons, corrections, answer keys and study history there stay, and the folder goes only if it is left empty. An update removes nothing, and Documents is never touched.
+
+## Newer measures in the Comm Directory, 0.3.0 (2026-11-28)
+
+87. **Newer measures** (Jason, 2026-11-17 and 2026-11-28: ship them all, marked as drafts, in a new 0.3.0 after 0.2.1). A literature search listed communication measures published since the book; Jason chose and pulled the articles. For each one a build session decided whether the article creates the measure (an article that only uses one does not count), listed its final items and wrote the entry from the article in the book's fields. Every item was checked word for word against its article, and items marked only by bold, italics, an asterisk or a figure were read from the PDF itself. Items are not shipped: they stay in Jason's review file in `local-check/`, never committed. The 135 entries are kept in `addons/comm-directory/newer-measures.json`; `prismsurvey addon-build` puts them after the book's 509 entries, and `prismsurvey addon-newer` does the same to an existing `directory.json` without the book. Each carries `added` (the date), and the window says on such an entry that it is newer than the book and that its description and critique are drafts until Jason reviews them. A test fails if `directory.json` and `newer-measures.json` drift apart. Open questions for Jason (articles that print only some items, a conference version, a proprietary scale and others) are listed in the review file; those entries ship as drafts all the same.

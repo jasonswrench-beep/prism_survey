@@ -33,6 +33,7 @@ fn main() -> ExitCode {
         Some("benchmark") => cmd_benchmark(&args[1..]),
         Some("study") => cmd_study(&args[1..]),
         Some("addon-build") => cmd_addon_build(&args[1..]),
+        Some("addon-newer") => cmd_addon_newer(&args[1..]),
         #[cfg(feature = "dev-server")]
         Some("serve") => serve::run(
             value(&args[1..], "--port")
@@ -712,6 +713,46 @@ fn cmd_study(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// Reads `newer-measures.json` beside the directory, when there is one, and puts its entries after the book's.
+fn add_newer_measures(
+    d: &mut prismsurvey_core::directory::Directory,
+    out: &str,
+) -> Result<Option<usize>, String> {
+    let path = Path::new(out).with_file_name("newer-measures.json");
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return Ok(None);
+    };
+    let newer: prismsurvey_core::directory::Newer =
+        serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+    let left_out = d.add_newer(&newer);
+    if !left_out.is_empty() {
+        return Err(format!(
+            "{}: these ids are already the book's: {}",
+            path.display(),
+            left_out.join(", ")
+        ));
+    }
+    Ok(Some(newer.entries.len()))
+}
+
+/// Puts the entries of `newer-measures.json` into an existing directory file, replacing any added before, without the
+/// book: `prismsurvey addon-newer <directory.json>`.
+fn cmd_addon_newer(args: &[String]) -> Result<(), String> {
+    let out = args.first().ok_or("Name the directory file.")?;
+    let text = std::fs::read_to_string(out).map_err(|e| format!("{out}: {e}"))?;
+    let mut d: prismsurvey_core::directory::Directory =
+        serde_json::from_str(&text).map_err(|e| format!("{out}: {e}"))?;
+    let n = add_newer_measures(&mut d, out)?
+        .ok_or("There is no newer-measures.json beside the directory file.")?;
+    std::fs::write(out, serde_json::to_string_pretty(&d).unwrap_or_default())
+        .map_err(|e| format!("{out}: {e}"))?;
+    println!(
+        "{n} newer entries added; {} entries in {out}.",
+        d.entries.len()
+    );
+    Ok(())
+}
+
 /// Converts the Directory of Communication Related Mental Measures into the Comm Add On's data:
 /// `prismsurvey addon-build <book.doc> <directory.json>`.
 fn cmd_addon_build(args: &[String]) -> Result<(), String> {
@@ -747,8 +788,12 @@ fn cmd_addon_build(args: &[String]) -> Result<(), String> {
             }
         }
     }
+    let newer = add_newer_measures(&mut d, out)?;
     std::fs::write(out, serde_json::to_string_pretty(&d).unwrap_or_default())
         .map_err(|e| format!("{out}: {e}"))?;
+    if let Some(n) = newer {
+        println!("{n} newer entries added from newer-measures.json.");
+    }
     if applied != (0, 0, 0) {
         println!(
             "Crossref: {} matched (DOI and issue applied), {} to check, {} with no match.",

@@ -151,6 +151,7 @@ pub fn convert(doc: &Document) -> Directory {
                 categories: tidy_categories(&get("Categories")),
                 critique_updated: None,
                 reference_check: None,
+                added: None,
             });
         };
     for (t, bold) in &paras[..index_at] {

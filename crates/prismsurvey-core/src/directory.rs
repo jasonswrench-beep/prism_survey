@@ -40,6 +40,22 @@ pub struct Entry {
     /// How the APA 7 reference was checked ("DOI and issue from Crossref"), or what needs a person's eye.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference_check: Option<String>,
+    /// For a measure newer than the book: the date it was added. Its description and critique were written for
+    /// Prism Survey and are drafts until the author reviews them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub added: Option<String>,
+}
+
+/// Entries for measures newer than the book, kept in their own file (`newer-measures.json`) beside the directory,
+/// so a rebuild from the book keeps them.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Newer {
+    /// When these entries were added, given to each entry that does not carry its own date.
+    pub added: String,
+    #[serde(default)]
+    pub note: String,
+    pub entries: Vec<Entry>,
 }
 
 /// One reference's result from the one-time Crossref lookup (tools/crossref_lookup.py).
@@ -274,6 +290,29 @@ pub enum IntroKind {
 pub struct IntroBlock {
     pub kind: IntroKind,
     pub text: String,
+}
+
+impl Directory {
+    /// Puts the newer entries after the book's, replacing any added before, so applying the same file twice changes
+    /// nothing. An entry whose id the book already uses is left out; the ids left out are returned.
+    pub fn add_newer(&mut self, newer: &Newer) -> Vec<String> {
+        self.entries.retain(|e| e.added.is_none());
+        let mut ids: std::collections::HashSet<String> =
+            self.entries.iter().map(|e| e.id.clone()).collect();
+        let mut left_out = Vec::new();
+        for e in &newer.entries {
+            if !ids.insert(e.id.clone()) {
+                left_out.push(e.id.clone());
+                continue;
+            }
+            let mut e = e.clone();
+            if e.added.is_none() {
+                e.added = Some(newer.added.clone());
+            }
+            self.entries.push(e);
+        }
+        left_out
+    }
 }
 
 impl Entry {
@@ -518,6 +557,7 @@ mod tests {
             categories: vec![],
             critique_updated: None,
             reference_check: None,
+            added: None,
         };
         e.apply_lookup(&Lookup {
             status: "matched".into(),
@@ -528,6 +568,39 @@ mod tests {
         });
         assert_eq!(e.source_apa7, "Tuttle, G. E. (1984). A model. Communication Education, 33(3), 272\u{2013}283. https://doi.org/10.1080/0363");
         assert!(e.reference_check.unwrap().contains("issue number"));
+    }
+
+    #[test]
+    fn newer_entries_follow_the_book_and_are_added_once() {
+        let entry = |id: &str| -> Entry {
+            serde_json::from_value(serde_json::json!({
+                "id": id, "name": id, "chapter": "", "purpose": "", "numberOfItems": "", "format": "",
+                "originalSample": "", "reliability": "", "validity": "", "critique": "", "source": "",
+                "sourceApa7": "", "categories": []
+            }))
+            .unwrap()
+        };
+        let mut d = Directory {
+            directory_version: DIRECTORY_VERSION,
+            title: String::new(),
+            authors: vec![],
+            rights: String::new(),
+            introduction: vec![],
+            entries: vec![entry("book-1"), entry("book-2")],
+        };
+        let newer = Newer {
+            added: "2026-11-28".into(),
+            note: String::new(),
+            entries: vec![entry("new-1"), entry("book-2")],
+        };
+        assert_eq!(d.add_newer(&newer), vec!["book-2".to_string()]);
+        assert_eq!(d.add_newer(&newer), vec!["book-2".to_string()]);
+        let ids: Vec<&str> = d.entries.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(ids, ["book-1", "book-2", "new-1"]);
+        assert_eq!(d.entries[2].added.as_deref(), Some("2026-11-28"));
+        assert!(d.entries[0].added.is_none());
+        let json = serde_json::to_string(&d.entries[0]).unwrap();
+        assert!(!json.contains("added"), "book entries keep their old form");
     }
 
     #[test]

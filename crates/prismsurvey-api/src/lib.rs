@@ -1739,7 +1739,7 @@ mod tests {
             info["installed"], true,
             "the repository's add-on folder is found when running from source"
         );
-        assert_eq!(info["entries"], 509);
+        assert_eq!(info["entries"], 509 + 135, "the book's 509 and the 135 newer measures");
         assert_eq!(info["hasIntroduction"], true);
         let intro = api.call("directory.introduction", Value::Null).unwrap();
         assert!(intro["blocks"].as_array().unwrap().len() > 50);
@@ -1766,6 +1766,33 @@ mod tests {
             .unwrap()
             .iter()
             .any(|t| t == "Listening"));
+    }
+
+    #[test]
+    fn the_shipped_directory_holds_the_newer_measures() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/comm-directory");
+        let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap();
+        let shipped: prismsurvey_core::directory::Directory =
+            serde_json::from_str(&read("directory.json")).unwrap();
+        let newer: prismsurvey_core::directory::Newer =
+            serde_json::from_str(&read("newer-measures.json")).unwrap();
+        let mut rebuilt = shipped.clone();
+        assert!(rebuilt.add_newer(&newer).is_empty());
+        assert_eq!(
+            rebuilt, shipped,
+            "directory.json is out of step with newer-measures.json: run prismsurvey addon-newer"
+        );
+        let added: Vec<_> = shipped.entries.iter().filter(|e| e.added.is_some()).collect();
+        assert_eq!(added.len(), newer.entries.len());
+        assert!(shipped.entries[..509].iter().all(|e| e.added.is_none()));
+        for e in added {
+            assert!(!e.critique.is_empty() && !e.source_apa7.is_empty(), "{}", e.id);
+            assert!(
+                !format!("{e:?}").contains('\u{2014}'),
+                "no em dashes in {}",
+                e.id
+            );
+        }
     }
 
     #[test]

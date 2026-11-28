@@ -24,6 +24,8 @@ export interface Entry {
   relatedResearch?: string[];
   categories: string[];
   referenceCheck?: string;
+  /** For a measure newer than the book: the date it was added. */
+  added?: string;
 }
 
 interface Info {
@@ -213,6 +215,12 @@ export function DirectoryView({
               ? ` · also ${entry.categories.filter((c) => c !== entry.chapter).join(', ')}`
               : ''}
           </p>
+          {entry.added && (
+            <p className="muted">
+              A newer measure, added {entry.added}: it is not in the book. Its description and critique were written for
+              Prism Survey from the source article and are drafts until the author reviews them.
+            </p>
+          )}
           <dl className="entry-fields">
             <dt>Purpose</dt>
             <dd>{entry.purpose}</dd>
