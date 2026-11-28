@@ -1,4 +1,4 @@
-; What the Prism Survey uninstaller removes besides the program (decision 84). Tauri's installer puts this macro at the
+; What the Prism Survey uninstaller removes besides the program (decision 86). Tauri's installer puts this macro at the
 ; end of its uninstall section.
 ;
 ; With "delete the application data" ticked, the settings and the pairing token go, and nothing else: the folder also

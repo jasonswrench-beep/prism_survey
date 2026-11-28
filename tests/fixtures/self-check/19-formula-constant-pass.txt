@@ -1,0 +1,28 @@
+Library Calm-6
+
+Directions: The statements below are about working in a library. Please indicate the degree to which each statement applies to you by marking whether you:
+
+Strongly Disagree	Disagree	Neutral	Agree	Strongly Agree
+             1	    	      2 	 	     3 		    4 		           5
+
+_____1. I feel calm in a quiet reading room.
+
+_____2. I get restless among the shelves.
+
+_____3. I can settle down to read in a library.
+
+_____4. I fidget when the library is silent.
+
+_____5. I enjoy the hush of a study hall.
+
+_____6. I could spend a whole afternoon in a library.
+
+Scoring:
+
+Step 1: Add your scores for items 2 and 4.
+
+Step 2: Add your scores for items 1, 3, 5 and 6.
+
+Step 3: Complete the formula: Library Calm = 12 - Total from Step 1 + Total from Step 2
+
+Scores should range between 6 and 30.

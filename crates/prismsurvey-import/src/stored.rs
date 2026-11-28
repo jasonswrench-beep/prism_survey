@@ -1363,6 +1363,14 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     }
                     continue;
                 }
+                // A scoring formula with a constant, or a line naming an item list for one ("Step 1: Add your scores
+                // for items 2, 4 and 6"), is kept with the scoring for the self-check's formula check. The line still
+                // goes on to the rules below, since a step can also be a subscale, a range or a recode list.
+                let formula_line = prismsurvey_core::formula::is_formula_line(&t);
+                if formula_line {
+                    let rest = scoring_prefix().replace(&t, "").to_string();
+                    scoring.stated.push(rest);
+                }
                 // Recode table "1 = 5".
                 if let Some(c) = recode_table_line().captures(&t) {
                     recode_pairs.push((c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0)));
@@ -1539,13 +1547,17 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     ));
                     continue;
                 }
-                unparsed.push(UnparsedLine {
-                    line: *n,
-                    text: t.clone(),
-                });
+                if !formula_line {
+                    unparsed.push(UnparsedLine {
+                        line: *n,
+                        text: t.clone(),
+                    });
+                }
             }
         }
     }
+    // A formula line that another rule also kept is there once.
+    scoring.stated.dedup();
 
     // Development notes seen before the table itself.
     let early_notes = early_dev_notes;
@@ -1649,6 +1661,7 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
     scoring.has_total = total_stated || subscales.is_empty();
     scale.subscales = subscales;
     scale.scoring = scoring;
+    mark_formula_reversals(&mut scale, &mut notes);
     if !scale.scoring.has_total {
         notes.push("The file names subscales but no total score, so none is set. Turn one on if the scale has a total.".into());
     }
@@ -1727,6 +1740,72 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
         part: 1,
         is_template,
         notes,
+    }
+}
+
+/// A scoring formula with a constant ("Score = 24 - Step 1 + Step 2") reverses the items it subtracts, so with no
+/// recode line those items are marked reversed, as the file's own statement, for the researcher to check on the confirm
+/// form. A file with a recode line keeps that list; an item that one formula adds and another subtracts is left as it
+/// is, with a note. Whether the constant itself is right is the self-check's "Formula constant".
+fn mark_formula_reversals(scale: &mut Scale, notes: &mut Vec<String>) {
+    if scale.recode.stated.is_some() || scale.items.iter().any(|it| it.reverse.is_reversed()) {
+        return;
+    }
+    let count = scale.items.len() as u32;
+    let subscales: Vec<(String, Vec<u32>)> = scale
+        .subscales
+        .iter()
+        .map(|s| (s.name.clone(), s.items.resolve(count)))
+        .collect();
+    let formulas = prismsurvey_core::formula::read_formulas(
+        &scale.scoring.stated,
+        &subscales,
+        scale.response.lowest() as i64,
+        scale.response.highest() as i64,
+        count,
+    );
+    let mut subtracted: Vec<(u32, String)> = Vec::new();
+    let mut added: Vec<u32> = Vec::new();
+    for f in &formulas {
+        added.extend(&f.added);
+        for &n in &f.subtracted {
+            subtracted.push((n, f.formula.trim().to_string()));
+        }
+    }
+    let mut both: Vec<u32> = subtracted
+        .iter()
+        .map(|(n, _)| *n)
+        .filter(|n| added.contains(n))
+        .collect();
+    both.sort();
+    both.dedup();
+    let mut marked: Vec<u32> = Vec::new();
+    for (n, formula) in &subtracted {
+        if both.contains(n) || marked.contains(n) {
+            continue;
+        }
+        if let Some(it) = scale.items.iter_mut().find(|it| it.number == *n) {
+            it.reverse = ReverseFlag {
+                state: ReverseState::Confirmed,
+                reason: Some(format!(
+                    "subtracted in the file's scoring formula (\"{formula}\")"
+                )),
+            };
+            marked.push(*n);
+        }
+    }
+    marked.sort();
+    if !marked.is_empty() {
+        notes.push(format!(
+            "There is no recode line, so item(s) {} are marked reversed because the scoring formula subtracts them.",
+            join_numbers(&marked)
+        ));
+    }
+    if !both.is_empty() {
+        notes.push(format!(
+            "Item(s) {} are added in one scoring formula and subtracted in another, so they are not marked reversed.",
+            join_numbers(&both)
+        ));
     }
 }
 
@@ -2025,6 +2104,60 @@ mod tests {
         let mut v = import_document(&doc, "test.txt");
         assert_eq!(v.len(), 1, "{v:?}");
         v.remove(0)
+    }
+
+    const PANTRY: &str = "Pantry Order-6\n\nPlease use the scale below to rate the degree to which each statement applies to you.\n\nStrongly Disagree\tDisagree\tNeutral\tAgree\tStrongly Agree\n   1\t\t2\t\t3\t\t4\t\t5\n\n_____1. I label my jars.\n\n_____2. My shelves are a muddle.\n\n_____3. I know what is in my cupboards.\n\n_____4. I lose tins at the back.\n\n_____5. I keep a shopping list.\n\n_____6. I sort spices by name.\n\n";
+
+    #[test]
+    fn a_formula_marks_its_subtracted_items_reversed_when_there_is_no_recode_line() {
+        let r = import(&format!(
+            "{PANTRY}Scoring:\n\nStep 1: Add your scores for items 2 and 4.\n\nStep 2: Add your scores for items 1, 3, 5 and 6.\n\nPantry Order = 12 - Total from Step 1 + Total from Step 2\n"
+        ));
+        assert_eq!(
+            prismsurvey_core::scale::reversed_numbers(&r.scale),
+            vec![2, 4]
+        );
+        assert!(r.scale.items[1]
+            .reverse
+            .reason
+            .as_deref()
+            .unwrap()
+            .contains("subtracted in the file's scoring formula"));
+        assert!(
+            r.notes
+                .iter()
+                .any(|n| n.contains("item(s) 2, 4 are marked reversed")),
+            "{:?}",
+            r.notes
+        );
+    }
+
+    #[test]
+    fn a_recode_line_is_kept_over_the_formula() {
+        let r = import(&format!(
+            "{PANTRY}Scoring:\n\nRecode items 2 & 4.\n\nStep 1: Add your scores for items 2, 4 and 6.\n\nStep 2: Add your scores for items 1, 3 and 5.\n\nPantry Order = 18 - Total from Step 1 + Total from Step 2\n"
+        ));
+        assert_eq!(
+            prismsurvey_core::scale::reversed_numbers(&r.scale),
+            vec![2, 4]
+        );
+    }
+
+    #[test]
+    fn an_item_added_in_one_formula_and_subtracted_in_another_is_left_alone() {
+        let r = import(&format!(
+            "{PANTRY}Scoring:\n\nA = the sum of items 1, 2 and 3\n\nB = the sum of items 4 and 5\n\nC = the sum of items 2 and 6\n\nFirst = 12 + A - B\n\nSecond = 12 + B - C\n"
+        ));
+        // 4 and 5 are subtracted in the first and added in the second; 2 is added in the first and subtracted in the
+        // second. Only 6 is subtracted alone.
+        assert_eq!(prismsurvey_core::scale::reversed_numbers(&r.scale), vec![6]);
+        assert!(
+            r.notes
+                .iter()
+                .any(|n| n.contains("added in one scoring formula and subtracted in another")),
+            "{:?}",
+            r.notes
+        );
     }
 
     #[test]

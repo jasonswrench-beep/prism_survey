@@ -5,6 +5,7 @@ pub mod cover_letter;
 pub mod demographics;
 pub mod directory;
 pub mod formats;
+pub mod formula;
 pub mod instructions;
 pub mod model;
 pub mod pscale;
