@@ -198,6 +198,25 @@ fn guards_raise_no_false_alarm() {
 }
 
 #[test]
+fn a_formula_marks_the_items_it_subtracts_as_reversed() {
+    // No fixture has a recode line: the formula's subtracted items are the reversed ones, and each one's wording runs
+    // against the construct, so the direction checks stay quiet.
+    for (name, reversed) in [
+        ("18-formula-constant.txt", vec![3, 6, 8, 9]),
+        ("19-formula-constant-pass.txt", vec![2, 4]),
+        ("20-formula-constant-steps.txt", vec![2, 4, 7, 8]),
+    ] {
+        let s = import(name);
+        assert_eq!(reversed_numbers(&s), reversed, "{name}");
+        assert!(
+            flagged_items(&s, DIRECTION).is_empty(),
+            "{name}: {:?}",
+            self_check(&s)
+        );
+    }
+}
+
+#[test]
 fn formula_constant_that_does_not_reverse_its_items() {
     let mut s = import("18-formula-constant.txt");
     let f = findings(&s, CheckKind::FormulaConstant);

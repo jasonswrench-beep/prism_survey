@@ -391,7 +391,7 @@ impl Definitions {
         d
     }
 
-    fn lookup<'a>(v: &'a [(u32, Expr, usize)], n: u32) -> Option<&'a Expr> {
+    fn lookup(v: &[(u32, Expr, usize)], n: u32) -> Option<&Expr> {
         let found: Vec<&Expr> = v
             .iter()
             .filter(|(k, _, _)| *k == n)
