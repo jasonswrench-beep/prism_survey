@@ -13,7 +13,7 @@
 # because the performance cores of the author's computer are unstable under long builds.
 # The result is app\src-tauri\target\release\bundle\nsis\Prism Survey_<version>_x64-setup.exe with a .sha256.txt beside it,
 # and a .source.txt naming the tag and commit it was built from. It builds only from a tagged commit with nothing
-# uncommitted.
+# uncommitted, and checks that again after the build, so a file changed while it ran stops the release.
 #
 # -Sign uses the suite's signing scripts rather than a copy of them, so one set of signing settings signs every program.
 # OPENSTAGE_SIGN_TOOLS names the folder that holds them (sign_windows.py and check_signatures.py, as in the PrismQDA and
@@ -25,8 +25,12 @@
 # -Updates (with -Sign) then signs the finished installer with the update key (docs\UPDATES.md): the key is
 # .prismsurvey-update.key in the profile folder (or TAURI_SIGNING_PRIVATE_KEY_PATH), its password comes from
 # TAURI_SIGNING_PRIVATE_KEY_PASSWORD or is asked for, and the build stops before building if PUBKEY in
-# app\src-tauri\src\updates.rs is not the key's public half. It writes latest.json beside the installer, and
-# previous.json (the published release's latest.json) when there is one: attach both to the release with the installer.
+# app\src-tauri\src\updates.rs is not the key's public half, or the tag is not v<version>. It writes latest.json beside
+# the installer, and previous.json (the published release's latest.json) when there is one: attach both to the release
+# with the installer. Before building, the published latest.json is checked as the program checks an offer: an older
+# version, at its own release's address, signed with the update key for exactly that file
+# (app\src-tauri\examples\check_previous_feed.rs, decision 88). Anything else stops the build, and so does a feed that
+# cannot be read for any reason but its not being there yet.
 
 param([switch]$Sign, [switch]$Updates)
 
@@ -39,14 +43,25 @@ $app = Split-Path -Parent $MyInvocation.MyCommand.Path
 $root = Split-Path -Parent $app
 
 # Every installer is built from a tagged commit with nothing left uncommitted, so a release tag points at the exact
-# commit its build came from (CLAUDE.md). The build stops otherwise.
+# commit its build came from (CLAUDE.md). The build stops otherwise. The same check is made again once the program is
+# built, before anything is hashed or signed.
+function Get-BuildSource {
+    Push-Location $root
+    try {
+        $pending = git status --porcelain
+        if ($LASTEXITCODE) { throw 'git is needed to check what the build is made from' }
+        if ($pending) { throw "There are changes not committed. Commit everything and tag the commit before building:`n$($pending -join "`n")" }
+        $found = git describe --exact-match --tags HEAD 2>$null
+        if ($LASTEXITCODE -or -not $found) { throw 'This commit has no tag. Tag it (for example v0.1.0) before building, so the release tag points at this build.' }
+        [pscustomobject]@{ Tag = $found; Commit = (git rev-parse HEAD) }
+    } finally {
+        Pop-Location
+    }
+}
+$built = Get-BuildSource
+$tag = $built.Tag
+$commit = $built.Commit
 Push-Location $root
-$pending = git status --porcelain
-if ($LASTEXITCODE) { Pop-Location; throw 'git is needed to check what the build is made from' }
-if ($pending) { Pop-Location; throw "There are changes not committed. Commit everything and tag the commit before building:`n$($pending -join "`n")" }
-$tag = git describe --exact-match --tags HEAD 2>$null
-if ($LASTEXITCODE -or -not $tag) { Pop-Location; throw 'This commit has no tag. Tag it (for example v0.1.0) before building, so the release tag points at this build.' }
-$commit = git rev-parse HEAD
 $tagNotes = (git tag -l --format='%(contents)' $tag) -join "`n"
 Pop-Location
 "Building from tag $tag (commit $commit)"
@@ -65,6 +80,41 @@ if ($Updates) {
     if (-not $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) {
         $secure = Read-Host -AsSecureString 'Password for the update key (Enter if it has none)'
         $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
+    }
+    # The program accepts an update only from its own release, v<version> (src\signed.rs).
+    $version = (Get-Content (Join-Path $app 'src-tauri\tauri.conf.json') -Raw | ConvertFrom-Json).version
+    if ($tag -ne "v$version") { throw "The tag is $tag, but the version is ${version}: the program accepts an update only from the release v$version." }
+
+    # The outgoing release's feed, checked before it becomes previous.json (decision 88): first its version, address and
+    # signed file name, then its setup file against the update key.
+    $ProgressPreference = 'SilentlyContinue'  # Windows PowerShell's progress bar slows a download many times over
+    $feedDir = Join-Path $app 'src-tauri\target\previous-feed'
+    if (Test-Path $feedDir) { Remove-Item -Recurse -Force $feedDir }
+    New-Item -ItemType Directory -Force $feedDir | Out-Null
+    $publishedFeed = Join-Path $feedDir 'latest.json'
+    $hasPrevious = $false
+    try {
+        Invoke-WebRequest 'https://github.com/jasonswrench-beep/prism_survey/releases/latest/download/latest.json' -OutFile $publishedFeed -UseBasicParsing -TimeoutSec 30
+        $hasPrevious = $true
+    } catch {
+        $status = $null
+        if ($_.Exception.Response) { $status = [int]$_.Exception.Response.StatusCode }
+        if ($status -ne 404) { throw "The published latest.json could not be read, so previous.json cannot be checked ($($_.Exception.Message))." }
+        'No published latest.json yet, so no previous.json (normal for the first release with updates).'
+    }
+    if ($hasPrevious) {
+        Push-Location (Join-Path $app 'src-tauri')
+        try {
+            $previousUrl = cargo run --quiet --example check_previous_feed -- $publishedFeed $version | Select-Object -Last 1
+            if ($LASTEXITCODE -or -not $previousUrl) { throw 'The published latest.json cannot become previous.json (the reason is above).' }
+            $previousSetup = Join-Path $feedDir 'previous-setup.exe'
+            Invoke-WebRequest $previousUrl -OutFile $previousSetup -UseBasicParsing -TimeoutSec 600
+            cargo run --quiet --example check_previous_feed -- $publishedFeed $version $previousSetup | Out-Null
+            if ($LASTEXITCODE) { throw 'The published latest.json cannot become previous.json (the reason is above).' }
+        } finally {
+            Pop-Location
+        }
+        "The published latest.json (version $((Get-Content $publishedFeed -Raw | ConvertFrom-Json).version)) is checked; it becomes previous.json."
     }
 }
 
@@ -114,6 +164,16 @@ if ($Sign) {
 }
 if ($LASTEXITCODE) { throw 'the app did not build' }
 
+# Nothing may have changed while it built: the program must be the tagged commit, or it is not released.
+try {
+    $after = Get-BuildSource
+} catch {
+    throw "The project changed while it was built, so this build is not the tagged commit and is not released. $($_.Exception.Message)"
+}
+if ($after.Tag -ne $tag -or $after.Commit -ne $commit) {
+    throw "The project moved from $tag ($commit) to $($after.Tag) ($($after.Commit)) while it was built, so this build is not released."
+}
+
 $installer = Get-ChildItem 'target\release\bundle\nsis' -Filter '*-setup.exe' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if ($Sign -and -not $dryRun) {
     & $python (Join-Path $env:OPENSTAGE_SIGN_TOOLS 'check_signatures.py') $installer.FullName
@@ -141,17 +201,13 @@ if ($Updates) {
     }
     $dir = Split-Path -Parent $installer.FullName
     [System.IO.File]::WriteAllText((Join-Path $dir 'latest.json'), ($feed | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding $false))
-    # The outgoing release's feed becomes previous.json, which Return to the previous version reads.
+    # The outgoing release's feed, checked before the build, becomes previous.json unchanged, which Return to the
+    # previous version reads.
     $previous = Join-Path $dir 'previous.json'
     Remove-Item $previous -ErrorAction SilentlyContinue
-    try {
-        $old = Invoke-RestMethod 'https://github.com/jasonswrench-beep/prism_survey/releases/latest/download/latest.json' -TimeoutSec 30
-        if ($old.version -and $old.version -ne $version) {
-            [System.IO.File]::WriteAllText($previous, ($old | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding $false))
-            "previous.json points at version $($old.version)."
-        }
-    } catch {
-        'No published latest.json yet, so no previous.json (normal for the first release with updates).'
+    if ($hasPrevious) {
+        Copy-Item $publishedFeed $previous
+        "previous.json points at version $((Get-Content $previous -Raw | ConvertFrom-Json).version)."
     }
     "Wrote latest.json beside the installer: attach it (and previous.json, if written) to the release $tag with the installer."
 }

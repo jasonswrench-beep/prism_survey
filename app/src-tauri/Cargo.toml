@@ -25,6 +25,9 @@ tauri-plugin-dialog = "2"
 tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy", "zip"] }
 # Return to the previous version accepts only an older version.
 semver = "1"
+# Reading and checking an update's signature (signed.rs): the same crates the updater plugin uses for it.
+base64 = "0.23"
+minisign-verify = "0.3"
 
 [dev-dependencies]
 tauri = { version = "2", features = ["test"] }
@@ -36,3 +39,8 @@ tiny_http = "0.12"
 lto = "thin"
 codegen-units = 1
 strip = true
+
+# The release build's check of the outgoing update feed (BUILD-INSTALLER.ps1 -Updates). Its tests run with `cargo test`.
+[[example]]
+name = "check_previous_feed"
+test = true
