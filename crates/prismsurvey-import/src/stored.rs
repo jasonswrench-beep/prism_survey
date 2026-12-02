@@ -224,6 +224,12 @@ fn take_interpretation(unparsed: &mut Vec<UnparsedLine>) -> Vec<String> {
     if bands == 0 && readings < 2 {
         return Vec::new();
     }
+    // Its heading ("Interpreting Your Score") goes with it.
+    let start = if start > 0 && reading_heading().is_match(&unparsed[start - 1].text) {
+        start - 1
+    } else {
+        start
+    };
     unparsed
         .split_off(start)
         .into_iter()
@@ -240,6 +246,8 @@ enum Line<'a> {
         n: u32,
         text: String,
         bold: Option<bool>,
+        /// Most of the line's letters underlined; `None` when the file format does not say.
+        underline: Option<bool>,
     },
     Table {
         n: u32,
@@ -267,6 +275,7 @@ fn flatten(doc: &Document) -> Vec<Line<'_>> {
                         n,
                         text: part.to_string(),
                         bold: p.bold,
+                        underline: p.underline,
                     });
                 }
             }
@@ -279,6 +288,7 @@ fn flatten(doc: &Document) -> Vec<Line<'_>> {
                                 n,
                                 text: part.to_string(),
                                 bold: cell.bold,
+                                underline: cell.underline,
                             });
                         }
                     }
@@ -301,14 +311,37 @@ fn flatten(doc: &Document) -> Vec<Line<'_>> {
                                 n,
                                 text: part.to_string(),
                                 bold: cell.bold,
+                                underline: cell.underline,
                             });
                         }
                     }
                 }
-                out.push(Line::Table {
-                    n,
-                    rows: &rows[lead..],
-                });
+                // Scoring rows at the foot of a grid ("Scoring: add items 1, 3 and 5", or "Step 1 | Add items 1, 3
+                // and 5" under the items) are read as lines after it, not as more items.
+                let tail = if is_factor_table(rows) {
+                    0
+                } else {
+                    rows[lead..]
+                        .iter()
+                        .rev()
+                        .take_while(|r| is_scoring_row(r))
+                        .count()
+                };
+                let end = rows.len() - tail;
+                if end > lead {
+                    out.push(Line::Table {
+                        n,
+                        rows: &rows[lead..end],
+                    });
+                }
+                for text in table_lines(&rows[end..]) {
+                    out.push(Line::Para {
+                        n,
+                        text,
+                        bold: None,
+                        underline: None,
+                    });
+                }
             }
         }
     }
@@ -321,6 +354,201 @@ fn is_layout_table(rows: &[Vec<Cell>]) -> bool {
         && rows
             .iter()
             .all(|r| r.iter().filter(|c| !c.text.trim().is_empty()).count() <= 1)
+}
+
+/// A table row that is a scoring line rather than an item: "Scoring: ...", "Step 1 | Add items 1, 3 and 5", a recode
+/// list or a formula.
+fn is_scoring_row(row: &[Cell]) -> bool {
+    let joined = row_line(row);
+    !joined.is_empty()
+        && (scoring_row_cue().is_match(&joined)
+            || prismsurvey_core::formula::is_formula_line(&joined)
+            || (recode_cue().is_match(&joined) && any_digit().is_match(&joined)))
+}
+
+/// One table row as a line of text: "Step 1 | Add items 1, 3 and 5" reads "Step 1: Add items 1, 3 and 5", "1 | 5" in a
+/// recode table reads "1 = 5", and a score band "8-16 | Low" reads "8-16 Low".
+fn row_line(row: &[Cell]) -> String {
+    let mut filled: Vec<String> = cell_texts(row)
+        .into_iter()
+        .filter(|c| !c.is_empty())
+        .collect();
+    // A list number in a cell of its own ("1." beside "Scoring for the first factor: ...") is not part of the line.
+    if filled.len() >= 2
+        && list_number_cell().is_match(&filled[0])
+        && filled[1..]
+            .iter()
+            .any(|c| c.chars().any(char::is_alphabetic))
+    {
+        filled.remove(0);
+    }
+    match filled.as_slice() {
+        [] => String::new(),
+        [one] => one.clone(),
+        [first, rest @ ..] => {
+            let rest = rest.join(" ");
+            let first_is_int = first.parse::<i32>().is_ok();
+            if first_is_int && filled.len() == 2 && rest.parse::<i32>().is_ok() {
+                format!("{first} = {rest}")
+            } else if first.ends_with([':', '='])
+                || rest.starts_with([':', '='])
+                || !first.chars().any(char::is_alphabetic)
+            {
+                format!("{first} {rest}")
+            } else {
+                format!("{first}: {rest}")
+            }
+        }
+    }
+}
+
+/// A table that is not items or factor loadings, read as scoring lines, one to a row. A header row of short column
+/// names ("Subscale | Items | Reverse scored") is not a line itself: under it each row gives "<subscale>: <items>", and
+/// the reverse-scored column becomes one recode line. A row with one filled cell gives that cell's lines.
+fn table_lines(rows: &[Vec<Cell>]) -> Vec<String> {
+    let mut out = Vec::new();
+    let filled = |r: &Vec<Cell>| -> Vec<String> { cell_texts(r) };
+    let header_at = rows
+        .iter()
+        .position(|r| filled(r).iter().any(|c| !c.is_empty()));
+    let header = header_at.map(|h| filled(&rows[h])).filter(|h| {
+        let cells: Vec<&String> = h.iter().filter(|c| !c.is_empty()).collect();
+        cells.len() >= 2
+            && cells
+                .iter()
+                .all(|c| !any_digit().is_match(c) && c.split_whitespace().count() <= 3)
+            && rows.len() > header_at.unwrap_or(0) + 1
+    });
+    let body = match (header_at, &header) {
+        (Some(h), Some(_)) => &rows[h + 1..],
+        _ => rows,
+    };
+    let column_kind = |h: &str| -> u8 {
+        let l = h.to_ascii_lowercase();
+        if recode_cue().is_match(h) || l.contains("reverse") || l.contains("recode") {
+            2
+        } else if l.contains("item") || l.contains("question") {
+            1
+        } else {
+            0
+        }
+    };
+    let by_columns = header
+        .as_ref()
+        .is_some_and(|h| h.iter().skip(1).any(|c| column_kind(c) != 0));
+    let mut reversed: Vec<u32> = Vec::new();
+    for row in body {
+        let cells = filled(row);
+        let non_empty = cells.iter().filter(|c| !c.is_empty()).count();
+        if non_empty == 0 {
+            continue;
+        }
+        if non_empty == 1 {
+            // One filled cell: its own lines, as a paragraph would give them.
+            for c in row {
+                for part in c.text.split('\n') {
+                    let t = tidy(part);
+                    if !t.is_empty() {
+                        out.push(t);
+                    }
+                }
+            }
+            continue;
+        }
+        if let (true, Some(h)) = (by_columns, &header) {
+            let label = cells[0].trim_end_matches(':').to_string();
+            for (j, v) in cells.iter().enumerate().skip(1) {
+                if v.is_empty() {
+                    continue;
+                }
+                let name = h.get(j).cloned().unwrap_or_default();
+                match column_kind(&name) {
+                    2 => reversed.extend(numbers_in(v)),
+                    1 if any_digit().is_match(v) && !label.is_empty() => {
+                        // "1-5" or "1, 3 & 5" becomes a plain list a named-list line reads.
+                        out.push(format!("{label}: {}", join_numbers(&numbers_in(v))));
+                    }
+                    _ if label.is_empty() => out.push(format!("{name}: {v}")),
+                    _ => out.push(format!("{label} {name}: {v}")),
+                }
+            }
+            continue;
+        }
+        out.push(row_line(row));
+    }
+    if !reversed.is_empty() {
+        reversed.sort_unstable();
+        reversed.dedup();
+        out.push(format!("Reverse-scored items: {}", join_numbers(&reversed)));
+    }
+    out
+}
+
+/// Whether a table's rows, read as lines, hold scoring: a step, a formula, a recode list or table, a named item list or
+/// a score band. A table that holds none of these (an item grid the importer did not recognise, an anchor table) is
+/// kept whole rather than split into lines.
+fn reads_as_scoring(lines: &[String]) -> bool {
+    lines.iter().any(|t| {
+        scoring_row_cue().is_match(t)
+            || prismsurvey_core::formula::is_formula_line(t)
+            || (recode_cue().is_match(t) && any_digit().is_match(t))
+            || recode_table_line().is_match(t)
+            || list_line().is_match(t)
+            || score_band().is_match(t)
+            || underline_phrase().is_match(t)
+    })
+}
+
+/// Items named only by their underlining ("Step 2: Add the items not underlined", "Underlined items are reverse
+/// scored") get their numbers written in, from the underlining of the items in the file. `marks` gives each item's
+/// number and whether its text is underlined. Returns `None` when the line names no underlined items, `Some(Ok)` with
+/// the line rewritten, or `Some(Err)` with a note when the file's underlining cannot say which items they are.
+fn resolve_underlining(t: &str, marks: &[(u32, Option<bool>)]) -> Option<Result<String, String>> {
+    if !underline_phrase().is_match(t) {
+        return None;
+    }
+    let under: Vec<u32> = marks
+        .iter()
+        .filter(|(_, u)| *u == Some(true))
+        .map(|(n, _)| *n)
+        .collect();
+    let plain: Vec<u32> = marks
+        .iter()
+        .filter(|(_, u)| *u == Some(false))
+        .map(|(n, _)| *n)
+        .collect();
+    if under.is_empty() {
+        return Some(Err(format!(
+            "The scoring line \"{t}\" names items by their underlining, but no item in the file is underlined (a text \
+             copy keeps no underlining). Give the item numbers on the confirm form."
+        )));
+    }
+    let mut missing = false;
+    let out = underline_phrase().replace_all(t, |c: &regex::Captures| {
+        let list = if c.name("neg").is_some() {
+            &plain
+        } else {
+            &under
+        };
+        if list.is_empty() {
+            missing = true;
+            return c[0].to_string();
+        }
+        let word = if list.len() == 1 { "item" } else { "items" };
+        let word = if c[0].starts_with(char::is_uppercase) {
+            capitalize(word)
+        } else {
+            word.to_string()
+        };
+        format!("{word} {}", join_numbers(list))
+    });
+    if missing {
+        return Some(Err(format!(
+            "The scoring line \"{t}\" names items by their underlining, but every item is underlined, so the items \
+             not underlined cannot be told apart. Give the item numbers on the confirm form."
+        )));
+    }
+    Some(Ok(out.into_owned()))
 }
 
 /// Spaces and tabs collapsed, ends trimmed.
@@ -431,6 +659,19 @@ re!(cell_split, r"\t+|\s{2,}");
 re!(instr_prefix, r"(?i)^(instructions|directions)\s*:\s*");
 re!(trailing_blanks, r"[\s_]{2,}$");
 re!(any_digit, r"\d");
+re!(
+    reading_heading,
+    r"(?i)^\s*(?:interpreting|understanding|reading|how\s+to\s+(?:read|interpret))\s+(?:your\s+|the\s+)?(?:scores?|results?)\s*[.:]?\s*$"
+);
+re!(list_number_cell, r"^\(?(?:\d{1,2}|[a-z])[.)]$");
+re!(
+    scoring_row_cue,
+    r"(?i)^\s*(?:scoring\b|to\s+score\b|step\s*(?:\d+|one|two|three|four|five|six)\b|total\s+score\b|subscales?\s*:|sources?\s*:|reverse[\s-]*(?:scor|cod|key)|recode)"
+);
+re!(
+    underline_phrase,
+    r"(?i)\b(?:(?P<neg>(?:the\s+)?(?:items?|questions?|statements?)\s+(?:(?:that|which)\s+)?(?:(?:are|were)\s+not|aren't|weren't|not)\s+underlined|(?:the\s+)?(?:non|un)-?underlined\s+(?:items?|questions?|statements?))|(?P<pos>(?:the\s+)?underlined\s+(?:items?|questions?|statements?)|(?:the\s+)?(?:items?|questions?|statements?)\s+(?:(?:that|which)\s+(?:are|were)\s+)?(?:underlined|marked\s+(?:by|with)\s+(?:an?\s+)?underlin(?:e|ing))))\b"
+);
 re!(with_following, r"(?i)\bwith\s+the\s+following.*$");
 re!(scoring_prefix, r"(?i)^scoring\s*:?\s*");
 re!(factor_word, r"(?i)\s+(factor|subscale|dimension)$");
@@ -697,6 +938,8 @@ fn split_scales(lines: &[Line]) -> Vec<std::ops::Range<usize>> {
 struct TableItems {
     format: Format,
     items: Vec<Item>,
+    /// Whether each item's text cell is underlined, in step with `items`.
+    underlined: Vec<Option<bool>>,
     /// Box grid header abbreviations, or the numbers printed in a semantic differential row.
     header: Vec<String>,
     points: Vec<i32>,
@@ -780,6 +1023,7 @@ fn table_items(rows: &[Vec<Cell>]) -> Option<TableItems> {
     if sd.len() >= 2 {
         return Some(TableItems {
             format: Format::SemanticDifferential,
+            underlined: vec![None; sd.len()],
             items: sd,
             header: Vec::new(),
             points: sd_points,
@@ -807,15 +1051,18 @@ fn table_items(rows: &[Vec<Cell>]) -> Option<TableItems> {
         {
             let header: Vec<String> = filled.iter().map(|s| s.to_string()).collect();
             let mut items = Vec::new();
+            let mut underlined = Vec::new();
             for row in &rows[h + 1..] {
                 let cells = cell_texts(row);
                 // The item text is the longest cell; a number cell before it gives the item number.
-                let text = cells
+                let at = cells
                     .iter()
-                    .filter(|c| number_cell().captures(c).is_none())
-                    .max_by_key(|c| c.len())
-                    .cloned()
-                    .unwrap_or_default();
+                    .enumerate()
+                    .filter(|(_, c)| number_cell().captures(c).is_none())
+                    .max_by_key(|(_, c)| c.len())
+                    .map(|(k, _)| k);
+                let text = at.map(|k| cells[k].clone()).unwrap_or_default();
+                underlined.push(at.and_then(|k| row[k].underline));
                 let number = cells.iter().find_map(|c| {
                     number_cell()
                         .captures(c)
@@ -833,6 +1080,7 @@ fn table_items(rows: &[Vec<Cell>]) -> Option<TableItems> {
             let points = (1..=header.len() as i32).collect();
             return Some(TableItems {
                 format: Format::LikertBoxGrid,
+                underlined,
                 items,
                 header,
                 points,
@@ -1047,6 +1295,8 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
 
     // The items themselves.
     let mut j = first_item;
+    // Each item's number and whether its text is underlined, for scoring steps that name items only that way.
+    let mut marks: Vec<(u32, Option<bool>)> = Vec::new();
     let mut table_points: Option<Vec<i32>> = None;
     let mut box_header: Option<Vec<String>> = None;
     match &lines[first_item] {
@@ -1054,10 +1304,13 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
             let mut sd_points: Option<Vec<i32>> = None;
             while j < lines.len() {
                 match &lines[j] {
-                    Line::Para { n, text, .. } => {
+                    Line::Para {
+                        n, text, underline, ..
+                    } => {
                         if let Some(c) = blank_item().captures(text) {
                             let num: u32 = c[1].parse().unwrap_or(0);
                             let text = tidy(&c[2]);
+                            marks.push((num, *underline));
                             scale.items.push(Item::new(num, text));
                             scale.provenance.push(prov(
                                 &format!("item:{num}"),
@@ -1128,6 +1381,12 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     "row of the item table",
                 ));
             }
+            marks = t
+                .items
+                .iter()
+                .map(|it| it.number)
+                .zip(t.underlined.iter().copied())
+                .collect();
             scale.items = t.items;
             if t.format == Format::SemanticDifferential {
                 table_points = Some(t.points);
@@ -1256,7 +1515,27 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
     let mut development: Option<DevelopmentRecord> = None;
     // Notes about a development table that come before the table itself.
     let mut early_dev_notes: Vec<String> = Vec::new();
+    // A table after the items that is not a development table holds scoring set out in rows ("Step 1 | Add items 1, 3
+    // and 5", "Warmth | 1, 4, 7"): its rows are read as scoring lines.
+    let mut after: Vec<Line> = Vec::new();
     for line in &lines[j..] {
+        match line {
+            Line::Table { n, rows }
+                if !is_factor_table(rows) && reads_as_scoring(&table_lines(rows)) =>
+            {
+                for text in table_lines(rows) {
+                    after.push(Line::Para {
+                        n: *n,
+                        text,
+                        bold: None,
+                        underline: None,
+                    });
+                }
+            }
+            other => after.push(other.clone()),
+        }
+    }
+    for line in &after {
         match line {
             Line::Table { n, rows } => {
                 collecting = Collect::None;
@@ -1277,6 +1556,7 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                         None => dev,
                     });
                 } else {
+                    // A table that is neither scoring nor factor loadings is kept whole for the researcher.
                     let text = tidy(
                         &rows
                             .iter()
@@ -1295,9 +1575,20 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
             Line::Para { n, text, .. } => {
                 let raw = text.as_str();
                 let t = tidy(raw.trim_end_matches(['_', '\t', ' ']).trim_end_matches('_'));
-                let t = trailing_blanks().replace(&t, "").trim().to_string();
+                let mut t = trailing_blanks().replace(&t, "").trim().to_string();
                 if t.is_empty() {
                     continue;
+                }
+                match resolve_underlining(&t, &marks) {
+                    Some(Ok(written)) => {
+                        notes.push(format!(
+                            "The scoring line \"{t}\" names items by their underlining; the file underlines them as \
+                             \"{written}\", and the item numbers are written in. Check them on the confirm form."
+                        ));
+                        t = written;
+                    }
+                    Some(Err(note)) => notes.push(note),
+                    None => {}
                 }
                 let lower = t.to_ascii_lowercase();
                 // Labels that open a block.
@@ -1393,12 +1684,26 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                 }
                 // Recode list.
                 if recode_cue().is_match(&t) && any_digit().is_match(&t) {
-                    let after = recode_cue().find(&t).map(|m| &t[m.end()..]).unwrap_or(&t);
+                    let cue = recode_cue().find(&t);
+                    let after = cue.map(|m| &t[m.end()..]).unwrap_or(&t);
                     let after = with_following().replace(after, "");
-                    let nums = number_list()
+                    let mut nums = number_list()
                         .find(&after)
                         .map(|m| numbers_in(m.as_str()))
                         .unwrap_or_default();
+                    // "Items 2, 4 and 6 are reverse scored": the list comes before the cue.
+                    if nums.is_empty() {
+                        let before = cue.map(|m| &t[..m.start()]).unwrap_or("");
+                        let names_items = before.to_ascii_lowercase().contains("item")
+                            || before.to_ascii_lowercase().contains("question");
+                        if names_items {
+                            nums = number_list()
+                                .find_iter(before)
+                                .last()
+                                .map(|m| numbers_in(m.as_str()))
+                                .unwrap_or_default();
+                        }
+                    }
                     if !nums.is_empty() {
                         scale.recode.stated = Some(StatedList {
                             numbers: nums,
@@ -2017,12 +2322,12 @@ mod tests {
         let para = |t: &str| {
             Block::Para(Paragraph {
                 text: t.into(),
-                bold: None,
+                ..Paragraph::default()
             })
         };
         let cell = |t: &str| Cell {
             text: t.into(),
-            bold: None,
+            ..Cell::default()
         };
         let row =
             |n: &str, l: &str, nums: &str, r: &str| vec![cell(n), cell(l), cell(nums), cell(r)];
@@ -2255,6 +2560,276 @@ mod tests {
         assert_eq!(d.items[0].final_number, None);
         assert!(d.notes.iter().any(|n| n.contains("Bolded")));
         assert!(s.unparsed.is_empty(), "{:?}", s.unparsed);
+    }
+
+    // ------------------------------------------------------------ scoring in Word tables
+
+    #[test]
+    fn scoring_steps_set_out_in_a_table_are_read() {
+        let r = import(&format!(
+            "{PANTRY}Scoring:\n\n|Step 1 |Add your scores for items 2, 4 and 6. |\n|Step 2 |Add your scores for items 1, 3 and 5. |\n|Pantry Order |18 - Total from Step 1 + Total from Step 2 |\n"
+        ));
+        let s = &r.scale;
+        assert!(s.unparsed.is_empty(), "{:?}", s.unparsed);
+        assert_eq!(s.scoring.stated.len(), 3, "{:?}", s.scoring.stated);
+        assert_eq!(
+            s.scoring.stated[0],
+            "Step 1: Add your scores for items 2, 4 and 6."
+        );
+        assert_eq!(prismsurvey_core::scale::reversed_numbers(s), vec![2, 4, 6]);
+        let f = prismsurvey_core::formula::read_formulas(&s.scoring.stated, &[], 1, 5, 6);
+        assert_eq!(f.len(), 1, "{f:?}");
+        assert!(f[0].fits(), "{f:?}");
+    }
+
+    #[test]
+    fn numbered_rows_of_subscale_steps_are_read() {
+        let r = import(&format!(
+            "{PANTRY}|1. |Scoring for the Tidiness factor: Step One: Add scores for items 1 & 3. Step Two: Add scores for item 2. Step Three: Add 6 to Step 1. Step Four: Subtract the score for Step Two from Step Three. |\n|2. |Scoring for the Planning factor: Step One: Add scores for items 5 & 6. Step Two: Add scores for item 4. Step Three: Add 6 to Step 1. Step Four: Subtract the score for Step Two from Step Three. |\n"
+        ));
+        let s = &r.scale;
+        assert!(s.unparsed.is_empty(), "{:?}", s.unparsed);
+        // The list number in its own cell is not part of the scoring line.
+        assert!(
+            s.scoring.stated[0].starts_with("for the Tidiness"),
+            "{:?}",
+            s.scoring.stated
+        );
+        assert_eq!(prismsurvey_core::scale::reversed_numbers(s), vec![2, 4]);
+    }
+
+    #[test]
+    fn a_reading_guide_heading_goes_with_the_guide() {
+        let r = import(&format!(
+            "{PANTRY}|Step 1 |Add your scores for items 1 to 6. |
+|Interpreting Your Score |
+|6-14 |Low |
+|15-30 |High |
+"
+        ));
+        assert!(r.scale.unparsed.is_empty(), "{:?}", r.scale.unparsed);
+        assert_eq!(
+            r.scale.scoring.interpretation,
+            vec!["Interpreting Your Score", "6-14 Low", "15-30 High"]
+        );
+    }
+
+    #[test]
+    fn a_table_that_is_not_scoring_is_kept_whole() {
+        let r = import(&format!("{PANTRY}|Never |Rarely |Often |\n|1 |2 |3 |\n"));
+        assert_eq!(r.scale.unparsed.len(), 1, "{:?}", r.scale.unparsed);
+        assert!(r.scale.unparsed[0].text.starts_with("(table) Never"));
+    }
+
+    #[test]
+    fn a_table_of_subscales_with_a_reverse_column_is_read() {
+        let r = import(&format!(
+            "{PANTRY}Scoring:\n\n|Subscale |Items |Reverse scored |\n|Tidiness |1-3 |2 |\n|Planning |4, 5 & 6 |4 |\n"
+        ));
+        let s = &r.scale;
+        assert!(s.unparsed.is_empty(), "{:?}", s.unparsed);
+        let names: Vec<&str> = s.subscales.iter().map(|x| x.name.as_str()).collect();
+        assert_eq!(names, vec!["Tidiness", "Planning"]);
+        assert_eq!(s.subscales[0].items.resolve(6), vec![1, 2, 3]);
+        assert_eq!(s.subscales[1].items.resolve(6), vec![4, 5, 6]);
+        assert_eq!(prismsurvey_core::scale::reversed_numbers(s), vec![2, 4]);
+    }
+
+    #[test]
+    fn scoring_rows_under_a_box_grid_are_not_items() {
+        let r = import(
+            "Pond Habits\n\nMark one box for each statement.\n\n|SD |D |N |A |SA |\n|1. I feed the ducks. | | | | |\n|2. I skim the leaves. | | | | |\n|3. Frogs annoy me. | | | | |\n|Scoring: reverse score item 3, then add all of the numbers together to get your total. |\n",
+        );
+        let s = &r.scale;
+        assert_eq!(s.format, Format::LikertBoxGrid);
+        assert_eq!(s.items.len(), 3, "{:?}", s.items);
+        assert_eq!(prismsurvey_core::scale::reversed_numbers(s), vec![3]);
+    }
+
+    #[test]
+    fn a_recode_table_in_word_cells_is_read() {
+        let r = import(&format!(
+            "{PANTRY}Recode items 2 and 4 as follows:\n\n|1 |5 |\n|2 |4 |\n|3 |3 |\n|4 |2 |\n|5 |1 |\n"
+        ));
+        assert!(r.scale.unparsed.is_empty(), "{:?}", r.scale.unparsed);
+        assert_eq!(
+            prismsurvey_core::scale::reversed_numbers(&r.scale),
+            vec![2, 4]
+        );
+    }
+
+    // ------------------------------------------------------------ steps marked only by underlining
+
+    /// A .docx with these paragraphs; `true` underlines a paragraph's text.
+    fn docx(paras: &[(&str, bool)], table: &[&[&str]]) -> Vec<u8> {
+        use std::io::Write;
+        let esc = |t: &str| t.replace('&', "&amp;").replace('<', "&lt;");
+        let mut body = String::new();
+        for (t, u) in paras {
+            let rpr = if *u {
+                "<w:rPr><w:u w:val=\"single\"/></w:rPr>"
+            } else {
+                ""
+            };
+            body.push_str(&format!(
+                "<w:p><w:r>{rpr}<w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>",
+                esc(t)
+            ));
+        }
+        if !table.is_empty() {
+            body.push_str("<w:tbl>");
+            for row in table {
+                body.push_str("<w:tr>");
+                for c in *row {
+                    body.push_str(&format!(
+                        "<w:tc><w:p><w:r><w:t>{}</w:t></w:r></w:p></w:tc>",
+                        esc(c)
+                    ));
+                }
+                body.push_str("</w:tr>");
+            }
+            body.push_str("</w:tbl>");
+        }
+        let xml = format!("<w:document xmlns:w=\"w\"><w:body>{body}</w:body></w:document>");
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        z.start_file(
+            "word/document.xml",
+            zip::write::SimpleFileOptions::default(),
+        )
+        .unwrap();
+        z.write_all(xml.as_bytes()).unwrap();
+        z.finish().unwrap().into_inner()
+    }
+
+    const PANTRY_TOP: [(&str, bool); 4] = [
+        ("Pantry Order-6", false),
+        (
+            "Please use the scale below to rate the degree to which each statement applies to you.",
+            false,
+        ),
+        (
+            "Strongly Disagree\u{9}Disagree\u{9}Neutral\u{9}Agree\u{9}Strongly Agree",
+            false,
+        ),
+        ("1\u{9}2\u{9}3\u{9}4\u{9}5", false),
+    ];
+
+    fn pantry_underlined() -> Vec<(&'static str, bool)> {
+        let mut v = PANTRY_TOP.to_vec();
+        v.extend([
+            ("_____1. I label my jars.", false),
+            ("_____2. My shelves are a muddle.", true),
+            ("_____3. I know what is in my cupboards.", false),
+            ("_____4. I lose tins at the back.", true),
+            ("_____5. I keep a shopping list.", false),
+            ("_____6. I sort spices by name.", true),
+        ]);
+        v
+    }
+
+    fn import_docx(bytes: &[u8]) -> ImportReport {
+        let doc = crate::document::read_docx(bytes).unwrap();
+        let mut v = import_document(&doc, "test.docx");
+        assert_eq!(v.len(), 1, "{v:?}");
+        v.remove(0)
+    }
+
+    #[test]
+    fn steps_that_name_the_underlined_items_get_their_numbers() {
+        let mut paras = pantry_underlined();
+        paras.extend([
+            ("Scoring:", false),
+            ("Step 1: Add your scores for the underlined items.", false),
+            (
+                "Step 2: Add your scores for the items that are not underlined.",
+                false,
+            ),
+            (
+                "Pantry Order = 18 - Total from Step 1 + Total from Step 2",
+                false,
+            ),
+        ]);
+        let r = import_docx(&docx(&paras, &[]));
+        let s = &r.scale;
+        assert!(s.unparsed.is_empty(), "{:?}", s.unparsed);
+        assert_eq!(
+            s.scoring.stated[0],
+            "Step 1: Add your scores for items 2, 4, 6."
+        );
+        assert_eq!(
+            s.scoring.stated[1],
+            "Step 2: Add your scores for items 1, 3, 5."
+        );
+        assert_eq!(prismsurvey_core::scale::reversed_numbers(s), vec![2, 4, 6]);
+        let f = prismsurvey_core::formula::read_formulas(&s.scoring.stated, &[], 1, 5, 6);
+        assert_eq!(f.len(), 1, "{f:?}");
+        assert!(f[0].fits(), "{f:?}");
+        assert!(
+            r.notes
+                .iter()
+                .any(|n| n.contains("names items by their underlining")),
+            "{:?}",
+            r.notes
+        );
+    }
+
+    #[test]
+    fn underlined_items_named_as_reverse_scored_are_reversed() {
+        let mut paras = pantry_underlined();
+        paras.push(("Underlined items are reverse scored.", false));
+        let r = import_docx(&docx(&paras, &[]));
+        assert_eq!(
+            prismsurvey_core::scale::reversed_numbers(&r.scale),
+            vec![2, 4, 6]
+        );
+        assert!(r.scale.unparsed.is_empty(), "{:?}", r.scale.unparsed);
+    }
+
+    #[test]
+    fn underlined_steps_set_out_in_a_table_are_read() {
+        let mut paras = pantry_underlined();
+        paras.push(("Scoring:", false));
+        let r = import_docx(&docx(
+            &paras,
+            &[
+                &["Step 1", "Add the non-underlined items."],
+                &["Step 2", "Add the underlined items."],
+                &["Pantry Order", "18 + Step 1 - Step 2"],
+            ],
+        ));
+        let s = &r.scale;
+        assert!(s.unparsed.is_empty(), "{:?}", s.unparsed);
+        assert_eq!(prismsurvey_core::scale::reversed_numbers(s), vec![2, 4, 6]);
+    }
+
+    #[test]
+    fn a_word_or_two_underlined_for_emphasis_does_not_mark_an_item() {
+        let xml = "<w:document xmlns:w=\"w\"><w:body><w:p><w:r><w:t xml:space=\"preserve\">_____1. I do </w:t></w:r><w:r><w:rPr><w:u w:val=\"single\"/></w:rPr><w:t>not</w:t></w:r><w:r><w:t xml:space=\"preserve\"> like crowded markets.</w:t></w:r></w:p></w:body></w:document>";
+        use std::io::Write;
+        let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        z.start_file(
+            "word/document.xml",
+            zip::write::SimpleFileOptions::default(),
+        )
+        .unwrap();
+        z.write_all(xml.as_bytes()).unwrap();
+        let doc = crate::document::read_docx(&z.finish().unwrap().into_inner()).unwrap();
+        assert!(matches!(&doc.blocks[0], Block::Para(p) if p.underline == Some(false)));
+    }
+
+    #[test]
+    fn a_text_copy_with_no_underlining_says_so() {
+        let r = import(&format!(
+            "{PANTRY}Scoring:\n\nUnderlined items are reverse scored.\n"
+        ));
+        assert!(prismsurvey_core::scale::reversed_numbers(&r.scale).is_empty());
+        assert!(
+            r.notes
+                .iter()
+                .any(|n| n.contains("no item in the file is underlined")),
+            "{:?}",
+            r.notes
+        );
     }
 
     #[test]

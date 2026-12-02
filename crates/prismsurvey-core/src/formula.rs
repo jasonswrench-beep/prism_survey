@@ -313,7 +313,8 @@ impl Definitions {
             }))
         };
         for (i, line) in lines.iter().enumerate() {
-            let mut stepped = false;
+            // Steps this line defines in words; an item list for the same step on the line is the same step.
+            let mut stepped: Vec<u32> = Vec::new();
             for c in step_start().captures_iter(line) {
                 let (Some(n), Some(k)) = (word_number(&c[1]), constant_at(i, c.get(2).unwrap()))
                 else {
@@ -321,7 +322,7 @@ impl Definitions {
                 };
                 d.steps
                     .push((n, vec![(1, k), (1, Part::Items(items_in(&c[3])))], i));
-                stepped = true;
+                stepped.push(n);
             }
             for c in step_add().captures_iter(line) {
                 let (Some(n), Some(k), Some(m)) = (
@@ -332,7 +333,7 @@ impl Definitions {
                     continue;
                 };
                 d.steps.push((n, vec![(1, k), (1, Part::Step(m))], i));
-                stepped = true;
+                stepped.push(n);
             }
             for c in step_subtract().captures_iter(line) {
                 let (Some(j), Some(k)) = (word_number(&c[2]), word_number(&c[3])) else {
@@ -341,21 +342,23 @@ impl Definitions {
                 let e = vec![(1, Part::Step(k)), (-1, Part::Step(j))];
                 if let Some(n) = c.get(1).and_then(|m| word_number(m.as_str())) {
                     d.steps.push((n, e.clone(), i));
+                    stepped.push(n);
                 }
                 d.formulas.push((e, i));
-                stepped = true;
             }
-            if !stepped {
-                for c in step_items().captures_iter(line) {
-                    let Some(n) = word_number(&c[2]) else {
-                        continue;
-                    };
-                    let e = vec![(1, Part::Items(items_in(&c[3])))];
-                    if c[1].eq_ignore_ascii_case("step") {
+            // A line can hold several steps ("Step One: Add items 1, 2 & 3. Step Two: ... Step Three: Add 6 to Step
+            // 1."), as a subscale's scoring set out in one table row does.
+            for c in step_items().captures_iter(line) {
+                let Some(n) = word_number(&c[2]) else {
+                    continue;
+                };
+                let e = vec![(1, Part::Items(items_in(&c[3])))];
+                if c[1].eq_ignore_ascii_case("step") {
+                    if !stepped.contains(&n) {
                         d.steps.push((n, e, i));
-                    } else {
-                        d.totals.push((n, e, i));
                     }
+                } else {
+                    d.totals.push((n, e, i));
                 }
             }
             for c in letter_def().captures_iter(line) {
@@ -391,20 +394,26 @@ impl Definitions {
         d
     }
 
-    fn lookup(v: &[(u32, Expr, usize)], n: u32) -> Option<&Expr> {
-        let found: Vec<&Expr> = v
-            .iter()
-            .filter(|(k, _, _)| *k == n)
-            .map(|(_, e, _)| e)
-            .collect();
+    /// The step or total numbered `n`. A number defined more than once (each subscale's scoring restarting at Step
+    /// One, one subscale to a line) is the one defined on `line`, the line of the formula that uses it.
+    fn lookup(v: &[(u32, Expr, usize)], n: u32, line: usize) -> Option<&Expr> {
+        let found: Vec<&(u32, Expr, usize)> = v.iter().filter(|(k, _, _)| *k == n).collect();
         match found.as_slice() {
-            [only] => Some(only),
-            _ => None,
+            [only] => Some(&only.1),
+            _ => match found
+                .iter()
+                .filter(|(_, _, j)| *j == line)
+                .collect::<Vec<_>>()
+                .as_slice()
+            {
+                [only] => Some(&only.1),
+                _ => None,
+            },
         }
     }
 
     /// Adds up an expression: its constants (each with the sign it is used with), and the items added and subtracted.
-    fn eval(&self, e: &Expr, sign: i64, depth: u32, out: &mut Sum) -> Option<()> {
+    fn eval(&self, e: &Expr, sign: i64, depth: u32, line: usize, out: &mut Sum) -> Option<()> {
         if depth > 6 {
             return None;
         }
@@ -419,12 +428,18 @@ impl Definitions {
                         out.subtracted.extend(v);
                     }
                 }
-                Part::Step(n) => self.eval(Self::lookup(&self.steps, *n)?, s, depth + 1, out)?,
+                Part::Step(n) => self.eval(
+                    Self::lookup(&self.steps, *n, line)?,
+                    s,
+                    depth + 1,
+                    line,
+                    out,
+                )?,
                 // "Total 1" is often the total of Step 1.
                 Part::Total(n) => {
-                    let e =
-                        Self::lookup(&self.totals, *n).or_else(|| Self::lookup(&self.steps, *n))?;
-                    self.eval(e, s, depth + 1, out)?
+                    let e = Self::lookup(&self.totals, *n, line)
+                        .or_else(|| Self::lookup(&self.steps, *n, line))?;
+                    self.eval(e, s, depth + 1, line, out)?
                 }
                 Part::Name(name) => {
                     let found: Vec<&Vec<u32>> = self
@@ -463,7 +478,7 @@ fn check(
     count: u32,
 ) -> Option<FormulaCheck> {
     let mut sum = Sum::default();
-    defs.eval(e, 1, 0, &mut sum)?;
+    defs.eval(e, 1, 0, formula_line, &mut sum)?;
     // One constant, added.
     let [(1, k)] = sum.constants.as_slice() else {
         return None;
@@ -677,6 +692,26 @@ mod tests {
         assert_eq!((f.constant, f.expected), (20, 12));
         assert_eq!(f.stated_range, (14, 38));
         assert_eq!(f.expected_range, (6, 30));
+    }
+
+    #[test]
+    fn each_subscale_restarting_its_steps_on_its_own_line() {
+        // Scoring set out one subscale to a table row, each starting again at Step One.
+        let f = read_formulas(
+            &lines(&[
+                "Scoring for the first factor: Step One: Add scores for items 1, 2 & 3. Step Two: Add scores for item 4. Step Three: Add 6 to Step 1. Step Four: Subtract the score for Step Two from Step Three.",
+                "Scoring for the second factor: Step One: Add scores for items 5 & 6. Step Two: Add scores for items 7 and 8. Step Three: Add 10 to Step 1. Step Four: Subtract the score for Step Two from Step Three.",
+            ]),
+            &[],
+            1,
+            5,
+            8,
+        );
+        assert_eq!(f.len(), 2, "{f:?}");
+        assert_eq!((f[0].constant, f[0].expected), (6, 6));
+        assert_eq!(f[0].subtracted, vec![4]);
+        assert_eq!((f[1].constant, f[1].expected), (10, 12));
+        assert_eq!(f[1].subtracted, vec![7, 8]);
     }
 
     #[test]

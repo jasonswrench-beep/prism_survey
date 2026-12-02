@@ -9,12 +9,16 @@ pub struct Paragraph {
     pub text: String,
     /// True when every visible character of the paragraph is bold. `None` when the file format does not say.
     pub bold: Option<bool>,
+    /// True when most of the paragraph's letters are underlined (an item a scoring step marks only by underlining).
+    /// `None` when the file format does not say.
+    pub underline: Option<bool>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Cell {
     pub text: String,
     pub bold: Option<bool>,
+    pub underline: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -81,7 +85,7 @@ pub fn read_txt(bytes: &[u8]) -> Document {
                 .split('|')
                 .map(|c| Cell {
                     text: c.trim().to_string(),
-                    bold: None,
+                    ..Cell::default()
                 })
                 .collect();
             table.push(cells);
@@ -92,7 +96,7 @@ pub fn read_txt(bytes: &[u8]) -> Document {
         }
         blocks.push(Block::Para(Paragraph {
             text: line.to_string(),
-            bold: None,
+            ..Paragraph::default()
         }));
     }
     if !table.is_empty() {
@@ -122,6 +126,7 @@ fn decode_text(bytes: &[u8]) -> String {
 #[derive(Default)]
 struct RunState {
     bold: bool,
+    underline: bool,
 }
 
 #[derive(Default)]
@@ -129,15 +134,22 @@ struct ParaBuilder {
     text: String,
     bold_chars: usize,
     plain_chars: usize,
+    letters: usize,
+    underlined_letters: usize,
 }
 
 impl ParaBuilder {
-    fn push(&mut self, s: &str, bold: bool) {
+    fn push(&mut self, s: &str, run: &RunState) {
         let visible = s.chars().filter(|c| !c.is_whitespace()).count();
-        if bold {
+        if run.bold {
             self.bold_chars += visible;
         } else {
             self.plain_chars += visible;
+        }
+        let letters = s.chars().filter(|c| c.is_alphabetic()).count();
+        self.letters += letters;
+        if run.underline {
+            self.underlined_letters += letters;
         }
         self.text.push_str(s);
     }
@@ -150,8 +162,27 @@ impl ParaBuilder {
         Paragraph {
             text: self.text,
             bold,
+            underline: Some(mostly_underlined(self.letters, self.underlined_letters)),
         }
     }
+}
+
+/// Most of the letters underlined. The blank before an item and its number are not letters, so an underlined blank
+/// line does not count, and a word or two underlined for emphasis in a longer item does not either.
+fn mostly_underlined(letters: usize, underlined: usize) -> bool {
+    letters > 0 && underlined * 2 > letters
+}
+
+/// A cell is underlined when every paragraph in it with letters is.
+fn cell_underline(paras: &[Paragraph]) -> Option<bool> {
+    if paras.iter().all(|p| p.underline.is_none()) {
+        return None;
+    }
+    let with_letters: Vec<&Paragraph> = paras
+        .iter()
+        .filter(|p| p.text.chars().any(|c| c.is_alphabetic()))
+        .collect();
+    Some(!with_letters.is_empty() && with_letters.iter().all(|p| p.underline == Some(true)))
 }
 
 /// The most a .docx's text may unpack to. A long book is a few megabytes; a crafted file can unpack to more than the
@@ -230,16 +261,26 @@ pub fn read_docx(bytes: &[u8]) -> Result<Document, ReadError> {
                         });
                         run.bold = !off;
                     }
+                    b"u" if in_rpr => {
+                        // <w:u w:val="single"/>; "none" turns underlining off.
+                        let val = e
+                            .attributes()
+                            .flatten()
+                            .find(|a| a.key.local_name().as_ref() == b"val")
+                            .map(|a| a.value.to_vec());
+                        run.underline =
+                            !matches!(val.as_deref(), Some(b"none") | Some(b"0") | Some(b"false"));
+                    }
                     b"t" if !is_empty => in_text = true,
                     b"instrText" if !is_empty => in_instr = true,
                     b"tab" if !in_rpr => {
                         if let Some(p) = para.as_mut() {
-                            p.push("\t", run.bold);
+                            p.push("\t", &run);
                         }
                     }
                     b"br" | b"cr" => {
                         if let Some(p) = para.as_mut() {
-                            p.push("\n", run.bold);
+                            p.push("\n", &run);
                         }
                     }
                     b"tbl" if !is_empty => {
@@ -274,7 +315,7 @@ pub fn read_docx(bytes: &[u8]) -> Result<Document, ReadError> {
                 if in_text && !in_instr {
                     let s = t.decode().map_err(|e| ReadError::Docx(e.to_string()))?;
                     if let Some(p) = para.as_mut() {
-                        p.push(&s, run.bold);
+                        p.push(&s, &run);
                     }
                 }
             }
@@ -296,7 +337,7 @@ pub fn read_docx(bytes: &[u8]) -> Result<Document, ReadError> {
                         },
                     };
                     if let Some(p) = para.as_mut() {
-                        p.push(&s, run.bold);
+                        p.push(&s, &run);
                     }
                 }
             }
@@ -328,7 +369,12 @@ pub fn read_docx(bytes: &[u8]) -> Result<Document, ReadError> {
                         } else {
                             Some(visible.iter().all(|p| p.bold == Some(true)))
                         };
-                        t.row.push(Cell { text, bold });
+                        let underline = cell_underline(&paras);
+                        t.row.push(Cell {
+                            text,
+                            bold,
+                            underline,
+                        });
                     }
                 }
                 b"tr" => {
@@ -347,7 +393,10 @@ pub fn read_docx(bytes: &[u8]) -> Result<Document, ReadError> {
                                     .map(|c| c.text.as_str())
                                     .collect::<Vec<_>>()
                                     .join("\t");
-                                outer.cell.push(Paragraph { text, bold: None });
+                                outer.cell.push(Paragraph {
+                                    text,
+                                    ..Paragraph::default()
+                                });
                             }
                         } else {
                             blocks.push(Block::Table(done.rows));
@@ -389,11 +438,13 @@ struct WordChar {
     /// The paragraph this mark ends is inside a table (sprmPFInTable).
     in_table: bool,
     bold: bool,
+    underline: bool,
 }
 
 const ROW_END: u8 = 1;
 const IN_TABLE: u8 = 2;
 const BOLD: u8 = 1;
+const UNDERLINE: u8 = 2;
 
 /// Runs of file offsets [start, end) with flags, from the formatting pages.
 type Runs = Vec<(u32, u32, u8)>;
@@ -530,9 +581,17 @@ fn read_fkps(word: &[u8], table: &[u8], data: &[u8], fc: usize, lcb: usize, papx
                             if op == 0x0835 {
                                 // 1 = bold; 0x81 = the opposite of the style, taken as bold for body text.
                                 value = if matches!(operand.first(), Some(1) | Some(0x81)) {
-                                    BOLD
+                                    value | BOLD
                                 } else {
-                                    0
+                                    value & !BOLD
+                                };
+                            }
+                            if op == 0x2A3E {
+                                // sprmCKul: the kind of underline; 0 is none.
+                                value = if operand.first().is_some_and(|&k| k != 0) {
+                                    value | UNDERLINE
+                                } else {
+                                    value & !UNDERLINE
                                 };
                             }
                         });
@@ -614,6 +673,7 @@ fn read_word6(word: &[u8]) -> Result<Document, ReadError> {
             row_end,
             in_table: false,
             bold: false,
+            underline: false,
         });
         prev_cell = c == '\u{07}' && !row_end;
     }
@@ -793,6 +853,7 @@ pub fn read_doc(bytes: &[u8]) -> Result<Document, ReadError> {
                 row_end: c == '\u{07}' && p & ROW_END != 0,
                 in_table: p & IN_TABLE != 0,
                 bold: lookup(&chpx, fc) & BOLD != 0,
+                underline: lookup(&chpx, fc) & UNDERLINE != 0,
             });
         }
     }
@@ -804,10 +865,12 @@ struct BoldCount {
     text: String,
     bold: usize,
     plain: usize,
+    letters: usize,
+    underlined_letters: usize,
 }
 
 impl BoldCount {
-    fn push(&mut self, c: char, bold: bool) {
+    fn push(&mut self, c: char, bold: bool, underline: bool) {
         if !c.is_whitespace() {
             if bold {
                 self.bold += 1;
@@ -815,7 +878,16 @@ impl BoldCount {
                 self.plain += 1;
             }
         }
+        if c.is_alphabetic() {
+            self.letters += 1;
+            if underline {
+                self.underlined_letters += 1;
+            }
+        }
         self.text.push(c);
+    }
+    fn is_underlined(&self) -> bool {
+        mostly_underlined(self.letters, self.underlined_letters)
     }
     fn is_bold(&self) -> bool {
         self.bold > 0 && self.plain == 0
@@ -875,9 +947,11 @@ fn blocks_from_word_chars(chars: &[WordChar]) -> Document {
                         blocks.push(Block::Table(std::mem::take(&mut rows)));
                     }
                     let bold = Some(done.is_bold());
+                    let underline = Some(done.is_underlined());
                     blocks.push(Block::Para(Paragraph {
                         text: done.text,
                         bold,
+                        underline,
                     }));
                 }
             }
@@ -896,11 +970,19 @@ fn blocks_from_word_chars(chars: &[WordChar]) -> Document {
                     .join("\n");
                 let visible: Vec<&BoldCount> = cell_paras.iter().filter(|p| p.has_text()).collect();
                 let bold = Some(!visible.is_empty() && visible.iter().all(|p| p.is_bold()));
+                let lettered: Vec<&BoldCount> =
+                    cell_paras.iter().filter(|p| p.letters > 0).collect();
+                let underline =
+                    Some(!lettered.is_empty() && lettered.iter().all(|p| p.is_underlined()));
                 cell_paras.clear();
-                row.push(Cell { text, bold });
+                row.push(Cell {
+                    text,
+                    bold,
+                    underline,
+                });
                 in_table_row = true;
             }
-            c => current.push(c, wc.bold),
+            c => current.push(c, wc.bold, wc.underline),
         }
     }
     if !row.is_empty() {
@@ -911,9 +993,11 @@ fn blocks_from_word_chars(chars: &[WordChar]) -> Document {
     }
     if !current.text.is_empty() {
         let bold = Some(current.is_bold());
+        let underline = Some(current.is_underlined());
         blocks.push(Block::Para(Paragraph {
             text: current.text,
             bold,
+            underline,
         }));
     }
     Document { blocks }
@@ -965,30 +1049,35 @@ mod tests {
         assert!(document_xml(&docx_of(&vec![b' '; limit as usize]), limit).is_ok());
     }
 
-    /// Word text for tests: "~" stands for a row-end mark, "*x*" spans are bold.
+    /// Word text for tests: "~" stands for a row-end mark, "*x*" spans are bold, "#x#" spans underlined.
     fn chars(s: &str) -> Vec<WordChar> {
         let mut bold = false;
+        let mut underline = false;
         let mut out = Vec::new();
         for c in s.chars() {
             match c {
                 '*' => bold = !bold,
+                '#' => underline = !underline,
                 '~' => out.push(WordChar {
                     c: '\u{7}',
                     row_end: true,
                     in_table: true,
                     bold,
+                    underline,
                 }),
                 '^' => out.push(WordChar {
                     c: '\r',
                     row_end: false,
                     in_table: true,
                     bold,
+                    underline,
                 }),
                 c => out.push(WordChar {
                     c,
                     row_end: false,
                     in_table: false,
                     bold,
+                    underline,
                 }),
             }
         }
@@ -1035,6 +1124,18 @@ mod tests {
         assert!(matches!(&d.blocks[0], Block::Para(p) if p.bold == Some(true)));
         assert!(matches!(&d.blocks[1], Block::Para(p) if p.bold == Some(false)));
         assert!(matches!(&d.blocks[2], Block::Table(rows) if rows[0][1].bold == Some(true)));
+    }
+
+    #[test]
+    fn underlined_cells_and_paragraphs() {
+        let d = blocks_from_word_chars(&chars(
+            "_____1. #I plant bulbs.#\r_____2. I do #not# water daily.\r1.\u{7}#Seeds sprout.#\u{7}~",
+        ));
+        assert!(matches!(&d.blocks[0], Block::Para(p) if p.underline == Some(true)));
+        assert!(matches!(&d.blocks[1], Block::Para(p) if p.underline == Some(false)));
+        assert!(
+            matches!(&d.blocks[2], Block::Table(rows) if rows[0][1].underline == Some(true) && rows[0][0].underline == Some(false))
+        );
     }
 
     #[test]

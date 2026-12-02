@@ -326,6 +326,7 @@ mod tests {
         Block::Para(Paragraph {
             text: t.into(),
             bold: Some(bold),
+            underline: None,
         })
     }
 
