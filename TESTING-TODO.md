@@ -1,5 +1,14 @@
 # What only a person can check
 
+## 1.0.1: the Mac version (2026-12-05)
+
+- [ ] Install the signed .dmg on a Mac with Apple silicon: it opens with no Gatekeeper warning.
+- [ ] Import a Word file and a PDF with text, confirm a scale, and build a Word questionnaire on a Mac.
+- [ ] A scanned PDF on a Mac says plainly that scanned pages cannot be read yet.
+- [ ] Help, Updates on a Mac says the Mac version does not update itself, and makes no connection.
+- [ ] Pairing with Prism Reference Manager on a Mac, and the token file (~/Library/Application Support/Prism Survey/reference-manager.token) readable only by its owner.
+- [ ] A keyboard and VoiceOver pass on a Mac.
+
 ## Phase 1
 
 - [ ] Run **Prism Survey Import Check.bat** on the `Jason` folder of the stored scales and on the folder that holds the three templates. Set each researcher copy beside its original in Word and note any field that differs.

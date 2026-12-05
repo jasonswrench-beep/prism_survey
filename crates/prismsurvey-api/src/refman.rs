@@ -99,7 +99,15 @@ impl RefMan {
         }
         let sealed =
             protect::protect(token.as_bytes()).ok_or("the token could not be stored safely")?;
-        std::fs::write(&self.token_path, sealed).map_err(|e| e.to_string())
+        std::fs::write(&self.token_path, sealed).map_err(|e| e.to_string())?;
+        // Off Windows there is no DPAPI to seal it with, so the file is kept readable by this user alone.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&self.token_path, std::fs::Permissions::from_mode(0o600))
+                .map_err(|e| e.to_string())?;
+        }
+        Ok(())
     }
 
     pub fn forget(&self) {

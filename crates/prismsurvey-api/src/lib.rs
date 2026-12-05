@@ -414,10 +414,13 @@ impl Api {
             .or_else(|| std::env::var_os("HOME"))
             .map(PathBuf::from)
             .unwrap_or_else(|| PathBuf::from("."));
-        let config = std::env::var_os("APPDATA")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| home.join(".config"))
-            .join("Prism Survey");
+        // On a Mac: ~/Library/Application Support/Prism Survey, where a Mac program keeps its settings.
+        let config = if cfg!(target_os = "macos") {
+            home.join("Library").join("Application Support")
+        } else {
+            std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(|| home.join(".config"))
+        }
+        .join("Prism Survey");
         Api::new(&config, &home)
     }
 

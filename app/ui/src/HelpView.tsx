@@ -12,6 +12,8 @@ import { Icon } from './Icon';
 interface UpdateState {
   version: string;
   setUp: boolean;
+  /** The Mac version, which does not update itself (its new versions are on the releases page). */
+  mac?: boolean;
   host: string;
   rollback: boolean;
 }
@@ -111,7 +113,9 @@ function UpdatesPanel({ unsaved }: { unsaved: boolean }) {
             This is Prism Survey {state.version}.{' '}
             {state.setUp
               ? `A check asks ${state.host} whether a newer version has been published, sending only the program's version and the kind of computer. Nothing is downloaded or installed without your go-ahead.`
-              : "This copy is not set up to check for updates. Download new versions from the project's releases page."}
+              : state.mac
+                ? "The Mac version does not update itself yet. Download new versions from the project's releases page."
+                : "This copy is not set up to check for updates. Download new versions from the project's releases page."}
           </p>
           {state.setUp && (
             <>

@@ -27,8 +27,12 @@ pub struct AnswerKey {
 
 /// Where the keys live: `%APPDATA%\Prism Survey\Benchmark keys`, outside the library.
 pub fn default_key_folder() -> PathBuf {
-    std::env::var_os("APPDATA")
-        .map(PathBuf::from)
+    // On a Mac, under ~/Library/Application Support, as the program's settings are.
+    let mac = cfg!(target_os = "macos")
+        .then(|| std::env::var_os("HOME"))
+        .flatten()
+        .map(|h| PathBuf::from(h).join("Library").join("Application Support"));
+    mac.or_else(|| std::env::var_os("APPDATA").map(PathBuf::from))
         .unwrap_or_else(|| PathBuf::from("."))
         .join("Prism Survey")
         .join("Benchmark keys")

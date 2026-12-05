@@ -56,8 +56,20 @@ fn setting(name: &str, built_in: &str) -> String {
     built_in.to_string()
 }
 
+/// The Mac version never asks the feed: the feed and its signed setup are for Windows, so on a Mac the updater is
+/// "not set up" and cannot connect to anything. New Mac versions are on the releases page.
+const MAC: bool = cfg!(target_os = "macos");
+
 impl Feed {
+    /// A feed that is not set up: no address and no key, so nothing is ever requested.
+    fn none() -> Feed {
+        Feed { endpoint: String::new(), pubkey: String::new(), downloads: String::new() }
+    }
+
     pub fn built_in() -> Feed {
+        if MAC {
+            return Feed::none();
+        }
         Feed {
             endpoint: setting("PRISMSURVEY_UPDATE_ENDPOINT", ENDPOINT),
             pubkey: setting("PRISMSURVEY_UPDATE_PUBKEY", PUBKEY),
@@ -67,6 +79,9 @@ impl Feed {
 
     /// The feed for Return to the previous version.
     pub fn rollback() -> Feed {
+        if MAC {
+            return Feed::none();
+        }
         Feed {
             endpoint: setting("PRISMSURVEY_ROLLBACK_ENDPOINT", ROLLBACK_ENDPOINT),
             pubkey: setting("PRISMSURVEY_UPDATE_PUBKEY", PUBKEY),
@@ -88,7 +103,11 @@ impl Feed {
     }
 }
 
-const NOT_SET_UP: &str = "This copy of Prism Survey is not set up to check for updates. Download new versions from the project's releases page.";
+const NOT_SET_UP: &str = if MAC {
+    "The Mac version of Prism Survey does not update itself yet. Download new versions from the project's releases page."
+} else {
+    "This copy of Prism Survey is not set up to check for updates. Download new versions from the project's releases page."
+};
 
 /// What the Help tab shows before anything is asked: the version, who would be asked, and whether it can ask.
 pub fn state<R: Runtime>(app: &AppHandle<R>, feed: &Feed, rollback: &Feed) -> Value {
@@ -97,6 +116,7 @@ pub fn state<R: Runtime>(app: &AppHandle<R>, feed: &Feed, rollback: &Feed) -> Va
         "setUp": feed.is_set_up(),
         "host": feed.host(),
         "rollback": rollback.is_set_up(),
+        "mac": MAC,
     })
 }
 
