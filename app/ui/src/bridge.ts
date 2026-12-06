@@ -4,6 +4,7 @@
 
 import { invoke } from '@tauri-apps/api/core';
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
+import { demoPickFile, demoPickFolder, demoPickSave, inDemoMode } from './demo';
 
 export interface ApiError {
   code: string;
@@ -30,23 +31,27 @@ export function errorText(e: unknown): string {
 /// so `!dirty || window.confirm(...)` is always true and work is thrown away without asking (src/dialogs.test.ts).
 export async function askYesNo(message: string, yes: string, no: string): Promise<boolean> {
   if (!inTauri) return window.confirm(message);
+  if (inDemoMode()) return true; // demo mode: no Windows box; the take shows what the yes does
   return ask(message, { title: 'Prism Survey', kind: 'warning', okLabel: yes, cancelLabel: no });
 }
 
 export async function pickFile(title: string, extensions: string[], label: string): Promise<string | null> {
   if (!inTauri) return window.prompt(`${title} (${extensions.join(', ')}): type the full path`);
+  if (inDemoMode()) return demoPickFile(extensions);
   const r = await open({ title, multiple: false, directory: false, filters: [{ name: label, extensions }] });
   return typeof r === 'string' ? r : null;
 }
 
 export async function pickFolder(title: string): Promise<string | null> {
   if (!inTauri) return window.prompt(`${title}: type the full path`);
+  if (inDemoMode()) return demoPickFolder();
   const r = await open({ title, multiple: false, directory: true });
   return typeof r === 'string' ? r : null;
 }
 
 export async function pickSave(title: string, defaultPath: string, extensions: string[], label: string): Promise<string | null> {
   if (!inTauri) return window.prompt(`${title}: type the full path`, defaultPath);
+  if (inDemoMode()) return demoPickSave(defaultPath);
   const r = await save({ title, defaultPath, filters: [{ name: label, extensions }] });
   return r ?? null;
 }

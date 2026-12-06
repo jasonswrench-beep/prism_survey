@@ -4,6 +4,7 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { askYesNo, call, errorText, inTauri, pickFile, pickFolder, pickSave } from './bridge';
+import { demoShown, takeDemoView } from './demo';
 import { HelpView } from './HelpView';
 import { keepOneLine, oneLine, provenanceText } from './wording';
 import { dailyCheckDue, readPrefs, writePrefs } from './updates';
@@ -589,6 +590,47 @@ export function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
+
+  // OpenStage Studio's demo mode (demo.ts): open what the stage asks for, once, as the App is drawn afresh.
+  useEffect(() => {
+    const v = takeDemoView();
+    if (!v) return;
+    void (async () => {
+      try {
+        if (v.scale) {
+          load(await call<Scale>('scale.open', { path: v.scale }), v.scale, [], false);
+        }
+        if (v.newScale) load(await call<Scale>('scale.new', { format: v.newScale }), null, [], true);
+        if (v.study) {
+          setStudy(await call<Study>('study.open', { path: v.study }));
+          setStudyPath(v.study);
+          setStudyDirty(false);
+        }
+        if (v.sample) {
+          const folder = await call<string | null>('samples.folder');
+          if (folder) {
+            setStudy(await call<Study>('study.open', { path: `${folder}/Sample Questionnaire.pstudy` }));
+            setStudyPath(null);
+            setStudyDirty(true);
+          }
+        }
+        if (v.newStudy) {
+          setStudy(await call<Study>('study.new', { title: 'New questionnaire' }));
+          setStudyPath(null);
+          setStudyDirty(true);
+        }
+        if (v.help) setHelpPage(v.help);
+        if (v.tab) setView(v.tab === 'questionnaire' ? 'study' : v.tab === 'directory' ? 'directory' : v.tab === 'help' ? 'help' : 'scale');
+        setStatus(null);
+      } catch (e) {
+        fail(e);
+      } finally {
+        window.setTimeout(demoShown, 200);
+      }
+    })();
+    // Once, as the App mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const unsure = useMemo(() => {
     const set = new Set<string>();
