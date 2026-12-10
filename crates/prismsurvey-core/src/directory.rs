@@ -350,6 +350,51 @@ impl Entry {
     }
 }
 
+impl Entry {
+    /// The entry as a record of the measure library. Every entry is a communication measure; more groups are added by
+    /// hand. Its key there is "dir:" and its id.
+    pub fn to_measure(&self) -> crate::catalogue::Measure {
+        use crate::catalogue::{year_in, Measure, COMMUNICATION, NOT_VERIFIED};
+        static SHORT: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+        // "Receiver Apprehension Test (RAT)": a bracket at the end with two capitals running is the abbreviation.
+        let short = SHORT.get_or_init(|| {
+            regex::Regex::new(r"^(.+?)\s*\(([^()]{0,18}[A-Z]{2}[^()]{0,18})\)\s*$").unwrap()
+        });
+        let (name, abbreviation) = match short.captures(&self.name) {
+            Some(c) => {
+                let a = c[2].replace(" -", "-").replace(" \u{2013}", "-");
+                (c[1].to_string(), Some(a))
+            }
+            None => (self.name.clone(), None),
+        };
+        let some = |s: &str| (!s.trim().is_empty()).then(|| s.to_string());
+        let verification = match self.reference_check.as_deref() {
+            Some(c) if c.starts_with("Check") => "needs-checking",
+            Some(c) if !c.starts_with("No match") => "verified",
+            _ => NOT_VERIFIED,
+        };
+        Measure {
+            id: format!("dir:{}", self.id),
+            name,
+            abbreviation,
+            collection: COLLECTION.into(),
+            groups: vec![COMMUNICATION.into()],
+            item_count: leading_number(&self.number_of_items).map(|n| n as u32),
+            response_format: some(&self.format),
+            purpose: self.purpose.clone(),
+            year: year_in(&self.source_apa7),
+            source: self.source_apa7.clone(),
+            doi: self.doi.clone(),
+            sample: some(&self.original_sample),
+            reliability: some(&self.reliability),
+            validity: some(&self.validity),
+            verification: Some(verification.into()),
+            chapter: some(&self.chapter),
+            ..Measure::default()
+        }
+    }
+}
+
 /// The first number in "The scale consists of 20 Likert-type items" (written out numbers too).
 pub fn leading_number(s: &str) -> Option<usize> {
     const WORDS: &[(&str, usize)] = &[

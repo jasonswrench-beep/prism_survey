@@ -159,6 +159,25 @@ pub struct Api {
         std::collections::HashMap<PathBuf, (std::time::SystemTime, prismsurvey_core::search::Doc)>,
     /// The Comm Add On, read once when first asked for.
     directory: Option<prismsurvey_core::directory::Directory>,
+    /// The measure library, put together when first asked for.
+    measures: Option<MeasureLibrary>,
+}
+
+/// The Comm Directory's measures and the catalogue's, with the person's own groups and populations, ready to search.
+struct MeasureLibrary {
+    /// A catalogue is installed. Without one the window shows the Comm Directory by itself.
+    catalogue: bool,
+    rights: String,
+    records: Vec<prismsurvey_core::catalogue::Measure>,
+    index: prismsurvey_core::measures::Index,
+}
+
+/// Groups and populations the person chose for a measure, in place of the ones its record came with.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+struct MeasureTags {
+    groups: Vec<String>,
+    populations: Vec<String>,
 }
 
 /// Where add-ons are looked for, in order: the person's add-ons folder, beside the program (the installer puts them
@@ -344,6 +363,78 @@ impl Api {
         Ok(self.directory.as_ref().expect("just read"))
     }
 
+    /// The person's own groups and populations, by the measure's key. A file that cannot be read is an error, so that
+    /// saving never writes over hand-made tags.
+    fn measure_tags(&self) -> Result<std::collections::BTreeMap<String, MeasureTags>, ApiError> {
+        let path = self.config_dir().join("measure-tags.json");
+        if !path.is_file() {
+            return Ok(Default::default());
+        }
+        std::fs::read_to_string(&path)
+            .map_err(|e| e.to_string())
+            .and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))
+            .map_err(|e| {
+                ApiError::new(
+                    "tags_failed",
+                    format!("Your measure groups in {} could not be read: {e}", path.display()),
+                )
+            })
+    }
+
+    fn measures(&mut self) -> Result<&MeasureLibrary, ApiError> {
+        use prismsurvey_core::catalogue::{join, Catalogue, CATALOGUE_VERSION};
+        if self.measures.is_none() {
+            let failed = |e: String| ApiError::new("addon_failed", e);
+            let found = addon_folders(&self.config_dir())
+                .into_iter()
+                .map(|d| d.join("measures").join("catalogue.json"))
+                .find(|p| p.is_file());
+            let catalogue: Option<Catalogue> = match &found {
+                Some(p) => {
+                    let text = std::fs::read_to_string(p).map_err(|e| failed(e.to_string()))?;
+                    let c: Catalogue = serde_json::from_str(text.trim_start_matches('\u{feff}'))
+                        .map_err(|e| failed(format!("{}: {e}", p.display())))?;
+                    if c.catalogue_version > CATALOGUE_VERSION {
+                        return Err(failed(
+                            "The measure catalogue was made for a newer version of Prism Survey.".into(),
+                        ));
+                    }
+                    Some(c)
+                }
+                None => None,
+            };
+            let directory = match self.directory() {
+                Ok(d) => d.entries.iter().map(|e| e.to_measure()).collect(),
+                Err(e) if e.code == "no_addon" => Vec::new(),
+                Err(e) => return Err(e),
+            };
+            let installed = catalogue.is_some();
+            let (rights, entries) = catalogue.map_or_else(Default::default, |c| (c.rights, c.entries));
+            let mut records = join(directory, entries);
+            let tags = self.measure_tags()?;
+            for m in &mut records {
+                if let Some(t) = tags.get(&m.id) {
+                    m.groups = t.groups.clone();
+                    m.populations = t.populations.clone();
+                }
+            }
+            self.measures = Some(MeasureLibrary {
+                catalogue: installed,
+                rights,
+                index: prismsurvey_core::measures::Index::new(&records),
+                records,
+            });
+        }
+        Ok(self.measures.as_ref().expect("just made"))
+    }
+
+    fn measure(&mut self, key: &str) -> Result<prismsurvey_core::catalogue::Measure, ApiError> {
+        let found = self.measures()?.records.iter().find(|m| m.id == key);
+        found
+            .cloned()
+            .ok_or_else(|| ApiError::new("not_found", "there is no such measure"))
+    }
+
     fn config_dir(&self) -> PathBuf {
         self.settings_path
             .parent()
@@ -405,6 +496,7 @@ impl Api {
             article: None,
             search_cache: std::collections::HashMap::new(),
             directory: None,
+            measures: None,
         }
     }
 
@@ -1168,6 +1260,120 @@ impl Api {
                 }
                 to_value(s)
             }
+            "measures.info" => {
+                // What the category list and the filters offer.
+                use prismsurvey_core::catalogue as c;
+                let l = self.measures()?;
+                let mut collections: Vec<&str> = Vec::new();
+                let mut languages: Vec<&str> = Vec::new();
+                let mut chapters: Vec<&str> = Vec::new();
+                for m in &l.records {
+                    for (list, value) in [
+                        (&mut collections, Some(&m.collection)),
+                        (&mut chapters, m.chapter.as_ref()),
+                    ] {
+                        if let Some(v) = value.filter(|v| !list.contains(&v.as_str())) {
+                            list.push(v);
+                        }
+                    }
+                    for v in &m.languages {
+                        if !languages.contains(&v.as_str()) {
+                            languages.push(v);
+                        }
+                    }
+                }
+                languages.sort_unstable();
+                Ok(json!({
+                    "installed": l.catalogue,
+                    "total": l.records.len(),
+                    "rights": l.rights,
+                    "groups": c::GROUPS,
+                    "respondents": c::RESPONDENTS,
+                    "populations": c::POPULATIONS,
+                    "lengths": c::LENGTHS,
+                    "verification": c::VERIFICATION,
+                    "collections": collections,
+                    "languages": languages,
+                    "chapters": chapters,
+                }))
+            }
+            "measures.search" => {
+                let query: String = opt_arg(&args, "query")?.unwrap_or_default();
+                let filters: prismsurvey_core::measures::Filters =
+                    opt_arg(&args, "filters")?.unwrap_or_default();
+                let limit: usize = opt_arg(&args, "limit")?.unwrap_or(100);
+                let mut found = self.measures()?.index.search(&query, &filters);
+                let total = found.hits.len();
+                found.hits.truncate(limit);
+                Ok(json!({ "hits": to_value(found.hits)?, "total": total, "counts": to_value(found.counts)? }))
+            }
+            "measures.entry" => {
+                // The record, the Comm Directory's fuller entry when it has one, and whether the tags are the person's.
+                let key: String = arg(&args, "key")?;
+                let m = self.measure(&key)?;
+                let entry = match key.strip_prefix("dir:") {
+                    Some(id) => self.directory()?.entries.iter().find(|e| e.id == id).cloned(),
+                    None => None,
+                };
+                let own = self.measure_tags()?.contains_key(&key);
+                Ok(json!({ "measure": to_value(m)?, "entry": to_value(entry)?, "ownTags": own }))
+            }
+            "measures.tag" => {
+                // Saves the person's groups and populations for a measure; without `groups`, goes back to its own.
+                use prismsurvey_core::catalogue as c;
+                let key: String = arg(&args, "key")?;
+                let groups: Option<Vec<String>> = opt_arg(&args, "groups")?;
+                let populations: Vec<String> = opt_arg(&args, "populations")?.unwrap_or_default();
+                self.measure(&key)?;
+                let mut tags = self.measure_tags()?;
+                match groups {
+                    Some(groups) => {
+                        let wrong = c::check_groups(&groups).or_else(|| {
+                            populations
+                                .iter()
+                                .find(|p| c::name(c::POPULATIONS, p).is_none())
+                                .map(|p| format!("\"{p}\" is not a population."))
+                        });
+                        if let Some(w) = wrong {
+                            return Err(ApiError::new("bad_groups", w));
+                        }
+                        tags.insert(key.clone(), MeasureTags { groups, populations });
+                    }
+                    None => {
+                        tags.remove(&key);
+                    }
+                }
+                // Written beside the old file and put in its place, so a failure part way loses nothing.
+                let dir = self.config_dir();
+                let (path, fresh) = (dir.join("measure-tags.json"), dir.join("measure-tags.new"));
+                std::fs::create_dir_all(&dir)
+                    .and_then(|_| std::fs::write(&fresh, serde_json::to_string_pretty(&tags).unwrap_or_default()))
+                    .and_then(|_| std::fs::rename(&fresh, &path))
+                    .map_err(|e| ApiError::new("tags_failed", e.to_string()))?;
+                self.measures = None;
+                self.call("measures.entry", json!({ "key": key }))
+            }
+            "measures.link" => {
+                // Gives a scale the source and (when untitled) the name of the measure it was brought in from.
+                let key: String = arg(&args, "key")?;
+                if let Some(id) = key.strip_prefix("dir:") {
+                    return self.call("directory.link", json!({ "scale": args["scale"], "id": id }));
+                }
+                let mut s: Scale = arg(&args, "scale")?;
+                let m = self.measure(&key)?;
+                if s.source.as_ref().is_none_or(|c| c.apa.trim().is_empty()) {
+                    s.source = Some(prismsurvey_core::Citation {
+                        apa: m.source,
+                        doi: m.doi,
+                        reference_manager_id: None,
+                    });
+                }
+                if s.title.trim().is_empty() || s.title == "Untitled measure" {
+                    s.title = m.name;
+                    s.short_name = s.short_name.or(m.abbreviation);
+                }
+                to_value(s)
+            }
             "settings.get" => to_value(self.settings()),
             "settings.set" => {
                 let s: Settings = arg(&args, "settings")?;
@@ -1769,6 +1975,74 @@ mod tests {
             .unwrap()
             .iter()
             .any(|t| t == "Listening"));
+    }
+
+    #[test]
+    fn the_measure_library_joins_the_collections_and_keeps_hand_made_groups() {
+        let (mut api, dir) = api();
+        let info = api.call("measures.info", Value::Null).unwrap();
+        assert_eq!(info["installed"], false, "the Comm Directory alone");
+        assert_eq!(info["total"], 644);
+        assert_eq!(info["groups"].as_array().unwrap().len(), 18);
+
+        let addon = dir.path().join("config/Add-ons/measures");
+        std::fs::create_dir_all(&addon).unwrap();
+        let kite = json!({
+            "id": "K-1", "name": "Kite Joy Scale", "abbreviation": "KJS-8", "collection": "Kites", "itemCount": 8,
+            "groups": ["emotion-wellbeing"], "purpose": "Measures joy.", "year": 2024,
+            "source": "Example, A. (2024). Kites. Journal B, 2, 2."
+        });
+        let mut plain = kite.clone();
+        plain["id"] = json!("K-2");
+        plain["name"] = json!("Kite Worry Scale");
+        plain["abbreviation"] = Value::Null;
+        plain["groups"] = json!([]);
+        std::fs::write(
+            addon.join("catalogue.json"),
+            json!({ "catalogueVersion": 1, "entries": [kite, plain] }).to_string(),
+        )
+        .unwrap();
+        let mut api = Api::new(&dir.path().join("config"), dir.path());
+        let info = api.call("measures.info", Value::Null).unwrap();
+        assert_eq!((&info["installed"], &info["total"]), (&json!(true), &json!(646)));
+
+        // The Comm Directory's measures are the Communication group.
+        let all = api.call("measures.search", json!({ "limit": 5 })).unwrap();
+        assert_eq!(all["hits"].as_array().unwrap().len(), 5);
+        assert_eq!(all["counts"]["group"]["communication"], 644);
+        assert_eq!(all["counts"]["group"]["not-yet-tagged"], 1);
+        for q in ["PRCA24", "prca-24", "PRCA 24"] {
+            let r = api.call("measures.search", json!({ "query": q })).unwrap();
+            assert_eq!(r["hits"][0]["abbreviation"], "PRCA-24", "{q}");
+        }
+
+        // A second group added by hand shows the measure in both, and is still there the next time.
+        let key = all["hits"][0]["key"].as_str().unwrap().to_string();
+        let both = json!(["communication", "emotion-wellbeing"]);
+        let r = api
+            .call("measures.tag", json!({ "key": key, "groups": both, "populations": ["adults"] }))
+            .unwrap();
+        assert_eq!((&r["measure"]["groups"], &r["ownTags"]), (&both, &json!(true)));
+        let mut api = Api::new(&dir.path().join("config"), dir.path());
+        let in_group = json!({ "filters": { "group": ["emotion-wellbeing"] } });
+        assert_eq!(api.call("measures.search", in_group.clone()).unwrap()["total"], 2);
+        let other = json!({ "key": key, "groups": ["communication", "other"] });
+        assert_eq!(api.call("measures.tag", other).unwrap_err().code, "bad_groups");
+        api.call("measures.tag", json!({ "key": key })).unwrap();
+        assert_eq!(api.call("measures.search", in_group).unwrap()["total"], 1);
+
+        // Tags that cannot be read are never written over.
+        let tags = dir.path().join("config/measure-tags.json");
+        std::fs::write(&tags, "{ broken").unwrap();
+        assert!(api.call("measures.tag", json!({ "key": "K-1", "groups": [] })).is_err());
+        assert_eq!(std::fs::read_to_string(&tags).unwrap(), "{ broken");
+
+        let s = api.call("scale.new", json!({ "format": "likertBlankLine" })).unwrap();
+        let linked = api.call("measures.link", json!({ "scale": s, "key": "K-1" })).unwrap();
+        assert_eq!(linked["title"], "Kite Joy Scale");
+        assert!(linked["source"]["apa"].as_str().unwrap().starts_with("Example"));
+        let linked = api.call("measures.link", json!({ "scale": s, "key": key })).unwrap();
+        assert_eq!(linked["directoryEntry"], key[4..]);
     }
 
     #[test]

@@ -54,4 +54,9 @@ The window sends every request through one Tauri command, `call`, with a command
 | `directory.search` | `query`, `chapter`, `filters` | `{ hits, total }` over the entries. |
 | `directory.entry` | `id` | One entry. |
 | `directory.link` | `scale`, `id` | The scale linked to the entry: source, tags and (when untitled) title from it. |
+| `measures.info` | | `{ installed, total, rights, groups, respondents, populations, lengths, verification, collections, languages, chapters }` for the measure library. The fixed lists are `[id, name]` pairs. `installed` is false when there is only the Comm Directory. |
+| `measures.search` | `query`, `filters` (`group`, `respondent`, `population`, `length`, `language`, `collection`, `verification`, `chapter`, each a list of ids), `limit` (100) | `{ hits, total, counts }`. `counts` says how many measures each value gives with the search and the other filters as they are. |
+| `measures.entry` | `key` | `{ measure, entry, ownTags }`: the record, the Comm Directory's entry when it has one, and whether its groups were edited here. |
+| `measures.tag` | `key`, `groups`, `populations` | Saves the groups and populations and answers as `measures.entry`. Without `groups`, the measure has its original ones again. |
+| `measures.link` | `scale`, `key` | The scale with the measure's source and (when untitled) its title; for a Comm Directory key (`dir:` and the id), as `directory.link`. |
 | `settings.get` / `settings.set` | `settings` | `{ libraryFolder }`, kept in `%APPDATA%\Prism Survey\settings.json`. |

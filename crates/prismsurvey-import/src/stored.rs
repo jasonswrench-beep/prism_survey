@@ -38,7 +38,8 @@ pub fn import_path(path: &Path) -> Result<Vec<ImportReport>, ReadError> {
 }
 
 pub fn import_document(doc: &Document, file: &str) -> Vec<ImportReport> {
-    let lines = flatten(doc);
+    let mut lines = flatten(doc);
+    number_pair_rows(&mut lines);
     let parts = split_scales(&lines);
     let reports: Vec<ImportReport> = parts
         .into_iter()
@@ -588,11 +589,48 @@ re!(
 );
 re!(
     number_list,
-    r"\d+(?:\s*(?:,\s*(?:&|and)?|&|and|-|–|to)\s*\d+)*"
+    r"\d+(?:\s*(?:,\s*(?:&|and)?|&|and|-|–|to|through)\s*\d+)*"
+);
+re!(
+    items_then_cue,
+    r"(?i)\b(?:items?|questions?|statements?)\s*(?:numbers?|nos?\.|#)?\s*:?\s*(\d+(?:\s*(?:,\s*(?:&|and)?|&|and|-|–|to|through)\s*\d+)*)\s*(?:\([^)]*\)\s*)?,?\s*(?:(?:are|is|were|was|should|must|needs?|to|have|has|be|been|being|all|each|also|both|which|that|then|first|will)\s+)*(?:recoded|reversed|reverse[\s-]*(?:coded|scored|keyed))\b"
+);
+re!(value_pair, r"(\d+)\s*=\s*(\d+)");
+re!(
+    not_before_cue,
+    r"(?i)\b(?:not|never)\s+(?:(?:to\s+)?be\s+)?$"
+);
+re!(
+    adds_up,
+    r"(?i)\b(?:sum|add|average|mean|total|compute|calculate|divide)\b"
+);
+re!(
+    prose_subscale,
+    r"(?i)\b(?:the\s+)?([a-z][a-z /&'\-]{0,80}?)\s+(?:subscale|factor|dimension)\s+(?:is|are|has|includes?|contains?|comprises?|consists\s+of|uses)\s+(?:(?:made\s+up|composed|the\s+sum|the\s+mean|the\s+average)\s+of\s+|measured\s+(?:by|with)\s+)?(?:the\s+)?(?:items?|questions?|statements?)\s*(?:numbers?)?\s*:?\s*(\d+(?:\s*(?:,\s*(?:&|and)?|&|and|-|–|to|through)\s*\d+)*)"
+);
+re!(
+    range_prose,
+    r"(?i)(?:\b([a-z]+)\s+)?\bscores?\s+(?:(?:can|could|may|might|will|should|must)\s+)?ranges?\s+(?:from|between)\s+(-?\d+(?:\.\d+)?)\s*(?:to|and|through|-|–)\s*(-?\d+(?:\.\d+)?)"
+);
+re!(
+    part_score,
+    r"(?i)\b(?:subscales?|factors?|dimensions?|each)\b"
+);
+re!(
+    all_items,
+    r"(?i)\b(?:sum|add|average|mean|total)\s+(?:up\s+|together\s+)?(?:of\s+)?(?:(all)\s+)?(?:of\s+)?(?:the\s+)?(?:(\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+)?(?:items?|questions|statements)\b"
+);
+re!(
+    total_score,
+    r"(?i)\b(?:total|overall|composite)\b.{0,40}\bscore\b"
 );
 re!(
     sd_line,
     r"^\s*(\d{1,3})\s*\.?(?:\t+|\s{2,})\s*(\S.*?)(?:\t+|\s{2,})\s*((?:\d{1,2}\s+){1,10}\d{1,2})(?:\t+|\s{2,})\s*(\S.*?)\s*$"
+);
+re!(
+    plain_pair_line,
+    r"^\s*(?:\(?(\d{1,3})[.)]\s*)?([^\s\d].*?)(?:\t+|\s{2,})\s*((?:\d{1,2}\s+){2,10}\d{1,2})(?:\t+|\s{2,})\s*(\S.*?)\s*$"
 );
 re!(
     odd_even_sum,
@@ -635,6 +673,11 @@ re!(
     r"(?i)\b(?:see|get|compute|find)\s+(?:your|the)\s+((?:composite|overall|total)\s+.+?\s+score)\b"
 );
 re!(mean_cue, r"(?i)\b(?:average|mean)\b");
+// "Higher scores mean more clutter": the verb, not the average.
+re!(
+    mean_verb,
+    r"(?i)\b(?:scores?|totals?|numbers?|values?|ratings?|answers?|points?|that|which|this|these|would|will|does|do|not|can|may)\s+mean\b"
+);
 re!(
     source_label,
     r"(?i)^\s*(sources?|reference|citation)\s*:\s*(.*)$"
@@ -653,7 +696,7 @@ re!(
     placeholder_title,
     r"^(?:TITLE|NAME|SCALE NAME|Title|Name)\s*:?$"
 );
-re!(range_pair, r"(\d+)\s*(?:-|–|to)\s*(\d+)");
+re!(range_pair, r"(\d+)\s*(?:-|–|to|through)\s*(\d+)");
 re!(digits, r"\d+");
 re!(cell_split, r"\t+|\s{2,}");
 re!(instr_prefix, r"(?i)^(instructions|directions)\s*:\s*");
@@ -703,6 +746,189 @@ fn numbers_in(s: &str) -> Vec<u32> {
     }
     out.append(&mut singles);
     out
+}
+
+/// A paragraph's sentences. A full stop ends one only before a space and a capital, and not after an initial ("J. Smith").
+fn sentences(t: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    for (i, ch) in t.char_indices() {
+        if !matches!(ch, '.' | '!' | '?') {
+            continue;
+        }
+        let rest = t[i + 1..].trim_start_matches([')', '"', '\u{201d}']);
+        let next = rest.trim_start();
+        let initial = t[start..i]
+            .rsplit(|c: char| !c.is_alphanumeric())
+            .next()
+            .is_some_and(|w| w.len() == 1 && w.chars().all(char::is_alphabetic));
+        if next.len() < rest.len() && next.starts_with(char::is_uppercase) && !initial {
+            let end = t.len() - rest.len();
+            out.push(t[start..end].trim());
+            start = t.len() - next.len();
+        }
+    }
+    out.push(t[start..].trim());
+    out.retain(|s| !s.is_empty());
+    out
+}
+
+/// The sentences of a paragraph, split again at semicolons.
+fn clauses(t: &str) -> Vec<&str> {
+    sentences(t)
+        .into_iter()
+        .flat_map(|s| s.split(';'))
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
+/// The reversed items a line lists, and the value pairs it gives for them ("1=5, 2=4"), which are never item numbers.
+fn recode_statement(t: &str) -> (Vec<u32>, Vec<(i32, i32)>) {
+    let pairs = value_pair()
+        .captures_iter(t)
+        .filter_map(|c| Some((c[1].parse().ok()?, c[2].parse().ok()?)))
+        .collect();
+    let plain = value_pair().replace_all(t, " ");
+    // "Items 4, 6 and 8 are reverse scored", perhaps in more than one sentence. A repeat inside one list is kept for
+    // the self-check.
+    let mut nums: Vec<u32> = Vec::new();
+    for c in items_then_cue().captures_iter(&plain) {
+        let mut more = numbers_in(&c[1]);
+        more.retain(|n| !nums.contains(n));
+        nums.append(&mut more);
+    }
+    if !nums.is_empty() {
+        return (nums, pairs);
+    }
+    for s in sentences(&plain) {
+        let Some(cue) = recode_cue().find(s) else {
+            continue;
+        };
+        let before = &s[..cue.start()];
+        if not_before_cue().is_match(before) {
+            continue;
+        }
+        // "Recode items 4, 6 and 8". In "After reverse scoring, sum all 8 items" the number is not a reversed item.
+        let after = with_following().replace(&s[cue.end()..], "");
+        if let Some(m) = number_list().find(&after) {
+            if !adds_up().is_match(&after[..m.start()]) {
+                return (numbers_in(m.as_str()), pairs);
+            }
+        }
+        // The list comes before the cue, with other words between them.
+        let lower = before.to_ascii_lowercase();
+        if lower.contains("item") || lower.contains("question") {
+            if let Some(m) = number_list().find_iter(before).last() {
+                return (numbers_in(m.as_str()), pairs);
+            }
+        }
+    }
+    (Vec::new(), pairs)
+}
+
+/// Subscales named in a sentence: "The Ease subscale is items 1, 2 and 3; the Strain subscale is items 4, 6 and 8."
+fn prose_subscales(t: &str) -> Vec<(String, Vec<u32>)> {
+    let mut out = Vec::new();
+    for clause in clauses(t) {
+        for c in prose_subscale().captures_iter(clause) {
+            let mut name = tidy(&c[1]);
+            // "so that the Ease subscale is ...": the name follows the last "the".
+            if name.starts_with(char::is_lowercase) {
+                if let Some(at) = name.rfind(" the ") {
+                    name = name[at + 5..].to_string();
+                }
+            }
+            for lead in ["the ", "The ", "and ", "And "] {
+                name = name.strip_prefix(lead).unwrap_or(&name).to_string();
+            }
+            let generic = ["the", "this", "that", "each", "every", "a", "one", "which"]
+                .contains(&name.to_ascii_lowercase().as_str());
+            if !generic && !name.is_empty() {
+                out.push((capitalize(&name), numbers_in(&c[2])));
+            }
+        }
+    }
+    out
+}
+
+/// The total's range in a sentence such as "Scores range from 8 to 40". A subscale's range is not the total's.
+fn prose_range(t: &str) -> Option<(f64, f64)> {
+    const TOTAL_WORDS: &[&str] = &[
+        "total",
+        "overall",
+        "composite",
+        "possible",
+        "summed",
+        "scale",
+        "mean",
+        "average",
+        "final",
+        "the",
+        "your",
+        "all",
+        "raw",
+        "and",
+        "potential",
+    ];
+    clauses(t)
+        .into_iter()
+        .filter(|c| !part_score().is_match(c))
+        .find_map(|clause| {
+            let c = range_prose().captures(clause)?;
+            let of_total = c
+                .get(1)
+                .is_none_or(|w| TOTAL_WORDS.contains(&w.as_str().to_ascii_lowercase().as_str()));
+            let (a, b): (f64, f64) = (c[2].parse().ok()?, c[3].parse().ok()?);
+            (of_total && a < b).then_some((a, b))
+        })
+}
+
+/// Whether a clause makes a total of the whole scale: "Sum all items", "Take the mean of the six items".
+fn scores_all_items(clause: &str, count: u32) -> bool {
+    const WORDS: &[&str] = &[
+        "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    ];
+    if part_score().is_match(clause) {
+        return false;
+    }
+    all_items().captures(clause).is_some_and(|c| {
+        // "Add items 1, 3 and 5" names some of them.
+        let rest = clause[c.get(0).unwrap().end()..].trim_start();
+        if rest.starts_with(|ch: char| ch.is_ascii_digit()) {
+            return false;
+        }
+        match c.get(2) {
+            Some(n) => {
+                let n = n.as_str().to_ascii_lowercase();
+                let n = WORDS
+                    .iter()
+                    .position(|w| *w == n)
+                    .map(|k| k as u32 + 2)
+                    .or_else(|| n.parse().ok());
+                n == Some(count)
+            }
+            None => c.get(1).is_some() || total_score().is_match(clause),
+        }
+    })
+}
+
+/// Sets the score methods from a scoring line that speaks of a mean or an average.
+fn read_means(t: &str, count: u32, scoring: &mut Scoring) {
+    let says_mean = |c: &str| mean_cue().is_match(&mean_verb().replace_all(c, " "));
+    let all = clauses(t);
+    let sums_total = all
+        .iter()
+        .any(|c| scores_all_items(c, count) && !says_mean(c));
+    for c in all.iter().filter(|c| says_mean(c)) {
+        let of_parts = part_score().is_match(c);
+        if of_parts {
+            scoring.subscale_method = ScoreMethod::Mean;
+        }
+        if !of_parts || !sums_total {
+            scoring.total_method = ScoreMethod::Mean;
+        }
+    }
 }
 
 /// The anchor labels in a line split on tabs or runs of spaces, when every piece is an anchor word.
@@ -782,18 +1008,116 @@ fn is_item_line(line: &Line) -> bool {
     }
 }
 
-/// A semantic differential pair typed as a line: "1.<tab>Animated<tab>1 2 3 4 5 6 7<tab>Withdrawn".
+/// A semantic differential pair typed as a line: "1.<tab>Animated<tab>1 2 3 4 5 6 7<tab>Withdrawn". The points are as
+/// printed, so they can run down.
 fn sd_text_item(text: &str) -> Option<(u32, String, String, Vec<i32>)> {
     let c = sd_line().captures(text)?;
-    let points: Vec<i32> = c[3]
+    let points = pair_points(&c[3])?;
+    (has_letters(&c[2]) && has_letters(&c[4]))
+        .then(|| (c[1].parse().unwrap_or(0), tidy(&c[2]), tidy(&c[4]), points))
+}
+
+/// Both ends of a pair must be words; a row of numbers under an anchor row is not a pair.
+fn has_letters(s: &str) -> bool {
+    s.chars().any(char::is_alphabetic)
+}
+
+/// The numbers between the two ends of a pair, when they go up or down by one.
+fn pair_points(s: &str) -> Option<Vec<i32>> {
+    let points: Vec<i32> = s
         .split_whitespace()
         .filter_map(|p| p.parse().ok())
         .collect();
-    let climbs = points.len() >= 2 && points.windows(2).all(|w| w[1] == w[0] + 1);
-    // Both ends must be words; a row of numbers under an anchor row is not a pair.
-    let wordy = |s: &str| s.chars().any(|ch| ch.is_alphabetic());
-    (climbs && wordy(&c[2]) && wordy(&c[4]))
-        .then(|| (c[1].parse().unwrap_or(0), tidy(&c[2]), tidy(&c[4]), points))
+    let up = points.windows(2).all(|w| w[1] == w[0] + 1);
+    let down = points.windows(2).all(|w| w[1] == w[0] - 1);
+    (points.len() >= 2 && (up || down)).then_some(points)
+}
+
+/// A row whose numbers run down ("7 6 5 ... 1") is printed for a reversed item.
+fn printed_down(first: i32, last: i32) -> ReverseFlag {
+    ReverseFlag {
+        state: ReverseState::Suggested,
+        reason: Some(format!(
+            "the row prints its numbers from {first} down to {last}, as for a reversed item"
+        )),
+    }
+}
+
+/// Pairs typed with no item numbers ("Noisy<tab>1<tab>2<tab>3<tab>4<tab>5<tab>Quiet") are numbered in order, so the
+/// rest of the importer reads them as it reads numbered pairs. One such row alone is an anchor row ("Never 1 2 3 4 5
+/// Always"), and so is one that repeats, so it takes two or more rows together, all different, on the same points, and
+/// not all of them anchor words ("Agree ... Disagree" can be one pair among others).
+fn number_pair_rows(lines: &mut [Line]) {
+    struct Pair {
+        at: usize,
+        number: Option<u32>,
+        left: String,
+        right: String,
+        points: Vec<i32>,
+    }
+    fn lowest(p: &Pair) -> (i32, usize) {
+        (p.points.iter().copied().min().unwrap_or(0), p.points.len())
+    }
+    let mut runs: Vec<Vec<Pair>> = vec![Vec::new()];
+    for (at, line) in lines.iter().enumerate() {
+        let Line::Para { text, .. } = line else {
+            runs.push(Vec::new());
+            continue;
+        };
+        if text.trim().is_empty() {
+            continue;
+        }
+        let pair = plain_pair_line()
+            .captures(text)
+            .filter(|_| sd_text_item(text).is_none())
+            .and_then(|c| {
+                let (left, right) = (tidy(&c[2]), tidy(&c[4]));
+                let points = pair_points(&c[3])?;
+                (has_letters(&left) && has_letters(&right)).then(|| Pair {
+                    at,
+                    number: c.get(1).and_then(|m| m.as_str().parse().ok()),
+                    left,
+                    right,
+                    points,
+                })
+            });
+        match pair {
+            Some(p) => {
+                let run = runs.last_mut().unwrap();
+                if run.last().is_some_and(|q| lowest(q) != lowest(&p)) {
+                    runs.push(vec![p]);
+                } else {
+                    run.push(p);
+                }
+            }
+            None => runs.push(Vec::new()),
+        }
+    }
+    for run in runs.iter().filter(|r| r.len() >= 2) {
+        let repeats = run.iter().enumerate().any(|(k, p)| {
+            run[..k]
+                .iter()
+                .any(|q| q.left == p.left && q.right == p.right)
+        });
+        let all_anchors = run
+            .iter()
+            .all(|p| is_anchor_word(&p.left) && is_anchor_word(&p.right));
+        if repeats || all_anchors {
+            continue;
+        }
+        for (k, p) in run.iter().enumerate() {
+            let points: Vec<String> = p.points.iter().map(i32::to_string).collect();
+            if let Line::Para { text, .. } = &mut lines[p.at] {
+                *text = format!(
+                    "{}.\t{}\t{}\t{}",
+                    p.number.unwrap_or(k as u32 + 1),
+                    p.left,
+                    points.join(" "),
+                    p.right
+                );
+            }
+        }
+    }
 }
 
 /// Splits a file that holds several scales (a study file, or the study template) at each new title: a short bold line,
@@ -803,6 +1127,7 @@ fn split_scales(lines: &[Line]) -> Vec<std::ops::Range<usize>> {
     let mut seen_items = false;
     let mut last_number = 0u32;
     let mut last_item_at = 0usize;
+    let mut last_pair: Option<bool> = None;
     for (i, line) in lines.iter().enumerate() {
         if is_item_line(line) {
             // Numbering that starts again at 1 is a new scale, even with no title of its own. Its instructions and
@@ -814,7 +1139,14 @@ fn split_scales(lines: &[Line]) -> Vec<std::ops::Range<usize>> {
                     .or_else(|| sd_text_item(text).map(|x| x.0)),
                 Line::Table { .. } => None,
             };
-            if seen_items && number == Some(1) && last_number > 1 {
+            // So is a change between adjective pairs and "_____1." items, since a scale has one format.
+            let pair = match line {
+                Line::Para { text, .. } => Some(!blank_item().is_match(text)),
+                Line::Table { .. } => None,
+            };
+            let new_format = pair.is_some() && last_pair.is_some() && pair != last_pair;
+            last_pair = pair;
+            if seen_items && ((number == Some(1) && last_number > 1) || new_format) {
                 let mut start = i;
                 let mut kept = 0;
                 while start > last_item_at + 1 {
@@ -1008,14 +1340,7 @@ fn table_items(rows: &[Vec<Cell>]) -> Option<TableItems> {
             it.left = Some(left);
             it.right = Some(right);
             if down {
-                it.reverse = ReverseFlag {
-                    state: ReverseState::Suggested,
-                    reason: Some(format!(
-                        "the row prints its numbers from {} down to {}, as for a reversed item",
-                        nums[0].1,
-                        nums[nums.len() - 1].1
-                    )),
-                };
+                it.reverse = printed_down(nums[0].1, nums[nums.len() - 1].1);
             }
             sd.push(it);
         }
@@ -1319,10 +1644,14 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                                 0.97,
                                 "\"_____1.\" item line",
                             ));
-                        } else if let Some((num, left, right, points)) = sd_text_item(text) {
+                        } else if let Some((num, left, right, mut points)) = sd_text_item(text) {
                             let mut it = Item::new(num, "");
                             it.left = Some(left);
                             it.right = Some(right);
+                            if points[0] > points[1] {
+                                it.reverse = printed_down(points[0], points[points.len() - 1]);
+                                points.reverse();
+                            }
                             scale.items.push(it);
                             sd_points = Some(points);
                             scale.provenance.push(prov(
@@ -1500,6 +1829,9 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
 
     // After the items: scoring, subscales, range, sources, development tables.
     let mut recode_pairs: Vec<(i32, i32)> = Vec::new();
+    // Pairs written inside a recode sentence: "Items 4 and 6 are reverse scored (1=5, 2=4, ...)".
+    let mut inline_pairs: Vec<(i32, i32)> = Vec::new();
+    let mut prose_ranges: Vec<(f64, f64)> = Vec::new();
     let mut subscales: Vec<Subscale> = Vec::new();
     let mut scoring = Scoring::default();
     let mut total_stated = false;
@@ -1667,43 +1999,68 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     recode_pairs.push((c[1].parse().unwrap_or(0), c[2].parse().unwrap_or(0)));
                     continue;
                 }
+                // One paragraph can hold the whole scoring: the recode list, the subscales, the total and the range.
+                // Each is read here, and only a line that says nothing else stops at the rule that read it.
+                let one_sentence = clauses(&t).len() == 1;
+                let recodes = (recode_cue().is_match(&t) && any_digit().is_match(&t))
+                    || items_then_cue().is_match(&t);
+                if clauses(&t).iter().any(|c| scores_all_items(c, item_count)) {
+                    total_stated = true;
+                }
+                // "The Ease subscale is items 1, 2 and 3".
+                let named = prose_subscales(&t);
+                let names_subscales = !named.is_empty();
+                for (name, numbers) in named {
+                    if subscales.iter().any(|s| s.name.eq_ignore_ascii_case(&name)) {
+                        continue;
+                    }
+                    scale.provenance.push(prov(
+                        &format!("subscale:{name}"),
+                        file,
+                        *n,
+                        0.9,
+                        "a sentence naming a subscale's items",
+                    ));
+                    subscales.push(Subscale {
+                        name,
+                        items: ItemSelector::List { numbers },
+                        other_names: vec![],
+                    });
+                }
                 // Range.
-                if let Some(c) = range_stated().captures(&t) {
-                    let a: f64 = c[1].parse().unwrap_or(0.0);
-                    let b: f64 = c[2].parse().unwrap_or(0.0);
-                    scale.score_range.stated = Some((a, b));
+                let should = range_stated()
+                    .captures(&t)
+                    .map(|c| (c[1].parse().unwrap_or(0.0), c[2].parse().unwrap_or(0.0)));
+                let plain = prose_range(&t);
+                prose_ranges.extend(plain);
+                let plain = plain.filter(|_| scale.score_range.stated.is_none());
+                if let Some(range) = should.or(plain) {
+                    scale.score_range.stated = Some(range);
                     scale.score_range.stated_text = Some(t.clone());
                     scale.provenance.push(prov(
                         "scoreRange",
                         file,
                         *n,
                         0.95,
-                        "\"Scores should range\" line",
+                        if should.is_some() {
+                            "\"Scores should range\" line"
+                        } else {
+                            "\"Scores range from\" sentence"
+                        },
                     ));
-                    continue;
+                    // "..., with higher scores indicating calm" goes on to the guide to reading the scores.
+                    let only_range = one_sentence
+                        && !recodes
+                        && !lower.contains("higher")
+                        && !score_reading().is_match(&t);
+                    if only_range || (should.is_some() && !recodes && !names_subscales) {
+                        continue;
+                    }
                 }
                 // Recode list.
-                if recode_cue().is_match(&t) && any_digit().is_match(&t) {
-                    let cue = recode_cue().find(&t);
-                    let after = cue.map(|m| &t[m.end()..]).unwrap_or(&t);
-                    let after = with_following().replace(after, "");
-                    let mut nums = number_list()
-                        .find(&after)
-                        .map(|m| numbers_in(m.as_str()))
-                        .unwrap_or_default();
-                    // "Items 2, 4 and 6 are reverse scored": the list comes before the cue.
-                    if nums.is_empty() {
-                        let before = cue.map(|m| &t[..m.start()]).unwrap_or("");
-                        let names_items = before.to_ascii_lowercase().contains("item")
-                            || before.to_ascii_lowercase().contains("question");
-                        if names_items {
-                            nums = number_list()
-                                .find_iter(before)
-                                .last()
-                                .map(|m| numbers_in(m.as_str()))
-                                .unwrap_or_default();
-                        }
-                    }
+                if recodes {
+                    let (nums, mut pairs) = recode_statement(&t);
+                    inline_pairs.append(&mut pairs);
                     if !nums.is_empty() {
                         scale.recode.stated = Some(StatedList {
                             numbers: nums,
@@ -1712,11 +2069,16 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                         scale
                             .provenance
                             .push(prov("recode", file, *n, 0.95, "recode line"));
-                        if mean_cue().is_match(&t) {
-                            scoring.total_method = ScoreMethod::Mean;
-                        }
+                        read_means(&t, item_count, &mut scoring);
                         continue;
                     }
+                }
+                if names_subscales {
+                    read_means(&t, item_count, &mut scoring);
+                    scoring
+                        .stated
+                        .push(scoring_prefix().replace(&t, "").to_string());
+                    continue;
                 }
                 // "Calm Continuum – Add All Odd Questions".
                 if let Some(c) = odd_even_sum().captures(&t) {
@@ -1796,9 +2158,7 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     set_total_name(&mut scoring, tidy(&c[1]).trim_end_matches('.').to_string());
                     total_stated = true;
                     scoring.stated.push(t.clone());
-                    if mean_cue().is_match(&t) {
-                        scoring.total_method = ScoreMethod::Mean;
-                    }
+                    read_means(&t, item_count, &mut scoring);
                     continue;
                 }
                 // "<Name> Factor: 1, 3, 5" and other named lists.
@@ -1829,9 +2189,7 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                     if let Some(c) = total_mention().captures(&t) {
                         set_total_name(&mut scoring, tidy(&c[1]));
                     }
-                    if mean_cue().is_match(&t) {
-                        scoring.total_method = ScoreMethod::Mean;
-                    }
+                    read_means(&t, item_count, &mut scoring);
                     let rest = scoring_prefix().replace(&t, "").to_string();
                     if !rest.is_empty() {
                         scoring.stated.push(rest);
@@ -1860,6 +2218,25 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
                 }
             }
         }
+    }
+    // Sentences that give different ranges speak of parts of the scale, so none of them is the total's.
+    if prose_ranges.windows(2).any(|w| w[0] != w[1])
+        && scale
+            .score_range
+            .stated
+            .is_some_and(|r| prose_ranges.contains(&r))
+        && !scale
+            .score_range
+            .stated_text
+            .as_deref()
+            .is_some_and(|t| range_stated().is_match(t))
+    {
+        scale.score_range.stated = None;
+        scale.score_range.stated_text = None;
+        scale.provenance.retain(|p| p.field != "scoreRange");
+        notes.push(
+            "The file states more than one score range, so none is set. Enter the total's range if it has one.".into(),
+        );
     }
     // A formula line that another rule also kept is there once.
     scoring.stated.dedup();
@@ -1892,13 +2269,29 @@ fn parse_scale(lines: &[Line], file: &str) -> ImportReport {
 
     // Recode rule and reverse flags. The file's own list is the author's statement, so it is taken as confirmed and
     // shown on the confirm form for the researcher to check.
+    let reflect: Vec<(i32, i32)> = scale
+        .response
+        .values
+        .iter()
+        .map(|&v| (v, scale.response.lowest() + scale.response.highest() - v))
+        .collect();
+    // Pairs in a recode sentence are the rule when they differ from the reflection and cover every answer. "(1=5, 2=4,
+    // and so on)" is the reflection.
+    inline_pairs.sort();
+    inline_pairs.dedup();
+    if recode_pairs.is_empty() && inline_pairs.iter().any(|p| !reflect.contains(p)) {
+        let answers: Vec<i32> = inline_pairs.iter().map(|p| p.0).collect();
+        if answers == scale.response.values {
+            recode_pairs = inline_pairs;
+        } else {
+            notes.push(
+                "The value pairs in the recode line do not match the response scale, so the usual reflection is set. \
+                 Check the points and the recode rule."
+                    .into(),
+            );
+        }
+    }
     if !recode_pairs.is_empty() {
-        let reflect: Vec<(i32, i32)> = scale
-            .response
-            .values
-            .iter()
-            .map(|&v| (v, scale.response.lowest() + scale.response.highest() - v))
-            .collect();
         let mut sorted = recode_pairs.clone();
         sorted.sort();
         if sorted != reflect {

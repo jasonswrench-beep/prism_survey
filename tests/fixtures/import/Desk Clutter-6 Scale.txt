@@ -1,0 +1,20 @@
+Desk Clutter-6 Scale
+
+How often in the past week did each of the following happen? Use the scale below.
+
+Never	Rarely	Sometimes	Often	Always
+  0	  1	  2	  3	  4
+
+_____1. I could not find a pen on my desk.
+
+_____2. Papers fell off my desk.
+
+_____3. My desk was tidy at the end of the day.
+
+_____4. I put things away after using them.
+
+_____5. Coffee cups piled up on my desk.
+
+_____6. I cleared my desk before leaving.
+
+Scoring: Items 3, 4 and 6 are reverse scored (0=4, 1=3, 2=2, 3=1, 4=0). Take the mean of the six items. Scores range from 0 to 4; higher scores mean more clutter.

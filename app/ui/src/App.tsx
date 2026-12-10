@@ -34,7 +34,8 @@ import { FORMAT_LABEL } from './types';
 import icon from './assets/icon.svg';
 import { ArticlePane, fieldId, type ArticlePage } from './ArticlePane';
 import { StudyBuilder, type Study } from './StudyBuilder';
-import { DirectoryView, type Entry } from './DirectoryView';
+import { DirectoryView, type MeasureRef } from './DirectoryView';
+import { MeasuresView, type MeasuresInfo } from './MeasuresView';
 import { VariantPanel, VariantView } from './VariantView';
 import { Icon, type IconName } from './Icon';
 
@@ -122,6 +123,8 @@ export function App() {
   const [variantOf, setVariantOf] = useState<{ path: string; title: string } | null>(null);
   const [parentChanges, setParentChanges] = useState<{ parentPath: string | null; changes: ParentChange[] } | null>(null);
   const [directoryEntry, setDirectoryEntry] = useState<string | null>(null);
+  /// The measure library, once a catalogue is installed. Until then its tab is the Comm Directory by itself.
+  const [measures, setMeasures] = useState<MeasuresInfo | null>(null);
   /// When a study's scale is open on the form: its place in the study, so "Back to the study" puts the edits back.
   const [editingPart, setEditingPart] = useState<number | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -148,6 +151,9 @@ export function App() {
 
   useEffect(() => {
     call<Settings>('settings.get').then(setSettings).catch(fail);
+    call<MeasuresInfo>('measures.info')
+      .then((m) => setMeasures(m.installed ? m : null))
+      .catch(fail);
     refreshLibrary();
   }, [refreshLibrary]);
 
@@ -262,18 +268,18 @@ export function App() {
     else say(`${what}.`);
   };
 
-  /// Links a scale to the Comm Directory entry it was brought in from (source, tags and title from the entry).
-  async function linkEntry(s: Scale, entry?: Entry | null): Promise<Scale> {
+  /// Links a scale to the measure it was brought in from (its source and title, and a Comm Directory entry's tags).
+  async function linkEntry(s: Scale, entry?: MeasureRef | null): Promise<Scale> {
     if (!entry) return s;
     try {
-      return await call<Scale>('directory.link', { scale: s, id: entry.id });
+      return await call<Scale>('measures.link', { scale: s, key: entry.key });
     } catch (e) {
       fail(e);
       return s;
     }
   }
 
-  async function newScale(format: Format, entry?: Entry) {
+  async function newScale(format: Format, entry?: MeasureRef) {
     if (!(await confirmDiscard())) return;
     try {
       load(await linkEntry(await call<Scale>('scale.new', { format }), entry), null, [], true);
@@ -283,7 +289,7 @@ export function App() {
     }
   }
 
-  async function importFile(entry?: Entry) {
+  async function importFile(entry?: MeasureRef) {
     if (!(await confirmDiscard())) return;
     const p = await pickFile('Import a stored scale', ['doc', 'docx', 'txt'], 'Stored scales');
     if (!p) return;
@@ -299,7 +305,7 @@ export function App() {
     }
   }
 
-  async function findInArticle(entry?: Entry) {
+  async function findInArticle(entry?: MeasureRef) {
     if (!(await confirmDiscard())) return;
     const p = await pickFile('Find a measure in a journal article', ['pdf', 'png', 'jpg', 'jpeg'], 'Articles and page pictures');
     if (!p) return;
@@ -609,7 +615,7 @@ export function App() {
           [
             ['scales', 'Scales'],
             ['questionnaire', 'Questionnaire'],
-            ['directory', 'Comm Directory'],
+            ['directory', measures ? 'Measures' : 'Comm Directory'],
             ['help', 'Help'],
           ] as const
         ).map(([key, label]) => (
@@ -879,6 +885,16 @@ export function App() {
               }}
               fail={fail}
             />
+          ) : view === 'directory' && measures ? (
+            <MeasuresView
+              info={measures}
+              initialKey={directoryEntry && `dir:${directoryEntry}`}
+              onFindInArticle={(m) => findInArticle(m)}
+              onImportStored={(m) => importFile(m)}
+              onStartBlank={(m) => newScale('likertBlankLine', m)}
+              say={say}
+              fail={fail}
+            />
           ) : view === 'directory' ? (
             <DirectoryView
               initialEntry={directoryEntry}
@@ -978,8 +994,8 @@ interface OpenArticle {
   detection: Detection;
   /// What the tool offered first, kept for the correction example and the answer key.
   firstGuess: Scale | null;
-  /// The Comm Directory entry the article was opened from.
-  entry: Entry | null;
+  /// The measure the article was opened from.
+  entry: MeasureRef | null;
 }
 
 /// A blank scale to fill by outlining the items on the page, when nothing was found.

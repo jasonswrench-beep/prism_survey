@@ -1,0 +1,11 @@
+Library Visit-5 Scale
+
+Please describe your last visit to the library by circling one number on each line.
+
+Unhelpful	1	2	3	4	5	6	7	Helpful
+Noisy	1	2	3	4	5	6	7	Quiet
+Cold	1	2	3	4	5	6	7	Welcoming
+Modern	1	2	3	4	5	6	7	Old-fashioned
+Crowded	1	2	3	4	5	6	7	Spacious
+
+Scoring: Item 4 is reverse scored. Sum the five items. Scores range from 5 to 35.

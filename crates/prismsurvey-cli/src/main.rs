@@ -34,6 +34,7 @@ fn main() -> ExitCode {
         Some("study") => cmd_study(&args[1..]),
         Some("addon-build") => cmd_addon_build(&args[1..]),
         Some("addon-newer") => cmd_addon_newer(&args[1..]),
+        Some("catalogue") => cmd_catalogue(&args[1..]),
         #[cfg(feature = "dev-server")]
         Some("serve") => serve::run(
             value(&args[1..], "--port")
@@ -60,7 +61,8 @@ const HELP: &str = "Prism Survey
   prismsurvey import <file> [--out <folder>]
   prismsurvey export <file.pscale> [--researcher] [--out <file.docx>]
   prismsurvey new <blank-line|box-grid|semantic-differential> [--points N] [--out <file.pscale>]
-  prismsurvey check-folder <folder> [--out <folder>] [--no-recurse]";
+  prismsurvey check-folder <folder> [--out <folder>] [--no-recurse]
+  prismsurvey catalogue <measures.xlsx|measures.csv> [--out <folder>] [--name <collection>] [--search <words>]";
 
 fn flag(args: &[String], name: &str) -> bool {
     args.iter().any(|a| a == name)
@@ -80,7 +82,7 @@ fn positional(args: &[String]) -> Option<String> {
             skip = false;
             continue;
         }
-        if a == "--out" || a == "--points" {
+        if ["--out", "--points", "--name", "--search"].contains(&a.as_str()) {
             skip = true;
             continue;
         }
@@ -711,6 +713,115 @@ fn cmd_study(args: &[String]) -> Result<(), String> {
         st.scales().count()
     );
     Ok(())
+}
+
+/// Checks a workbook of measures against the measure library's rules (docs/MEASURE-GROUPS.md) and, when nothing stops
+/// it, writes `catalogue.json`. The report is written either way. `--name` names the collection of a .csv, which has no
+/// sheets. `--search` also prints the first results for a search. `Prism Survey Measures Check.bat` runs this.
+fn cmd_catalogue(args: &[String]) -> Result<(), String> {
+    use prismsurvey_core::catalogue::{self, Catalogue, CATALOGUE_VERSION, NOT_TAGGED};
+    use prismsurvey_core::measures::{Facet, Filters, Index};
+    let file = positional(args).ok_or("Name a table of measures (.xlsx or .csv).")?;
+    let out = value(args, "--out").map(PathBuf::from).unwrap_or_default();
+    let collection = value(args, "--name").unwrap_or_else(|| "Measures".into());
+    let table = prismsurvey_import::catalogue::read_path(Path::new(&file), &collection)
+        .map_err(|e| format!("{file}: {e}"))?;
+    let mut problems = table.problems;
+    problems.extend(catalogue::check(&table.measures));
+    let stops = problems.iter().filter(|p| p.stops).count();
+    let index = Index::new(&table.measures);
+    let all = index.search("", &Filters::new());
+    let empty = Default::default();
+    let counts = |f: Facet| all.counts.get(&f).unwrap_or(&empty);
+
+    let mut r = String::new();
+    let _ = writeln!(r, "Measures check: {file}");
+    let _ = writeln!(
+        r,
+        "{} measures. {stops} problem(s) to fix, {} to look at.",
+        table.measures.len(),
+        problems.len() - stops
+    );
+    for (what, list) in [
+        ("Columns", &table.unused_columns),
+        ("Sheets", &table.unused_sheets),
+    ] {
+        if !list.is_empty() {
+            let _ = writeln!(r, "{what} not used: {}.", list.join(", "));
+        }
+    }
+    let _ = writeln!(r, "\nGroups (a measure counts in each of its groups):");
+    let not_tagged = [(NOT_TAGGED, "Not yet tagged")];
+    for (code, group) in catalogue::GROUPS.iter().chain(&not_tagged) {
+        let n = counts(Facet::Group).get(*code).copied().unwrap_or(0);
+        let _ = writeln!(r, "{n:>6}  {group}");
+    }
+    for (facet, title, names) in [
+        (Facet::Respondent, "Who answers", catalogue::RESPONDENTS),
+        (Facet::Population, "Population", catalogue::POPULATIONS),
+        (Facet::Length, "Length", catalogue::LENGTHS),
+        (Facet::Language, "Language", &[]),
+        (Facet::Collection, "Collection", &[]),
+        (Facet::Verification, "Verification", catalogue::VERIFICATION),
+    ] {
+        let _ = writeln!(r, "\n{title}:");
+        if counts(facet).is_empty() {
+            let _ = writeln!(r, "        None recorded");
+        }
+        for (v, n) in counts(facet) {
+            let _ = writeln!(r, "{n:>6}  {}", catalogue::name(names, v).unwrap_or(v));
+        }
+    }
+    for (title, stopping) in [("To fix", true), ("To look at", false)] {
+        let list: Vec<_> = problems.iter().filter(|p| p.stops == stopping).collect();
+        if !list.is_empty() {
+            let _ = writeln!(r, "\n{title}:");
+            for p in list {
+                let _ = writeln!(r, "  {}: {}", p.record, p.message);
+            }
+        }
+    }
+    if !table.not_read.is_empty() {
+        let _ = writeln!(
+            r,
+            "\nWording that does not say (left as not recorded; the words are kept in the record's notes):"
+        );
+        let mut list: Vec<_> = table.not_read.iter().collect();
+        list.sort_by_key(|((column, _), n)| (*column, std::cmp::Reverse(**n)));
+        for ((column, written), n) in list {
+            let _ = writeln!(r, "{n:>6}  {column}: {written}");
+        }
+    }
+    print!("{r}");
+    if let Some(q) = value(args, "--search") {
+        let hits = index.search(&q, &Filters::new()).hits;
+        println!("\n{} found for {q}", hits.len());
+        for h in hits.iter().take(15) {
+            println!("  {} [{}]", h.name, h.groups.join("; "));
+        }
+    }
+    if !out.as_os_str().is_empty() {
+        std::fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
+    }
+    let write = |name: &str, text: &str| {
+        let p = out.join(name);
+        std::fs::write(&p, text).map_err(|e| format!("{}: {e}", p.display()))
+    };
+    write("Measures check report.txt", &r)?;
+    if stops > 0 {
+        return Err(format!(
+            "\nThe catalogue was not written: {stops} problem(s) to fix first."
+        ));
+    }
+    let c = Catalogue {
+        catalogue_version: CATALOGUE_VERSION,
+        rights: String::new(),
+        entries: table.measures,
+    };
+    write(
+        "catalogue.json",
+        &serde_json::to_string_pretty(&c).unwrap_or_default(),
+    )
 }
 
 /// Reads `newer-measures.json` beside the directory, when there is one, and puts its entries after the book's.

@@ -1,0 +1,24 @@
+Commute Calm-8 Scale
+
+Below are statements about your journey to work. Please use the scale below to rate how much each statement applies to you.
+
+Strongly Disagree	Disagree	Neutral	Agree	Strongly Agree
+             1	    	      2 	 	     3 		    4 		           5
+
+_____1. My journey to work is relaxing.
+
+_____2. I do not feel rushed on the way in.
+
+_____3. I arrive at work in a good mood.
+
+_____4. Traffic makes me tense.
+
+_____5. I enjoy the time to myself.
+
+_____6. I dread the morning commute.
+
+_____7. I can plan my day while travelling.
+
+_____8. Delays leave me angry for hours.
+
+Scoring: Items 4, 6 and 8 are reverse scored (1=5, 2=4, 3=3, 4=2, 5=1). Sum all items for a total score. The Ease subscale is items 1, 2, 3, 5 and 7; the Strain subscale is items 4, 6 and 8. Scores range from 8 to 40, with higher scores meaning a calmer commute.

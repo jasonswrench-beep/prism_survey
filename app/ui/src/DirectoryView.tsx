@@ -37,13 +37,13 @@ interface Info {
   hasIntroduction?: boolean;
 }
 
-interface IntroBlock {
+export interface IntroBlock {
   kind: 'heading' | 'paragraph' | 'item' | 'reference';
   text: string;
 }
 
 /// The book's preface, shown as the add-on's introduction. Runs of list lines are drawn as one list.
-function Introduction({ blocks, onClose }: { blocks: IntroBlock[]; onClose: () => void }) {
+export function Introduction({ blocks, onClose }: { blocks: IntroBlock[]; onClose: () => void }) {
   const out: React.ReactNode[] = [];
   let list: string[] = [];
   const flush = (k: number) => {
@@ -81,6 +81,103 @@ function Introduction({ blocks, onClose }: { blocks: IntroBlock[]; onClose: () =
   );
 }
 
+/// A measure by its key in the measure library ("dir:" and the id, for a Comm Directory entry).
+export interface MeasureRef {
+  key: string;
+}
+
+/// What the Comm Directory says about a measure.
+export function EntryFields({ entry }: { entry: Entry }) {
+  return (
+    <dl className="entry-fields">
+      <dt>Purpose</dt>
+      <dd>{entry.purpose}</dd>
+      <dt>Number of items</dt>
+      <dd>{entry.numberOfItems || 'Not given'}</dd>
+      <dt>Format</dt>
+      <dd>{entry.format}</dd>
+      <dt>Original sample</dt>
+      <dd>{entry.originalSample}</dd>
+      <dt>Reliability</dt>
+      <dd>{entry.reliability}</dd>
+      <dt>Validity</dt>
+      <dd>{entry.validity}</dd>
+      <dt>Critique</dt>
+      <dd>{entry.critiqueUpdated ?? entry.critique}</dd>
+      <dt>Source (APA 7)</dt>
+      <dd className="hanging">{entry.sourceApa7}</dd>
+      {entry.referenceCheck && (
+        <dd className={entry.referenceCheck.startsWith('Check') ? 'finding' : 'muted'}>
+          <Icon name={entry.referenceCheck.startsWith('Check') ? 'dir-ref-check' : 'dir-ref-checked'} size={14} /> {entry.referenceCheck}
+        </dd>
+      )}
+      {entry.relatedResearch && entry.relatedResearch.length > 0 && (
+        <>
+          <dt>Related research</dt>
+          <dd>
+            {entry.relatedResearch.map((r, i) => (
+              <p key={i} className="hanging">
+                {r}
+              </p>
+            ))}
+          </dd>
+        </>
+      )}
+    </dl>
+  );
+}
+
+/// The ways to bring the measure itself into the library, and its reference to copy.
+export function BringIn({
+  measure,
+  reference,
+  onFindInArticle,
+  onImportStored,
+  onStartBlank,
+  say,
+  fail,
+}: {
+  measure: MeasureRef;
+  reference: string;
+  onFindInArticle: (m: MeasureRef) => void;
+  onImportStored: (m: MeasureRef) => void;
+  onStartBlank: (m: MeasureRef) => void;
+  say: (t: string) => void;
+  fail: (e: unknown) => void;
+}) {
+  return (
+    <>
+      <p className="muted">This describes the measure; its items are in the source. Bring the measure in one of these ways:</p>
+      <div className="buttons wrap">
+        <button onClick={() => onFindInArticle(measure)}>
+          <Icon name="cmd-find-article" />
+          Find it in the article (PDF)…
+        </button>
+        <button onClick={() => onImportStored(measure)}>
+          <Icon name="cmd-import" />
+          Import a stored copy…
+        </button>
+        <button onClick={() => onStartBlank(measure)}>
+          <Icon name="fmt-blank-line" />
+          Type it into a blank scale
+        </button>
+        <button
+          className="small"
+          onClick={() => {
+            navigator.clipboard
+              .writeText(reference)
+              .then(() => say('The reference is copied. Paste it where you need it.'))
+              .catch(() => fail({ code: 'clipboard', message: 'The reference could not be copied to the clipboard.' }));
+          }}
+        >
+          <Icon name="ui-copy" size={16} />
+          Copy the reference
+        </button>
+      </div>
+    </>
+  );
+}
+
 interface Hit {
   key: string;
   title: string;
@@ -97,9 +194,9 @@ export function DirectoryView({
   fail,
 }: {
   initialEntry?: string | null;
-  onFindInArticle: (e: Entry) => void;
-  onImportStored: (e: Entry) => void;
-  onStartBlank: (e: Entry) => void;
+  onFindInArticle: (m: MeasureRef) => void;
+  onImportStored: (m: MeasureRef) => void;
+  onStartBlank: (m: MeasureRef) => void;
   say: (t: string) => void;
   fail: (e: unknown) => void;
 }) {
@@ -221,68 +318,16 @@ export function DirectoryView({
               Prism Survey from the source article and are drafts until the author reviews them.
             </p>
           )}
-          <dl className="entry-fields">
-            <dt>Purpose</dt>
-            <dd>{entry.purpose}</dd>
-            <dt>Number of items</dt>
-            <dd>{entry.numberOfItems || 'Not given'}</dd>
-            <dt>Format</dt>
-            <dd>{entry.format}</dd>
-            <dt>Original sample</dt>
-            <dd>{entry.originalSample}</dd>
-            <dt>Reliability</dt>
-            <dd>{entry.reliability}</dd>
-            <dt>Validity</dt>
-            <dd>{entry.validity}</dd>
-            <dt>Critique</dt>
-            <dd>{entry.critiqueUpdated ?? entry.critique}</dd>
-            <dt>Source (APA 7)</dt>
-            <dd className="hanging">{entry.sourceApa7}</dd>
-            {entry.referenceCheck && (
-              <dd className={entry.referenceCheck.startsWith('Check') ? 'finding' : 'muted'}>
-                <Icon name={entry.referenceCheck.startsWith('Check') ? 'dir-ref-check' : 'dir-ref-checked'} size={14} /> {entry.referenceCheck}
-              </dd>
-            )}
-            {entry.relatedResearch && entry.relatedResearch.length > 0 && (
-              <>
-                <dt>Related research</dt>
-                <dd>
-                  {entry.relatedResearch.map((r, i) => (
-                    <p key={i} className="hanging">
-                      {r}
-                    </p>
-                  ))}
-                </dd>
-              </>
-            )}
-          </dl>
-          <p className="muted">The directory describes the measure; its items are in the source article. Bring the measure in one of these ways:</p>
-          <div className="buttons wrap">
-            <button onClick={() => onFindInArticle(entry)}>
-              <Icon name="cmd-find-article" />
-              Find it in the article (PDF)…
-            </button>
-            <button onClick={() => onImportStored(entry)}>
-              <Icon name="cmd-import" />
-              Import a stored copy…
-            </button>
-            <button onClick={() => onStartBlank(entry)}>
-              <Icon name="fmt-blank-line" />
-              Type it into a blank scale
-            </button>
-            <button
-              className="small"
-              onClick={() => {
-                navigator.clipboard
-                  .writeText(entry.sourceApa7)
-                  .then(() => say('The reference is copied. Paste it where you need it.'))
-                  .catch(() => fail({ code: 'clipboard', message: 'The reference could not be copied to the clipboard.' }));
-              }}
-            >
-              <Icon name="ui-copy" size={16} />
-              Copy the reference
-            </button>
-          </div>
+          <EntryFields entry={entry} />
+          <BringIn
+            measure={{ key: `dir:${entry.id}` }}
+            reference={entry.sourceApa7}
+            onFindInArticle={onFindInArticle}
+            onImportStored={onImportStored}
+            onStartBlank={onStartBlank}
+            say={say}
+            fail={fail}
+          />
         </section>
       )}
     </div>
