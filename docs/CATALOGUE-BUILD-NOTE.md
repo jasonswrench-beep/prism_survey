@@ -38,11 +38,10 @@ Jason's ruling of 2026-12-10 (decision 96): the measure's name, its basic use, i
 
 ## Still open
 
-1. The catalogue's rights statement, shown under each record. It is empty in the shipped catalogue.
-2. Groups edited in the window are saved on that computer only (`measure-tags.json` in the settings folder). They do not go back into the workbook.
-3. The library's own scales keep their separate search box.
-4. In the workbook: 132 measures with no DOI in their reference, 39 with a Test Year that differs from their reference, and four references that point to the outside site (taken out of the shipped copy, decision 97).
+1. Groups edited in the window are saved on that computer only (`measure-tags.json` in the settings folder). They do not go back into the workbook.
+2. The library's own scales keep their separate search box.
+3. In the workbook: 132 measures with no DOI in their reference, 39 with a Test Year that differs from their reference, and four references that point to the outside site (taken out of the shipped copy, decision 97).
 
 ## What ships
 
-The finalized workbook of 2026-12-11 is `addons/measures/catalogue.json` (decision 97), listed in `app/src-tauri/tauri.conf.json` so the installer puts it beside the program. A development build reads it from the repository. A catalogue in the person's own add-ons folder comes first.
+The finalized workbook of 2026-12-11 is `addons/measures/catalogue.json` (decision 97), listed in `app/src-tauri/tauri.conf.json` so the installer puts it beside the program. A development build reads it from the repository. A catalogue in the person's own add-ons folder comes first. Its rights statement is empty, by Jason's choice of 2026-12-11, so none shows under the records.
