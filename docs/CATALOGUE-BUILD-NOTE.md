@@ -30,7 +30,11 @@ Each sheet with a measure's columns is a collection, under the sheet's name. Oth
 
 The words a value was read from are kept in the record's notes. The report lists every wording that gave no value. No value is guessed.
 
-Also needed: a stable id that is never used again for another measure, with merged ids under "Also indexed as"; a short form or a revision as a record of its own; no item text; and descriptions written for this project or allowed by their owner.
+Also needed: a stable id that is never used again for another measure, with merged ids under "Also indexed as"; a short form or a revision as a record of its own; and descriptions written for this project or allowed by their owner.
+
+## What a record may carry
+
+Jason's ruling of 2026-12-10 (decision 96): the measure's name, its basic use, its reliability and its reference, with a link straight to the measure so people take the items from the original article. Never the items' text. The record's other fields stay, since they describe the measure and do not reproduce it. The links open in the person's own browser.
 
 ## Still open
 

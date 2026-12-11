@@ -38,6 +38,7 @@ async fn call(app: tauri::AppHandle, cmd: String, args: Option<Value>, engine: S
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Engine(Mutex::new(Api::from_env())))
         .invoke_handler(tauri::generate_handler![call])

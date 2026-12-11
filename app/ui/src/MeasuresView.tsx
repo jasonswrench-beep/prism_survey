@@ -2,7 +2,7 @@
 // Communication is part of, the filters, and the record with its groups, which are edited by hand.
 
 import { useEffect, useRef, useState } from 'react';
-import { call } from './bridge';
+import { call, openLink, webAddress } from './bridge';
 import { BringIn, EntryFields, Introduction, type Entry, type IntroBlock, type MeasureRef } from './DirectoryView';
 import { Icon } from './Icon';
 import { ANY_FILTER, cardLine, chooseGroup, chosenFilters, toggle, type Choice, type Facet, type Filters } from './measures';
@@ -446,12 +446,32 @@ export function MeasuresView({
                 ] as const
               )
                 .filter(([, text]) => text)
-                .map(([label, text]) => (
-                  <div key={label}>
-                    <dt>{label}</dt>
-                    <dd className={label === 'Source' ? 'hanging' : 'entry-text'}>{text}</dd>
-                  </div>
-                ))}
+                .map(([label, text]) => {
+                  const link = (label === 'Items link' || label === 'Article link') && typeof text === 'string' && webAddress(text);
+                  return (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd className={label === 'Source' ? 'hanging' : 'entry-text'}>
+                        {link ? (
+                          // Opens in the person's own browser; the window itself never leaves Prism Survey.
+                          <a
+                            href={link}
+                            className="web-link"
+                            title="Opens in your browser"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              openLink(link).catch(fail);
+                            }}
+                          >
+                            {text}
+                          </a>
+                        ) : (
+                          text
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
             </dl>
           )}
           <BringIn

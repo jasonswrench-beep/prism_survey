@@ -1197,6 +1197,14 @@ table.items select {
 .entry-text {
   overflow-wrap: anywhere;
 }
+.web-link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.web-link:hover {
+  color: var(--accent);
+}
 .tag-editor fieldset {
   border: 1px solid var(--line);
   border-radius: 8px;

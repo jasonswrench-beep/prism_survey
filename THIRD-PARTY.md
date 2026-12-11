@@ -269,6 +269,7 @@ Text recognition uses the recogniser built into Windows (Windows.Media.Ocr), cal
 | native-tls | 0.2.18 | MIT OR Apache-2.0 |
 | new_debug_unreachable | 1.0.6 | MIT |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 |
+| open | 5.4.5 | MIT |
 | option-ext | 0.2.0 | MPL-2.0 |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 |
@@ -318,6 +319,7 @@ Text recognition uses the recogniser built into Windows (Windows.Media.Ocr), cal
 | tauri-plugin | 2.7.3 | Apache-2.0 OR MIT |
 | tauri-plugin-dialog | 2.8.4 | Apache-2.0 OR MIT |
 | tauri-plugin-fs | 2.7.1 | Apache-2.0 OR MIT |
+| tauri-plugin-opener | 2.7.3 | Apache-2.0 OR MIT |
 | tauri-plugin-updater | 2.14.1 | Apache-2.0 OR MIT |
 | tauri-runtime | 2.12.3 | Apache-2.0 OR MIT |
 | tauri-runtime-wry | 2.12.4 | Apache-2.0 OR MIT |
@@ -375,6 +377,7 @@ Text recognition uses the recogniser built into Windows (Windows.Media.Ocr), cal
 |---|---|---|
 | @tauri-apps/api | 2.12.5 | Apache-2.0 OR MIT |
 | @tauri-apps/plugin-dialog | 2.8.4 | MIT OR Apache-2.0 |
+| @tauri-apps/plugin-opener | 2.7.3 | MIT OR Apache-2.0 |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 | scheduler | 0.28.0 | MIT |

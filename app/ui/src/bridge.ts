@@ -4,6 +4,7 @@
 
 import { invoke } from '@tauri-apps/api/core';
 import { ask, open, save } from '@tauri-apps/plugin-dialog';
+import { openUrl } from '@tauri-apps/plugin-opener';
 
 export interface ApiError {
   code: string;
@@ -31,6 +32,25 @@ export function errorText(e: unknown): string {
 export async function askYesNo(message: string, yes: string, no: string): Promise<boolean> {
   if (!inTauri) return window.confirm(message);
   return ask(message, { title: 'Prism Survey', kind: 'warning', okLabel: yes, cancelLabel: no });
+}
+
+/// A web address the window may open: http or https only, never a file or a program.
+export function webAddress(text: string | null | undefined): string | null {
+  if (!text) return null;
+  try {
+    const u = new URL(text.trim());
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/// Opens a web address in the person's own browser, never inside the window.
+export async function openLink(url: string): Promise<void> {
+  const u = webAddress(url);
+  if (!u) throw { code: 'bad_link', message: `"${url}" is not a web address` };
+  if (inTauri) await openUrl(u);
+  else window.open(u, '_blank', 'noopener');
 }
 
 export async function pickFile(title: string, extensions: string[], label: string): Promise<string | null> {
