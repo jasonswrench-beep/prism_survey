@@ -1,5 +1,16 @@
 # What only a person can check
 
+## 1.1.0: the measure library (2026-12-11)
+
+- [ ] Install the 1.1.0 setup over 1.0.1: the Measures tab replaces the Comm Directory tab and holds 4,705 measures (the catalogue's 4,094 and the Comm Directory's, with the measures in both kept once).
+- [ ] Open a measure's record and click Article link: the article opens in your own web browser, not in Prism Survey. The same on a Mac.
+- [ ] Search by an abbreviation written three ways ("PRCA24", "PRCA-24", "PRCA 24"), then narrow by Category and each filter. A filter list closes on a click outside it.
+- [ ] Edit a measure's groups, close and reopen Prism Survey: the change is still there. Use the original groups puts the shipped ones back.
+- [ ] From a record, start a blank scale, find it in an article, and import a stored copy that holds several scales: each scale opens at the top of the page, and the several scales are listed to choose from.
+- [ ] Choose Communication and open About the Comm Directory: the book's preface shows as before.
+- [ ] Import the three text files from Prism Codebook's testing (decision 92) and check the reversals, subscales, total and range.
+- [ ] A keyboard and screen reader pass on the Measures tab.
+
 ## 1.0.1: the Mac version (2026-12-05)
 
 - [ ] Install the signed .dmg on a Mac with Apple silicon: it opens with no Gatekeeper warning.

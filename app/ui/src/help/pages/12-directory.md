@@ -27,4 +27,6 @@ The record describes a measure; its items are in the source. Bring it in by:
 
 ## The Comm Directory
 
+With Communication chosen, **About the Comm Directory** shows the book's preface.
+
 Besides the book's 509 measures, the Comm Directory holds 135 newer ones, published since the book. Each says so at the top of its entry. Their descriptions and critiques were written for Prism Survey from the source articles and are drafts until the author reviews them. A reference that matched its published record says so; one that needs a person to look at it says that too.
