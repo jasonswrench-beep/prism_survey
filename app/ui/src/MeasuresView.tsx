@@ -89,6 +89,14 @@ function FilterMenu({
   onToggle: (id: string) => void;
 }) {
   const box = useRef<HTMLDetailsElement>(null);
+  // A press anywhere outside closes the list. Losing the focus is not enough: an empty part of the page never takes it.
+  useEffect(() => {
+    const press = (e: PointerEvent) => {
+      if (box.current?.open && !box.current.contains(e.target as Node)) box.current.open = false;
+    };
+    document.addEventListener('pointerdown', press);
+    return () => document.removeEventListener('pointerdown', press);
+  }, []);
   if (values.length === 0) return null;
   return (
     <details

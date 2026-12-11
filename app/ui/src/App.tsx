@@ -243,6 +243,9 @@ export function App() {
 
   const confirmDiscard = async () => !dirty || (await askYesNo('This scale has changes that are not saved. Leave them?', 'Leave them', 'Stay'));
 
+  /// Every page shares one scrolling area, so without this what is opened starts as far down as the page before it.
+  const toTop = () => formRef.current?.scrollTo(0, 0);
+
   const load = (s: Scale, p: string | null, n: string[], isDirty: boolean) => {
     setEditingPart(null);
     setView('scale');
@@ -253,6 +256,12 @@ export function App() {
     setNotes(n);
     setDirty(isDirty);
     setChoices(null);
+  };
+
+  /// Opens a scale from its first field. Saving uses `load` alone, so the form stays where it was.
+  const openScale = (...scale: Parameters<typeof load>) => {
+    toTop();
+    load(...scale);
   };
 
   const edit = (f: (s: Scale) => Scale) => {
@@ -282,7 +291,7 @@ export function App() {
   async function newScale(format: Format, entry?: MeasureRef) {
     if (!(await confirmDiscard())) return;
     try {
-      load(await linkEntry(await call<Scale>('scale.new', { format }), entry), null, [], true);
+      openScale(await linkEntry(await call<Scale>('scale.new', { format }), entry), null, [], true);
       say(`New ${FORMAT_LABEL[format]} scale from the blank template.`);
     } catch (e) {
       fail(e);
@@ -299,7 +308,13 @@ export function App() {
         for (const r of reports) r.scale = await linkEntry(r.scale, entry);
       }
       if (reports.length === 1) openReport(reports[0]);
-      else setChoices(reports);
+      else {
+        // The list of scales is on the Scales tab; an import started from a measure's record must go there to show it.
+        toTop();
+        setShowCandidates(false);
+        setChoices(reports);
+        setView('scale');
+      }
     } catch (e) {
       fail(e);
     }
@@ -314,6 +329,7 @@ export function App() {
       const r = await call<{ detection: Detection; pages: ArticlePage[] }>('article.detect', { path: p });
       setChoices(null);
       setArticle({ path: p, pages: r.pages, detection: r.detection, firstGuess: null, entry: entry ?? null });
+      toTop();
       setView('scale');
       setShowCandidates(true);
       say(
@@ -330,6 +346,7 @@ export function App() {
     if (!article) return;
     const s = await linkEntry(i === null ? blankFromArticle(article) : article.detection.scales[i], article.entry);
     const c = i === null ? null : article.detection.candidates[i];
+    toTop();
     setScale(s);
     setPath(null);
     setNotes([...article.detection.notes, ...(c ? [`Found on page ${c.page} because of: ${c.reasons.join('; ')}.`] : [])]);
@@ -470,7 +487,7 @@ export function App() {
 
   async function editStudyScale(sc: Scale, index: number) {
     if (!(await confirmDiscard())) return;
-    load(sc, null, [], false);
+    openScale(sc, null, [], false);
     setEditingPart(index);
     setView('scale');
     say("Editing the questionnaire's copy of this scale. Use Back to the questionnaire to put the changes back.");
@@ -505,7 +522,7 @@ export function App() {
   }
 
   function openReport(r: ImportReport) {
-    load(r.scale, null, r.notes, true);
+    openScale(r.scale, null, r.notes, true);
     say(`Imported from ${r.file}. Check every field, then save it to the library.`);
   }
 
@@ -514,7 +531,7 @@ export function App() {
     const file = p ?? (await pickFile('Open a scale', ['pscale'], 'Prism Survey scales'));
     if (!file) return;
     try {
-      load(await call<Scale>('scale.open', { path: file }), file, [], false);
+      openScale(await call<Scale>('scale.open', { path: file }), file, [], false);
       say(`Opened ${file}.`);
     } catch (e) {
       fail(e);
@@ -875,7 +892,7 @@ export function App() {
               parentPath={variantOf.path}
               parentTitle={variantOf.title}
               onDone={(s, n) => {
-                load(s, null, n, true);
+                openScale(s, null, n, true);
                 setVariantOf(null);
                 say('The variant is drafted. The variant structure check runs below; save it to the library when it is right.');
               }}
