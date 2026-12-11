@@ -66,6 +66,7 @@
     },
     "resources": {
       "../../addons/comm-directory/directory.json": "addons/comm-directory/directory.json",
+      "../../addons/measures/catalogue.json": "addons/measures/catalogue.json",
       "../../LICENSE": "LICENSE",
       "../../NOTICE": "NOTICE",
       "../../THIRD-PARTY.md": "THIRD-PARTY.md",

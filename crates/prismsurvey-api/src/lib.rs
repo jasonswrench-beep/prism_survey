@@ -1980,9 +1980,13 @@ mod tests {
     #[test]
     fn the_measure_library_joins_the_collections_and_keeps_hand_made_groups() {
         let (mut api, dir) = api();
+        // A development build finds the catalogue the installer ships (addons/measures); one in the person's own
+        // add-ons folder comes first.
         let info = api.call("measures.info", Value::Null).unwrap();
-        assert_eq!(info["installed"], false, "the Comm Directory alone");
-        assert_eq!(info["total"], 644);
+        let shipped = cfg!(debug_assertions);
+        assert_eq!(info["installed"], shipped);
+        let total = info["total"].as_u64().unwrap();
+        assert!(if shipped { total > 4000 } else { total == 644 }, "{total}");
         assert_eq!(info["groups"].as_array().unwrap().len(), 18);
 
         let addon = dir.path().join("config/Add-ons/measures");
@@ -2043,6 +2047,23 @@ mod tests {
         assert!(linked["source"]["apa"].as_str().unwrap().starts_with("Example"));
         let linked = api.call("measures.link", json!({ "scale": s, "key": key })).unwrap();
         assert_eq!(linked["directoryEntry"], key[4..]);
+    }
+
+    #[test]
+    fn the_shipped_catalogue_reads_and_links_only_to_web_addresses() {
+        use prismsurvey_core::catalogue::{Catalogue, CATALOGUE_VERSION};
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../addons/measures/catalogue.json");
+        let c: Catalogue = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        assert!(c.catalogue_version <= CATALOGUE_VERSION);
+        assert!(c.entries.len() > 4000);
+        let mut ids = std::collections::HashSet::new();
+        for m in &c.entries {
+            assert!(ids.insert(m.id.as_str()), "{} is used twice", m.id);
+            assert!(!m.name.trim().is_empty() && !m.source.trim().is_empty(), "{}", m.id);
+            if let Some(url) = &m.article_url {
+                assert!(url.starts_with("https://") || url.starts_with("http://"), "{}: {url}", m.id);
+            }
+        }
     }
 
     #[test]

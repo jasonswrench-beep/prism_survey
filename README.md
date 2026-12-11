@@ -28,6 +28,8 @@ Phase 5 (tags and search) is built: the library pane searches titles, tags, subs
 
 Phase 6 (the Comm Add On) has its first part: the Directory of Communication Related Mental Measures as 509 searchable entries with tidied categories, browsable in the window (Comm Directory), with each measure brought into the library from its article, a stored copy, or typed in, and linked to its entry. References are in APA 7: DOIs for 466 of the 509 and issue numbers added from a one-time Crossref lookup, with the close calls and unmatched references listed for review in [addons/comm-directory/REFERENCE-REVIEW.md](addons/comm-directory/REFERENCE-REVIEW.md). The book's preface is the add-on's introduction ("About this directory"). Since 1.0.0 it also holds 135 newer measures, published since the book, kept in [addons/comm-directory/newer-measures.json](addons/comm-directory/newer-measures.json) and marked in the window as drafts until reviewed. Still to do: refreshed critiques for the book's entries (see [docs/DECISIONS.md](docs/DECISIONS.md)).
 
+The measure library is built: 4,094 published measures in 18 categories, with the Comm Directory as the Communication category, in one Measures tab with filters for who answers, population, length, language, collection and verification. Each record describes the measure and links to the original article; it never holds the items (decision 96). The catalogue ships as [addons/measures/catalogue.json](addons/measures/catalogue.json), built from the audited workbook by **Prism Survey Measures Check.bat** (see [docs/CATALOGUE-BUILD-NOTE.md](docs/CATALOGUE-BUILD-NOTE.md)).
+
 Version 0.1.0 is ready to release once it has been tried by hand: what it does and does not do is in [docs/RELEASE-NOTES-0.1.0.md](docs/RELEASE-NOTES-0.1.0.md).
 
 Phase 7 (recommendations) is built for its three rule-based bases: in the study builder, "Suggest measures" offers library scales and Comm Directory entries in the same area as the study's scales, leaves out near-copies of what is already there, weighs their length against the time the researcher sets and their format against the rest of the study, and favours measures used together in the researcher's earlier studies. Every suggestion shows its reasons.
@@ -75,6 +77,7 @@ The interface (from `app/ui`): `npm ci`, then `npm run build`, or `npm run tauri
 | `app/src-tauri`, `app/ui` | The desktop window. |
 | `tests/fixtures/self-check` | Synthetic scales for the self-check. |
 | `addons/comm-directory` | The Comm Add On's data, built from the Directory with `prismsurvey addon-build`. |
+| `addons/measures` | The measure library's catalogue, built from the audited workbook by the measures check. |
 
 Journal articles and stored scale files are test material on the author's computer only. They are never committed, shown in screenshots or shipped.
 

@@ -6,7 +6,7 @@ The window has four tabs:
 
 - **Scales**: make, import, check and save one scale at a time. The library of your saved scales is on the left.
 - **Questionnaire**: put scales, a cover letter, transitions and demographic questions in order, in sections, and export the whole questionnaire to Word.
-- **Comm Directory**: search the Directory of Communication Related Mental Measures and bring a measure in.
+- **Measures**: search more than 4,000 published measures, the Directory of Communication Related Mental Measures among them, and bring one in (see [Measures](topic:directory)).
 - **Help**: these pages, and Check for Updates.
 
 ## The usual path
