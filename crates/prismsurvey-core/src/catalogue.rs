@@ -328,6 +328,23 @@ pub fn doi_in(url: &str) -> Option<String> {
     Some(doi.trim_end_matches(['.', ',', ';']).to_string()).filter(|d| d.contains('/'))
 }
 
+/// The DOI in a reference, written as a link ("https://doi.org/10.1037/a0012345"), after "doi:", or bare.
+pub fn doi_in_reference(reference: &str) -> Option<String> {
+    static DOI: OnceLock<Regex> = OnceLock::new();
+    let re = DOI.get_or_init(|| Regex::new(r"(?i)\b(10\.\d{4,9}/\S+)").unwrap());
+    doi_in(reference).or_else(|| {
+        let doi = re.captures(reference)?[1]
+            .trim_end_matches(['.', ',', ';'])
+            .to_string();
+        Some(doi)
+    })
+}
+
+/// The link to the article that a DOI names.
+pub fn doi_link(doi: &str) -> String {
+    format!("https://doi.org/{doi}")
+}
+
 /// The year in an APA reference: "(1998)", "(1998a)", "(1998, May)".
 pub fn year_in(reference: &str) -> Option<u16> {
     static YEAR: OnceLock<Regex> = OnceLock::new();
@@ -533,5 +550,25 @@ mod tests {
             Some("10.1000/abc.1")
         );
         assert_eq!(doi_in("https://example.org/10.1000/abc"), None);
+    }
+
+    #[test]
+    fn a_reference_gives_its_doi_however_it_is_written() {
+        let r = |text: &str| doi_in_reference(text);
+        let apa = "Kite, A. (2024). Joy. Journal, 3(2), 1-9.";
+        assert_eq!(
+            r(&format!("{apa} https://doi.org/10.1000/kite.2")).as_deref(),
+            Some("10.1000/kite.2")
+        );
+        assert_eq!(
+            r(&format!("{apa} doi:10.1000/kite.")).as_deref(),
+            Some("10.1000/kite")
+        );
+        assert_eq!(
+            r(&format!("{apa} 10.1000/(SICI)1-2")).as_deref(),
+            Some("10.1000/(SICI)1-2")
+        );
+        assert_eq!(r(apa), None, "page numbers and volumes are not a DOI");
+        assert_eq!(doi_link("10.1000/kite"), "https://doi.org/10.1000/kite");
     }
 }

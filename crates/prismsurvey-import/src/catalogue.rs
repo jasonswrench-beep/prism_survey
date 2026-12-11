@@ -240,6 +240,10 @@ fn read_rows(collection: &str, rows: &[Vec<String>], out: &mut Table) -> Result<
         let year = number("year", "Year")
             .and_then(|y| u16::try_from(y).ok())
             .or_else(|| catalogue::year_in(&source));
+        let doi = get("doi")
+            .map(|d| catalogue::doi_in(&d).unwrap_or(d))
+            .or_else(|| catalogue::doi_in(&get("article_url")?))
+            .or_else(|| catalogue::doi_in_reference(&source));
         out.measures.push(Measure {
             id,
             name: get("name").unwrap_or_default(),
@@ -254,10 +258,9 @@ fn read_rows(collection: &str, rows: &[Vec<String>], out: &mut Table) -> Result<
             authors: get("authors"),
             year,
             source,
-            doi: get("doi")
-                .map(|d| catalogue::doi_in(&d).unwrap_or(d))
-                .or_else(|| catalogue::doi_in(&get("article_url")?)),
-            article_url: get("article_url"),
+            doi: doi.clone(),
+            // With no link of its own, the DOI is the link to the article (decision 96: a link straight to the measure).
+            article_url: get("article_url").or_else(|| doi.as_deref().map(catalogue::doi_link)),
             items_url: get("items_url"),
             items_location: get("items_location"),
             merged_ids: list("merged_ids"),
@@ -552,6 +555,20 @@ mod tests {
         assert_eq!(m.count_unit, None);
         assert_eq!(m.doi.as_deref(), Some("10.1000/kite"));
         assert_eq!(m.merged_ids, ["7", "8"]);
+    }
+
+    #[test]
+    fn a_doi_in_the_reference_is_the_link_to_the_article() {
+        let t = table("K-1,Kite Scale,,,,Measures joy.,\"Example, A. (2024). Kites. https://doi.org/10.1000/kite\",2024,,,,,,\nK-2,Kite Two,,,,Measures joy.,\"Example, A. (2024). Kites. https://doi.org/10.1000/two\",2024,https://example.org/kite,,,,,\nK-3,Kite Three,,,,Measures joy.,\"Example, A. (2024). Kites.\",2024,,,,,,");
+        let link = |i: usize| t.measures[i].article_url.as_deref();
+        assert_eq!(link(0), Some("https://doi.org/10.1000/kite"));
+        assert_eq!(t.measures[0].doi.as_deref(), Some("10.1000/kite"));
+        assert_eq!(
+            link(1),
+            Some("https://example.org/kite"),
+            "a link of its own comes first"
+        );
+        assert_eq!(link(2), None);
     }
 
     #[test]
