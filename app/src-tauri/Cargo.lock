@@ -3450,7 +3450,7 @@ checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 
 [[package]]
 name = "prismsurvey-api"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "prismsurvey-core",
  "prismsurvey-detect",
@@ -3463,7 +3463,7 @@ dependencies = [
 
 [[package]]
 name = "prismsurvey-app"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "base64 0.23.1",
  "minisign-verify",
@@ -3480,7 +3480,7 @@ dependencies = [
 
 [[package]]
 name = "prismsurvey-core"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "regex",
  "serde",
@@ -3492,7 +3492,7 @@ dependencies = [
 
 [[package]]
 name = "prismsurvey-detect"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "hayro",
  "image",
@@ -3507,7 +3507,7 @@ dependencies = [
 
 [[package]]
 name = "prismsurvey-docx"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "prismsurvey-core",
  "serde",
@@ -3516,7 +3516,7 @@ dependencies = [
 
 [[package]]
 name = "prismsurvey-import"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "cfb",
  "encoding_rs",

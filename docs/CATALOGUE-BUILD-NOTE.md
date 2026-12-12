@@ -44,4 +44,4 @@ Jason's ruling of 2026-12-10 (decision 96): the measure's name, its basic use, i
 
 ## What ships
 
-The finalized workbook of 2026-12-11 is `addons/measures/catalogue.json` (decision 97), listed in `app/src-tauri/tauri.conf.json` so the installer puts it beside the program. A development build reads it from the repository. A catalogue in the person's own add-ons folder comes first. Its rights statement is empty, by Jason's choice of 2026-12-11, so none shows under the records.
+The finalized workbook of 2026-12-11, with the second batch of 2026-12-12 added (decision 98), is `addons/measures/catalogue.json` (decision 97), listed in `app/src-tauri/tauri.conf.json` so the installer puts it beside the program. A development build reads it from the repository. A catalogue in the person's own add-ons folder comes first. Its rights statement is empty, by Jason's choice of 2026-12-11, so none shows under the records.

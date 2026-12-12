@@ -1,5 +1,11 @@
 # What only a person can check
 
+## 1.1.1: 84 more measures (2026-12-12)
+
+- [ ] Install the 1.1.1 setup over 1.1.0, or let Help, Check for updates install it: the Measures tab holds 4,789 measures.
+- [ ] Search for two of the new measures (Blood Donation Worry Scale, for one) and open their records; an article link opens the article.
+- [ ] Spot-check the populations of the new measures: they were filled from words in each measure's name, purpose and sample.
+
 ## 1.1.0: the measure library (2026-12-11)
 
 - [ ] Install the 1.1.0 setup over 1.0.1: the Measures tab replaces the Comm Directory tab and holds 4,705 measures (the catalogue's 4,094 and the Comm Directory's, with the measures in both kept once).
