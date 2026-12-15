@@ -17,6 +17,9 @@ pub struct Scale {
     pub title: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub short_name: Option<String>,
+    /// How the items' columns are named in the data: the stem and the item number ("tb_" gives tb_1, tb_2, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub variable_stem: Option<String>,
     /// When true, a number in the title such as the 16 in "Homophobia-16 Scale" is kept equal to the item count.
     #[serde(default)]
     pub count_suffix: bool,
@@ -215,12 +218,9 @@ impl Format {
         }
     }
 
-    /// The number of blank lines a new scale starts with (the stored templates).
+    /// The number of blank items a new scale starts with. "Number of items" on the form changes it.
     pub fn template_lines(self) -> usize {
-        match self {
-            Format::SemanticDifferential => 30,
-            _ => 40,
-        }
+        10
     }
 }
 
@@ -468,6 +468,10 @@ pub struct Scoring {
     pub total_from: TotalFrom,
     /// Whether the scale has a total score at all (some report subscales only).
     pub has_total: bool,
+    /// How many of the scale's items must be answered for a total; none means all of them. A subscale asks for the
+    /// same share of its own items.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_answered: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub total_name: Option<String>,
     /// Every other name the source gives the total, kept for the self-check ("Score names agree").
@@ -488,6 +492,7 @@ impl Default for Scoring {
             total_method: ScoreMethod::Sum,
             total_from: TotalFrom::Items,
             has_total: true,
+            min_answered: None,
             total_name: None,
             other_total_names: Vec::new(),
             stated: Vec::new(),

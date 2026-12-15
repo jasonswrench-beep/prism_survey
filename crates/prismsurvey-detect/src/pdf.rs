@@ -361,6 +361,13 @@ impl OutputDev for Collector {
         } else {
             0.5
         };
+        // Some fonts are written without a width for a letter, which then reads as the width of a space. No font has
+        // a capital that narrow, and believing it would cut the word after its first letter ("D esk").
+        let em = if em < 0.3 && glyph.chars().all(|c| c.is_uppercase() && !"IJ".contains(c)) {
+            0.7
+        } else {
+            em
+        };
         let step = (em * nominal + spacing) * scale_x;
         let gx0 = x - self.left;
         let gx1 = gx0

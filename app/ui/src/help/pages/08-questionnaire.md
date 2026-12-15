@@ -8,7 +8,11 @@ The panel on the left adds:
 
 - Scales from **your library** (search by title or tag) and the **practice scales**, each with its **Add** button.
 - **Add the scale on the form** (shown while a scale is open on the scale form), or **Import a stored scale or questionnaire** (every scale found in the file is added).
-- **Blocks**: a short or long [cover letter](topic:cover-letters), a section, a transition sentence, and [demographic questions](topic:demographics).
+- **Blocks**: a short or long [cover letter](topic:cover-letters), a section, a transition sentence, [demographic questions](topic:demographics), and an open question.
+
+An **open question** is answered in the respondent's own words: type the question and choose how many lines high its answer box is. It prints with that box under it.
+
+The line beside the title counts the scales, items and typed questions and gives a rough time: about seven seconds for an item or a short question, and a minute for an answer in the respondent's own words.
 
 ## Boxes and sections
 
@@ -20,7 +24,7 @@ The cover letter is always first and prints on its own page.
 
 ## How it prints
 
-Item numbers can start again at 1 for each scale or run on; scale titles can be shown, replaced by neutral labels ("Section 3") or hidden on the respondent copy; sources print under each scale, together at the end, or not at all. Section headings always print on the researcher copy, and on the respondent copy unless you turn that off.
+The questionnaire's title prints at the top of the respondent copy unless you turn that off. Item numbers can start again at 1 for each scale or run on; scale titles can be shown, replaced by neutral labels ("Section 3") or hidden on the respondent copy; sources print under each scale, together at the end, or not at all. Section headings always print on the researcher copy, and on the respondent copy unless you turn that off.
 
 ## Suggestions and updates
 

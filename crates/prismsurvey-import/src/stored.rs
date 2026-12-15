@@ -827,6 +827,43 @@ fn recode_statement(t: &str) -> (Vec<u32>, Vec<(i32, i32)>) {
     (Vec::new(), pairs)
 }
 
+/// What a scoring paragraph says, for a measure found in an article.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ScoringText {
+    /// The items to reverse, as listed.
+    pub reversed: Vec<u32>,
+    /// The value pairs given for them ("1 = 5, 2 = 4").
+    pub pairs: Vec<(i32, i32)>,
+    pub range: Option<(f64, f64)>,
+    /// The sentences make a total of every item, as a sum or (with `mean`) an average.
+    pub total: bool,
+    pub mean: bool,
+}
+
+/// Reads a scoring paragraph with the rules the importer uses for a stored scale.
+pub fn read_scoring(t: &str, item_count: u32) -> ScoringText {
+    let recodes =
+        (recode_cue().is_match(t) && any_digit().is_match(t)) || items_then_cue().is_match(t);
+    let (reversed, pairs) = if recodes {
+        recode_statement(t)
+    } else {
+        Default::default()
+    };
+    let range = range_stated()
+        .captures(t)
+        .and_then(|c| Some((c[1].parse().ok()?, c[2].parse().ok()?)))
+        .or_else(|| prose_range(t));
+    let mut scoring = Scoring::default();
+    read_means(t, item_count, &mut scoring);
+    ScoringText {
+        reversed,
+        pairs,
+        range,
+        total: clauses(t).iter().any(|c| scores_all_items(c, item_count)),
+        mean: scoring.total_method == ScoreMethod::Mean,
+    }
+}
+
 /// Subscales named in a sentence: "The Ease subscale is items 1, 2 and 3; the Strain subscale is items 4, 6 and 8."
 fn prose_subscales(t: &str) -> Vec<(String, Vec<u32>)> {
     let mut out = Vec::new();

@@ -7,11 +7,20 @@
 //! researcher copy and scoring key (all of that, plus reverse marks, recode tables, subscales, scoring rules, ranges,
 //! sources in APA 7 and any self-check findings still open).
 
-use super::{package, scale_body, Copy, ExportOptions, Exported, P};
+use super::{package, scale_body, Copy, ExportOptions, Exported, P, TEXT_WIDTH};
 use prismsurvey_core::cover_letter::{heading, placeholders};
-use prismsurvey_core::demographics::is_choice_line;
+use prismsurvey_core::demographics::{is_answer_line, is_choice_line};
 use prismsurvey_core::study::{Part, Study, TitleMode};
 use prismsurvey_core::{LicenceStatus, SourcePlacement};
+
+/// A one-cell box to write in, `lines` lines of writing high. It may grow when the copy is filled in on a computer.
+fn answer_box(lines: u32, size_pt: u32) -> String {
+    let height = lines.clamp(1, 40) * size_pt * 30;
+    format!(
+        "<w:tbl><w:tblPr><w:tblW w:w=\"{TEXT_WIDTH}\" w:type=\"dxa\"/><w:tblBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"auto\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"auto\"/><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"auto\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"auto\"/></w:tblBorders><w:tblLayout w:type=\"fixed\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"{TEXT_WIDTH}\"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/><w:trHeight w:val=\"{height}\" w:hRule=\"atLeast\"/></w:trPr><w:tc><w:tcPr><w:tcW w:w=\"{TEXT_WIDTH}\" w:type=\"dxa\"/></w:tcPr><w:p/></w:tc></w:tr></w:tbl>{}",
+        P::new("Normal").xml()
+    )
+}
 
 const PAGE_BREAK: &str = r#"<w:p><w:r><w:br w:type="page"/></w:r></w:p>"#;
 
@@ -44,6 +53,24 @@ pub fn export_study(study: &Study, copy: Copy) -> Exported {
                 .keep_next()
                 .xml(),
         );
+    }
+    // Not twice, when the cover letter's heading is the title itself.
+    let letter_says_it = matches!(study.parts.first(), Some(Part::CoverLetter { title, .. })
+        if title.trim().eq_ignore_ascii_case(study.title.trim()));
+    // The name every questionnaire starts with is not one to print.
+    let unnamed = ["New questionnaire", "New study"].contains(&study.title.trim());
+    if !researcher && study.options.print_title && unnamed {
+        notes.push(
+            "The questionnaire has no title of its own yet, so none was printed at the top.".into(),
+        );
+    }
+    if !researcher
+        && !unnamed
+        && study.options.print_title
+        && !study.title.trim().is_empty()
+        && !letter_says_it
+    {
+        body.push_str(&P::new("Title").text(study.title.trim()).keep_next().xml());
     }
     for part in &study.parts {
         match part {
@@ -149,6 +176,16 @@ pub fn export_study(study: &Study, copy: Copy) -> Exported {
                 at_page_top = false;
                 page_break(&mut body, &mut at_page_top);
             }
+            Part::OpenQuestion { text, lines } => {
+                if !text.trim().is_empty() {
+                    // Several lines typed for one question stay together above its box.
+                    for line in text.lines().filter(|l| !l.trim().is_empty()) {
+                        body.push_str(&P::new("PSDemographic").text(line.trim()).keep_next().xml());
+                    }
+                    body.push_str(&answer_box(*lines, study.options.size_pt));
+                    at_page_top = false;
+                }
+            }
             Part::Demographics { title, text } => {
                 if !title.trim().is_empty() {
                     body.push_str(&P::new("Heading1").text(title.trim()).keep_next().xml());
@@ -163,7 +200,10 @@ pub fn export_study(study: &Study, copy: Copy) -> Exported {
                         "PSDemographic"
                     };
                     let mut p = P::new(style).text(line.trim());
-                    if lines.get(i + 1).is_some_and(|n| is_choice_line(n)) {
+                    if lines
+                        .get(i + 1)
+                        .is_some_and(|n| is_choice_line(n) || is_answer_line(n))
+                    {
                         p = p.keep_next();
                     }
                     body.push_str(&p.xml());
@@ -186,8 +226,8 @@ pub fn export_study(study: &Study, copy: Copy) -> Exported {
     while body.ends_with(PAGE_BREAK) {
         body.truncate(body.len() - PAGE_BREAK.len());
     }
-    if k == 0 {
-        notes.push("The study has no scales yet.".into());
+    if k == 0 && study.length().questions == 0 {
+        notes.push("The study has no scales or questions yet.".into());
     }
     Exported {
         bytes: package(&body, &base),
@@ -236,6 +276,40 @@ mod tests {
             text: "What is your age? ______\nWhat is your major? ______\nDo you supervise other employees?\n☐ Yes\n☐ No".into(),
         });
         st
+    }
+
+    #[test]
+    fn the_title_prints_and_an_open_question_has_a_box() {
+        let mut st = study();
+        st.parts.push(Part::OpenQuestion {
+            text: "What would you change about the garden?".into(),
+            lines: 6,
+        });
+        let doc = export_study(&st, Copy::Respondent);
+        let p = paragraphs(&doc.bytes);
+        assert_eq!(p[0], "Spring study");
+        assert!(p.contains(&"What would you change about the garden?".to_string()));
+        let body = answer_box(6, 12);
+        assert!(body.contains("w:trHeight w:val=\"2160\""), "{body}");
+        st.title = "New questionnaire".into();
+        let doc = export_study(&st, Copy::Respondent);
+        assert!(doc.notes.iter().any(|n| n.contains("no title")));
+        assert!(!paragraphs(&doc.bytes).contains(&"New questionnaire".to_string()));
+        st.title = "Spring study".into();
+        st.options.print_title = false;
+        let p = paragraphs(&export_study(&st, Copy::Respondent).bytes);
+        assert!(!p.contains(&"Spring study".to_string()), "{p:?}");
+    }
+
+    #[test]
+    fn a_study_of_typed_questions_alone_is_not_called_empty() {
+        let mut st = Study::new("Interview sheet");
+        assert_eq!(export_study(&st, Copy::Respondent).notes.len(), 1);
+        st.parts.push(Part::OpenQuestion {
+            text: "Why?".into(),
+            lines: 3,
+        });
+        assert!(export_study(&st, Copy::Respondent).notes.is_empty());
     }
 
     #[test]

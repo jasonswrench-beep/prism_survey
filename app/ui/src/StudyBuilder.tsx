@@ -9,7 +9,7 @@ import { call } from './bridge';
 import type { Check, LibraryEntry, Scale } from './types';
 import { FORMAT_LABEL } from './types';
 import { Icon } from './Icon';
-import { minutesText } from './wording';
+import { minutesText, questionsText, typedQuestions } from './wording';
 
 /// A ready-made demographic question (demographics.bank): `text` is what it adds to the block.
 interface BankQuestion {
@@ -25,6 +25,7 @@ export type Part =
   | { kind: 'section'; title: string; newPage: boolean }
   | { kind: 'transition'; text: string }
   | { kind: 'demographics'; title: string; text: string }
+  | { kind: 'openQuestion'; text: string; lines: number }
   | { kind: 'coverLetter'; title: string; text: string };
 
 export interface Study {
@@ -41,6 +42,7 @@ export interface Study {
     sizePt: number;
     breakBetweenScales: boolean;
     sectionHeadings: boolean;
+    printTitle: boolean;
   };
   history: { version: number; savedAt: string; summary: string }[];
 }
@@ -56,7 +58,9 @@ function partLabel(p: Part): string {
     case 'transition':
       return 'Transition sentence';
     case 'demographics':
-      return 'Demographic questions';
+      return p.title.trim() || 'Questions with no heading';
+    case 'openQuestion':
+      return p.text.trim().split('\n')[0] || 'Open question';
     case 'coverLetter':
       return 'Cover letter';
   }
@@ -123,7 +127,7 @@ export function StudyBuilder({
   say: (t: string) => void;
   fail: (e: unknown) => void;
 }) {
-  const [length, setLength] = useState<{ items: number; minutes: number } | null>(null);
+  const [length, setLength] = useState<{ items: number; questions: number; minutes: number } | null>(null);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [maxMinutes, setMaxMinutes] = useState(20);
@@ -148,7 +152,7 @@ export function StudyBuilder({
 
   useEffect(() => {
     if (!study) return;
-    call<{ items: number; minutes: number }>('study.length', { study }).then(setLength).catch(() => {});
+    call<{ items: number; questions: number; minutes: number }>('study.length', { study }).then(setLength).catch(() => {});
     // The self-check of each scale, for the badge on its box (open findings only).
     const t = setTimeout(async () => {
       const next: Record<number, number> = {};
@@ -361,7 +365,7 @@ export function StudyBuilder({
             <Icon name="ui-drag" size={16} />
           </span>
           <div className="qbox-main">
-            {p.kind !== 'scale' && <span className="qkind">{p.kind === 'transition' ? 'Transition' : p.kind === 'demographics' ? 'Demographics' : ''}</span>}
+            {p.kind !== 'scale' && <span className="qkind">{p.kind === 'transition' ? 'Transition' : p.kind === 'demographics' ? 'Demographics' : p.kind === 'openQuestion' ? 'Open question' : ''}</span>}
             {p.kind === 'scale' ? (
               <>
                 <span className="qbox-title">
@@ -382,8 +386,9 @@ export function StudyBuilder({
               <span className="qbox-title">
                 {pick}
                 {p.kind === 'demographics' && (
-                  <span className="qmeta">{p.text.split('\n').filter((l) => l.trim() && !l.trim().startsWith('☐')).length} questions</span>
+                  <span className="qmeta">{questionsText(typedQuestions(p.text))}</span>
                 )}
+                {p.kind === 'openQuestion' && <span className="qmeta">A box {p.lines} {p.lines === 1 ? 'line' : 'lines'} high to write in</span>}
               </span>
             )}
           </div>
@@ -407,6 +412,24 @@ export function StudyBuilder({
             <input autoFocus value={p.text} placeholder="The next questions ask about…" onChange={(e) => setPart(i, { ...p, text: e.target.value })} />
           </label>
         )}
+        {isSel && p.kind === 'openQuestion' && (
+          <div className="qedit">
+            <label className="field">
+              <span className="field-label">Question</span>
+              <textarea autoFocus={!p.text} rows={2} value={p.text} placeholder="What would you change about how your team works?" onChange={(e) => setPart(i, { ...p, text: e.target.value })} />
+            </label>
+            <label className="field qnarrow">
+              <span className="field-label">Height of the answer box (lines)</span>
+              <input
+                type="number"
+                min={1}
+                max={40}
+                value={p.lines}
+                onChange={(e) => setPart(i, { ...p, lines: Math.max(1, Math.min(40, parseInt(e.target.value, 10) || 1)) })}
+              />
+            </label>
+          </div>
+        )}
         {isSel && p.kind === 'demographics' && (
           <div className="qedit">
             <label className="field">
@@ -416,7 +439,7 @@ export function StudyBuilder({
             <label className="field">
               <span className="field-label">Questions, one per line</span>
               <textarea rows={Math.min(16, Math.max(5, p.text.split('\n').length + 1))} value={p.text} onChange={(e) => setPart(i, { ...p, text: e.target.value })} />
-              <span className="hint">A line starting with ☐ prints as an answer choice under the question above it.</span>
+              <span className="hint">A line starting with ☐ prints as an answer choice under the question above it. For an answer in the respondent's own words, add an Open question instead.</span>
             </label>
             {bank.length > 0 && (
               <label className="field">
@@ -548,6 +571,10 @@ export function StudyBuilder({
             <Icon name="study-demographics" size={16} />
             Demographics
           </button>
+          <button onClick={() => add({ kind: 'openQuestion', text: '', lines: 6 })}>
+            <Icon name="ui-plus" size={16} />
+            Open question
+          </button>
         </div>
         <button
           className="small"
@@ -583,6 +610,7 @@ export function StudyBuilder({
             <span className="qchips">
               <span className="qchip">{Object.keys(scaleNo).length} scales</span>
               <span className="qchip">{length.items} items</span>
+              {length.questions > 0 && <span className="qchip">{questionsText(length.questions)}</span>}
               <span className="qchip">
                 <Icon name="ui-clock" size={14} />
                 about {minutesText(length.minutes)}
@@ -783,6 +811,10 @@ export function StudyBuilder({
               <input type="number" min={8} max={16} value={study.options.sizePt} onChange={(e) => setOpt({ sizePt: parseInt(e.target.value, 10) || 12 })} />
             </label>
           </div>
+          <label className="check">
+            <input type="checkbox" checked={study.options.printTitle ?? true} onChange={(e) => setOpt({ printTitle: e.target.checked })} />
+            Questionnaire title on the respondent copy
+          </label>
           <label className="check">
             <input type="checkbox" checked={study.options.sectionHeadings ?? true} onChange={(e) => setOpt({ sectionHeadings: e.target.checked })} />
             Section headings on the respondent copy

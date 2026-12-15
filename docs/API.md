@@ -11,7 +11,7 @@ The window sends every request through one Tauri command, `call`, with a command
 | `scale.setFormat` | `scale`, `format` | `{ scale, outcome }`; `outcome.instructionsRewritten`, or `outcome.findings` for verbatim or edited instructions. |
 | `scale.setPoints` | `scale`, `points` (2 to 11) | `{ scale, outcome }` |
 | `scale.setAnchors` | `scale`, `anchorSet`, `labelMode` | `{ scale, outcome }` |
-| `scale.setLabels` | `scale`, `labels` (lowest first) | `{ scale, outcome }`: custom labels on every point when they fit the point count, else the first and last as the ends |
+| `scale.setLabels` | `scale`, `labels` (lowest first) | `{ scale, outcome }`: these labels on every point when they fit the point count, else the first and last as the ends |
 | `anchors.common` | | the five-point label sets the form offers, lowest first |
 | `samples.folder` | | the folder of the practice scales and the sample questionnaire, or null |
 | `coverLetter.template` | `length` (short or long) | `{ title, text }` |
@@ -44,7 +44,7 @@ The window sends every request through one Tauri command, `call`, with a command
 | `study.new` / `study.open` / `study.save` | `title` / `path` / `path`, `study`, `summary` | A study. |
 | `study.addScale` | `study`, `path` | The study with a copy of the library scale added. |
 | `study.refresh` | `study` | `{ study, changed }`: scales brought up to date from their library files. |
-| `study.length` | `study` | `{ items, minutes }`. |
+| `study.length` | `study` | `{ items, questions, minutes }`: the scales' items, the typed and open questions, and a rough time. |
 | `study.recommend` | `study`, `settings` (`{ maxMinutes, limit }`, optional) | `{ recommendations }`: each with `key` (a library path, or `dir:` and a Comm Directory id), `title`, `collection`, `score` and `reasons`. |
 | `study.export` | `study`, `path`, `copy` | `{ notes }`. |
 | `scale.clipboard` | `scale`, `copy` | `{ html, text }` for pasting into Word. |

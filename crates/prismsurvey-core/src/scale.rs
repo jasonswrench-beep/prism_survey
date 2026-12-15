@@ -30,6 +30,7 @@ pub fn new_blank(format: Format) -> Scale {
         id: new_id(),
         title: String::new(),
         short_name: None,
+        variable_stem: None,
         tags: Vec::new(),
         count_suffix: false,
         format,
@@ -264,6 +265,26 @@ pub fn recode_table(scale: &Scale) -> Vec<(i32, i32)> {
         .collect()
 }
 
+/// The items' column names in the data, when the scale has a stem for them.
+pub fn variable_names(scale: &Scale) -> Vec<String> {
+    let stem = scale.variable_stem.as_deref().unwrap_or("").trim();
+    if stem.is_empty() {
+        return Vec::new();
+    }
+    scale
+        .items
+        .iter()
+        .map(|i| format!("{stem}{}", i.number))
+        .collect()
+}
+
+/// How many of `of` items must be answered for a score, when the scale asks for fewer than all.
+pub fn needed(scale: &Scale, of: usize) -> Option<usize> {
+    let all = scale.items.len();
+    let min = scale.scoring.min_answered? as usize;
+    (min > 0 && min < all).then(|| (min * of).div_ceil(all).max(1))
+}
+
 /// The numbers of the items marked reversed (confirmed), in order.
 pub fn reversed_numbers(scale: &Scale) -> Vec<u32> {
     scale
@@ -279,9 +300,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn blank_templates_have_his_line_counts() {
-        assert_eq!(new_blank(Format::LikertBlankLine).items.len(), 40);
-        assert_eq!(new_blank(Format::SemanticDifferential).items.len(), 30);
+    fn a_new_scale_starts_with_ten_items() {
+        assert_eq!(new_blank(Format::LikertBlankLine).items.len(), 10);
+        assert_eq!(new_blank(Format::LikertBoxGrid).items.len(), 10);
+        assert_eq!(new_blank(Format::SemanticDifferential).items.len(), 10);
         assert_eq!(new_blank(Format::SemanticDifferential).response.points, 7);
     }
 
@@ -318,7 +340,7 @@ mod tests {
         let mut s = new_blank(Format::LikertBlankLine);
         s.title = "Homophobia-15 Scale".into();
         s.count_suffix = true;
-        s.items.truncate(16);
+        s.items = (1..=16).map(|n| Item::new(n, "")).collect();
         sync_title_count(&mut s);
         assert_eq!(s.title, "Homophobia-16 Scale");
         assert_eq!(title_count(&s.title), Some(16));
@@ -347,6 +369,24 @@ mod tests {
             });
         }
         assert_eq!(computed_range(&s), Some((20.0, 100.0)));
+    }
+
+    #[test]
+    fn the_least_answered_is_a_share_for_a_subscale() {
+        let mut s = new_blank(Format::LikertBlankLine);
+        assert_eq!(
+            needed(&s, 10),
+            None,
+            "every item unless the scale says less"
+        );
+        s.scoring.min_answered = Some(8);
+        assert_eq!(needed(&s, 10), Some(8));
+        assert_eq!(needed(&s, 5), Some(4));
+        s.scoring.min_answered = Some(10);
+        assert_eq!(needed(&s, 5), None);
+        assert!(variable_names(&s).is_empty());
+        s.variable_stem = Some("tb_".into());
+        assert_eq!(variable_names(&s)[9], "tb_10");
     }
 
     #[test]

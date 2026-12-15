@@ -192,7 +192,7 @@ pub const COMMON_ANCHORS: &[[&str; 5]] = &[
         "Disagree",
         "Neutral",
         "Agree",
-        "Strongly Agree",
+        "Strongly agree",
     ],
     ["Never", "Rarely", "Sometimes", "Often", "Always"],
     [
@@ -236,7 +236,7 @@ pub const COMMON_ANCHORS: &[[&str; 5]] = &[
         "Unrealistic",
         "Not sure",
         "Realistic",
-        "Very Realistic",
+        "Very realistic",
     ],
     ["NO", "no", "?", "yes", "YES"],
     ["Poor", "Fair", "Good", "Very good", "Excellent"],
@@ -274,7 +274,7 @@ pub const COMMON_ANCHORS: &[[&str; 5]] = &[
         "Do not agree",
         "Neither agree nor disagree",
         "Agree",
-        "Absolutely Agree",
+        "Absolutely agree",
     ],
     [
         "Not at all like me",
@@ -286,7 +286,7 @@ pub const COMMON_ANCHORS: &[[&str; 5]] = &[
     ["F", "D", "C", "B", "A"],
     ["Not at all", "Somewhat", "Moderately", "Quite", "Extremely"],
     [
-        "No Chance",
+        "No chance",
         "Very little chance",
         "Not sure",
         "Good chance",
@@ -357,7 +357,7 @@ pub const COMMON_ANCHORS: &[[&str; 5]] = &[
         "I accept this as of the greatest importance",
     ],
     [
-        "Extremely Conservative",
+        "Extremely conservative",
         "Conservative",
         "Moderate: Middle of the road",
         "Progressive",
@@ -373,10 +373,12 @@ pub const COMMON_ANCHORS: &[[&str; 5]] = &[
     ],
 ];
 
-/// A response scale with labels the person chose (a common set from the form, or their own), kept as a custom set.
+/// A response scale with labels the person chose (a common set from the form, or their own). The anchor set is the
+/// built-in one when the labels are its labels, and custom otherwise.
 /// When the labels fit the point count every point is labelled; otherwise the first and last label become the ends.
 pub fn labelled_scale(points: u8, labels: &[String]) -> ResponseScale {
     let points = points.clamp(MIN_POINTS, MAX_POINTS);
+    let anchor_set = classify_labels(labels);
     let given: Vec<Option<String>> = labels
         .iter()
         .map(|l| Some(l.trim().to_string()).filter(|l| !l.is_empty()))
@@ -395,7 +397,7 @@ pub fn labelled_scale(points: u8, labels: &[String]) -> ResponseScale {
         .collect();
     ResponseScale {
         points,
-        anchor_set: AnchorSet::Custom,
+        anchor_set,
         label_mode,
         labels,
         abbreviations,
@@ -479,6 +481,28 @@ mod tests {
         for set in COMMON_ANCHORS {
             assert!(set.iter().all(|l| !l.trim().is_empty()), "{set:?}");
         }
+    }
+
+    #[test]
+    fn the_agreement_and_frequency_sets_keep_their_names() {
+        let set =
+            |i: usize| -> Vec<String> { COMMON_ANCHORS[i].iter().map(|s| s.to_string()).collect() };
+        let r = labelled_scale(5, &set(0));
+        assert_eq!(r.anchor_set, AnchorSet::Agreement);
+        assert_eq!(r.labels[4].as_deref(), Some("Strongly agree"));
+        assert_eq!(labelled_scale(7, &set(0)).anchor_set, AnchorSet::Agreement);
+        // "Never" to "Always" is not the built-in frequency wording, which ends in "Very Often".
+        assert_eq!(labelled_scale(5, &set(1)).anchor_set, AnchorSet::Custom);
+        let built_in: Vec<String> = frequency_labels(5)
+            .unwrap()
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        assert_eq!(
+            labelled_scale(5, &built_in).anchor_set,
+            AnchorSet::Frequency
+        );
+        assert_eq!(labelled_scale(5, &set(2)).anchor_set, AnchorSet::Custom);
     }
 
     #[test]

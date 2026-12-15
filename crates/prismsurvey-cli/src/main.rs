@@ -707,10 +707,13 @@ fn cmd_study(args: &[String]) -> Result<(), String> {
         "Built from the command line",
     )
     .map_err(|e| e.to_string())?;
-    let (items, minutes) = st.length();
+    let l = st.length();
     println!(
-        "{} scales, {items} items, about {minutes} minutes.",
-        st.scales().count()
+        "{} scales, {} items, {} other questions, about {} minutes.",
+        st.scales().count(),
+        l.items,
+        l.questions,
+        l.minutes
     );
     Ok(())
 }

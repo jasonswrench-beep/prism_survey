@@ -387,6 +387,33 @@ pub fn is_choice_line(line: &str) -> bool {
     line.trim_start().starts_with(CHOICE_MARK)
 }
 
+/// A line of nothing but underscores: room to write an answer to the question above it, not a question.
+pub fn is_answer_line(line: &str) -> bool {
+    let t = line.trim();
+    t.contains('_') && t.chars().all(|c| c == '_' || c.is_whitespace())
+}
+
+/// The questions typed in a block: how many are answered with a mark or a word, and how many have written lines under
+/// them (an answer line with no question above it counts for nothing).
+pub fn count_questions(text: &str) -> (usize, usize) {
+    let (mut short, mut open) = (0, 0);
+    // What the last line was: a question still counted as short.
+    let mut pending = false;
+    for line in text.lines().filter(|l| !l.trim().is_empty()) {
+        if is_answer_line(line) {
+            if pending {
+                short -= 1;
+                open += 1;
+                pending = false;
+            }
+        } else if !is_choice_line(line) {
+            short += 1;
+            pending = true;
+        }
+    }
+    (short, open)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -447,5 +474,20 @@ mod tests {
             "Do you supervise other employees?\n☐ Yes\n☐ No\n☐ Prefer not to say"
         );
         assert!(is_choice_line("☐ Yes") && !is_choice_line("Do you?"));
+    }
+
+    #[test]
+    fn answer_lines_and_choices_are_not_questions() {
+        assert!(is_answer_line(" ______ ") && is_answer_line("____ ____"));
+        assert!(!is_answer_line("Age? ______") && !is_answer_line("  "));
+        assert_eq!(
+            count_questions("What is your age? ______\nDo you drive?\n☐ Yes\n☐ No"),
+            (2, 0)
+        );
+        assert_eq!(
+            count_questions("What would you change?\n__________\n__________\n\nYour age? ____"),
+            (1, 1)
+        );
+        assert_eq!(count_questions("______"), (0, 0));
     }
 }

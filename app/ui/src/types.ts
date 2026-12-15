@@ -79,6 +79,8 @@ export interface Scale {
   id: string;
   title: string;
   shortName?: string;
+  /// The items' columns in the data are this and the item number ("tb_" gives tb_1, tb_2, ...).
+  variableStem?: string;
   countSuffix: boolean;
   tags: string[];
   format: Format;
@@ -92,6 +94,8 @@ export interface Scale {
     totalMethod: ScoreMethod;
     totalFrom: TotalFrom;
     hasTotal: boolean;
+    /// How many items must be answered for a total; none means all of them.
+    minAnswered?: number;
     totalName?: string;
     otherTotalNames?: string[];
     stated?: string[];

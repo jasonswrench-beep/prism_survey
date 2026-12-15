@@ -26,8 +26,55 @@ fn is_word_char(c: char) -> bool {
     c.is_alphanumeric()
 }
 
+/// Plurals that do not follow the rules below, by the word's ending (a whole word, or the end of a compound).
+const IRREGULAR: &[(&str, &str)] = &[
+    ("person", "people"),
+    ("child", "children"),
+    ("woman", "women"),
+    ("man", "men"),
+    ("foot", "feet"),
+    ("tooth", "teeth"),
+    ("mouse", "mice"),
+    ("goose", "geese"),
+    ("wife", "wives"),
+    ("life", "lives"),
+    ("knife", "knives"),
+    ("shelf", "shelves"),
+    ("self", "selves"),
+    ("leaf", "leaves"),
+    ("half", "halves"),
+    ("thief", "thieves"),
+    ("criterion", "criteria"),
+    ("phenomenon", "phenomena"),
+];
+/// Words that only look like one of the irregular endings.
+const REGULAR: &[&str] = &["human", "german", "roman", "shaman", "talisman"];
+
 fn plural(w: &str) -> String {
     let lower = w.to_lowercase();
+    let last = lower
+        .rsplit(|c: char| !c.is_alphabetic())
+        .next()
+        .unwrap_or("");
+    // An acronym ("AI") takes a plain s.
+    let word = w.chars().any(char::is_lowercase);
+    if word && w.is_ascii() && !REGULAR.contains(&last) {
+        for (one, many) in IRREGULAR {
+            // "man" may end a compound ("fireman"); the others are whole words.
+            if last == *one || (*one == "man" && last.ends_with("man")) {
+                let at = w.len() - one.len();
+                let many = if w[at..].starts_with(char::is_uppercase) {
+                    upper_first(many)
+                } else {
+                    many.to_string()
+                };
+                return format!("{}{many}", &w[..at]);
+            }
+        }
+        if last.len() > 4 && last.ends_with("sis") {
+            return format!("{}es", &w[..w.len() - 2]);
+        }
+    }
     if ["s", "x", "z", "ch", "sh"]
         .iter()
         .any(|e| lower.ends_with(e))
@@ -39,11 +86,99 @@ fn plural(w: &str) -> String {
             .rev()
             .nth(1)
             .is_some_and(|c| "aeiou".contains(c))
-        && w.chars().any(|c| c.is_lowercase())
+        && word
     {
         format!("{}ies", &w[..w.len() - 1])
     } else {
         format!("{w}s")
+    }
+}
+
+fn upper_first(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+        .unwrap_or_default()
+}
+
+/// Capitals for a title: every word but the small ones ("Team Room", "Place of Work").
+fn title_case(s: &str) -> String {
+    const SMALL: &[&str] = &[
+        "a", "an", "and", "at", "by", "for", "in", "of", "on", "or", "the", "to", "with",
+    ];
+    s.split(' ')
+        .enumerate()
+        .map(|(k, w)| {
+            if k > 0 && SMALL.contains(&w) {
+                w.to_string()
+            } else {
+                upper_first(w)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+/// The form a target word is found in.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Form {
+    Plain,
+    Plural,
+    /// With the apostrophe it was written with.
+    Possessive(char),
+    PluralPossessive(char),
+}
+
+/// Finds the target `from` at byte `at` of `text` as a whole word, in any of its forms ("library", "libraries",
+/// "library's", "libraries'"). Returns the length of the target word itself, the length with its ending, and the form.
+fn find_target(text: &str, at: usize, from: &str) -> Option<(usize, usize, Form)> {
+    let ends = |len: usize, sfx: &str| {
+        let rest = &text[at + len..];
+        rest.starts_with(sfx)
+            && rest[sfx.len()..]
+                .chars()
+                .next()
+                .is_none_or(|c| !is_word_char(c))
+    };
+    if let Some(len) = match_at(text, at, from) {
+        for (sfx, form) in [
+            ("’s", Form::Possessive('’')),
+            ("'s", Form::Possessive('\'')),
+            ("s'", Form::PluralPossessive('\'')),
+            ("s’", Form::PluralPossessive('’')),
+            ("es", Form::Plural),
+            ("s", Form::Plural),
+            ("", Form::Plain),
+        ] {
+            if ends(len, sfx) {
+                return Some((len, len + sfx.len(), form));
+            }
+        }
+    }
+    // A plural that changes the word ("libraries", "people"). A target that is already plural has none.
+    let many = plural(from);
+    if from.to_lowercase().ends_with('s') && !many.to_lowercase().ends_with("ses") {
+        return None;
+    }
+    let len = match_at(text, at, &many)?;
+    for (sfx, form) in [
+        ("’s", Form::PluralPossessive('’')),
+        ("'s", Form::PluralPossessive('\'')),
+        ("", Form::Plural),
+    ] {
+        if ends(len, sfx) {
+            return Some((len, len + sfx.len(), form));
+        }
+    }
+    None
+}
+
+/// The possessive of a word: "coach's", "coaches'", "people's".
+fn possessive(w: &str, mark: char) -> String {
+    if w.ends_with('s') {
+        format!("{w}{mark}")
+    } else {
+        format!("{w}{mark}s")
     }
 }
 
@@ -65,10 +200,20 @@ fn match_at(hay: &str, at: usize, needle: &str) -> Option<usize> {
     Some(len)
 }
 
-/// Replaces the target words in `text`. Matching ignores case and keeps to whole words; a plural ("physicians"), a
-/// possessive ("physician's") and a capital at the start are carried over, and "a" or "an" before the new target is
-/// set to fit it. Returns the new text and whether anything was replaced.
+/// Replaces the target words in `text`. Matching ignores case and keeps to whole words; a plural ("physicians",
+/// "libraries"), a possessive ("physician's") and a capital at the start are carried over, and "a" or "an" before the
+/// new target is set to fit it. Returns the new text and whether anything was replaced.
 pub fn replace_targets(text: &str, pairs: &[(String, String)]) -> (String, bool) {
+    replace_in(text, pairs, false)
+}
+
+/// As `replace_targets`, for a title: where the old target had a capital, every word of the new one gets one, so
+/// "Library Comfort Scale" becomes "Team Room Comfort Scale".
+pub fn replace_targets_in_title(text: &str, pairs: &[(String, String)]) -> (String, bool) {
+    replace_in(text, pairs, true)
+}
+
+fn replace_in(text: &str, pairs: &[(String, String)], title: bool) -> (String, bool) {
     let mut out = String::with_capacity(text.len());
     let mut i = 0;
     let mut changed = false;
@@ -77,60 +222,36 @@ pub fn replace_targets(text: &str, pairs: &[(String, String)]) -> (String, bool)
             .chars()
             .next_back()
             .is_none_or(|c| !is_word_char(c));
-        let mut done = false;
-        if prev_ok {
-            for (from, to) in pairs {
-                let Some(len) = match_at(text, i, from) else {
-                    continue;
-                };
-                let rest = &text[i + len..];
-                // A suffix the match may carry: possessive, plural, plural possessive.
-                let suffixes = ["’s", "'s", "s'", "s’", "es", "s", ""];
-                let Some(suffix) = suffixes.iter().find(|sfx| {
-                    rest.starts_with(**sfx)
-                        && rest[sfx.len()..]
-                            .chars()
-                            .next()
-                            .is_none_or(|c| !is_word_char(c))
-                }) else {
-                    continue;
-                };
-                let matched = &text[i..i + len];
-                let mut new = to.clone();
-                let first_upper = matched.chars().next().is_some_and(char::is_uppercase);
-                if first_upper && new.chars().next().is_some_and(char::is_lowercase) {
-                    let mut c = new.chars();
-                    new = c
-                        .next()
-                        .map(|f| f.to_uppercase().collect::<String>())
-                        .unwrap_or_default()
-                        + c.as_str();
-                }
-                let new = match *suffix {
-                    "s" | "es" => plural(&new),
-                    "s'" | "s’" => format!("{}'", plural(&new)),
-                    "'s" | "’s" => {
-                        if new.ends_with('s') {
-                            format!("{new}'")
-                        } else {
-                            format!("{new}{suffix}")
-                        }
-                    }
-                    _ => new,
-                };
-                fix_article(&mut out, &new);
-                out.push_str(&new);
-                i += len + suffix.len();
-                changed = true;
-                done = true;
-                break;
-            }
-        }
-        if !done {
+        let hit = if prev_ok {
+            pairs
+                .iter()
+                .find_map(|(from, to)| find_target(text, i, from).map(|f| (f, to)))
+        } else {
+            None
+        };
+        let Some(((len, whole, form), to)) = hit else {
             let c = text[i..].chars().next().unwrap();
             out.push(c);
             i += c.len_utf8();
-        }
+            continue;
+        };
+        let matched = &text[i..i + len];
+        let capital = matched.chars().next().is_some_and(char::is_uppercase);
+        let new = match (capital, title) {
+            (true, true) => title_case(to),
+            (true, false) => upper_first(to),
+            _ => to.clone(),
+        };
+        let new = match form {
+            Form::Plain => new,
+            Form::Plural => plural(&new),
+            Form::Possessive(m) => possessive(&new, m),
+            Form::PluralPossessive(m) => possessive(&plural(&new), m),
+        };
+        fix_article(&mut out, &new);
+        out.push_str(&new);
+        i += whole;
+        changed = true;
     }
     (out, changed)
 }
@@ -165,11 +286,11 @@ fn fix_article(out: &mut String, next: &str) {
 
 /// The target words of a variant that are still in `text`, as written there.
 pub fn targets_left(text: &str, v: &VariantOf) -> Vec<String> {
-    let from: Vec<(String, String)> = pairs(&v.old_target, &v.new_target, &v.replacements)
+    let from: Vec<String> = pairs(&v.old_target, &v.new_target, &v.replacements)
         .into_iter()
         // A target the new wording itself contains ("doctor" to "AI doctor") is not a leftover.
         .filter(|(f, t)| !t.to_lowercase().contains(&f.to_lowercase()))
-        .map(|(f, _)| (f.clone(), f))
+        .map(|(f, _)| f)
         .collect();
     let mut found = Vec::new();
     let mut i = 0;
@@ -179,21 +300,11 @@ pub fn targets_left(text: &str, v: &VariantOf) -> Vec<String> {
             .next_back()
             .is_none_or(|c| !is_word_char(c));
         if prev_ok {
-            for (f, _) in &from {
-                if let Some(len) = match_at(text, i, f) {
-                    let rest = &text[i + len..];
-                    let ok = ["’s", "'s", "s'", "es", "s", ""].iter().any(|sfx| {
-                        rest.starts_with(sfx)
-                            && rest[sfx.len()..]
-                                .chars()
-                                .next()
-                                .is_none_or(|c| !is_word_char(c))
-                    });
-                    if ok {
-                        let w = text[i..i + len].to_string();
-                        if !found.contains(&w) {
-                            found.push(w);
-                        }
+            for f in &from {
+                if let Some((len, _, _)) = find_target(text, i, f) {
+                    let w = text[i..i + len].to_string();
+                    if !found.contains(&w) {
+                        found.push(w);
                     }
                 }
             }
@@ -320,7 +431,7 @@ pub fn draft(parent: &Scale, req: &Request) -> Result<Draft, String> {
         }
     }
 
-    let (title, title_changed) = replace_targets(&parent.title, &ps);
+    let (title, title_changed) = replace_targets_in_title(&parent.title, &ps);
     v.title = if title_changed {
         format!("{title} (adapted)")
     } else {
@@ -329,7 +440,9 @@ pub fn draft(parent: &Scale, req: &Request) -> Result<Draft, String> {
     v.short_name = parent
         .short_name
         .as_ref()
-        .map(|s| replace_targets(s, &ps).0);
+        .map(|s| replace_targets_in_title(s, &ps).0);
+    // The variant's answers are columns of their own.
+    v.variable_stem = None;
     let (instr, instructions_changed) = replace_targets(&parent.instructions.text, &ps);
     if instructions_changed {
         v.instructions.text = instr;
@@ -730,6 +843,48 @@ mod tests {
             })
             .collect();
         pairs(a, b, &extra)
+    }
+
+    #[test]
+    fn plurals_that_change_the_word_are_found_and_made() {
+        let p = ps(&[("library", "team room")]);
+        let r = |t: &str| replace_targets(t, &p).0;
+        assert_eq!(r("Libraries make me tense."), "Team rooms make me tense.");
+        assert_eq!(
+            r("how you feel in libraries. Please"),
+            "how you feel in team rooms. Please"
+        );
+        assert_eq!(
+            r("The libraries' hours"),
+            "The team rooms' hours".to_string()
+        );
+        assert_eq!(
+            replace_targets_in_title("Library Comfort Scale", &p).0,
+            "Team Room Comfort Scale"
+        );
+        let q = ps(&[("person", "child")]);
+        assert_eq!(
+            replace_targets("People trust a person; people's views.", &q).0,
+            "Children trust a child; children's views."
+        );
+        let h = ps(&[("human", "woman")]);
+        assert_eq!(
+            replace_targets("Humans and a human.", &h).0,
+            "Women and a woman."
+        );
+        assert_eq!(
+            replace_targets("my analysis", &ps(&[("analyses", "x")])).0,
+            "my analysis"
+        );
+    }
+
+    #[test]
+    fn a_plural_left_behind_is_named() {
+        let mut p = parent();
+        p.instructions.text = "How do you feel about physicians?".into();
+        let v = draft(&p, &req()).unwrap().scale;
+        let vo = v.variant_of.unwrap();
+        assert_eq!(targets_left("I like physicians.", &vo), vec!["physician"]);
     }
 
     #[test]

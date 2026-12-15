@@ -460,8 +460,42 @@ fn score(us: &[Unit], items: Vec<ItemGuess>) -> Candidate {
     }
 }
 
-/// An anchor row near the items: two or more anchor words in one unit's cells, or "1 = Never, 2 = ...".
-fn anchor_line(us: &[Unit]) -> Option<Vec<String>> {
+/// "1 = Never, 2 = Rarely" as points with their labels, when the numbers run upwards. The points left out have no label.
+fn equals_labels(text: &str) -> Option<Vec<(i32, String)>> {
+    let marks: Vec<(usize, usize, i32)> = equals_point()
+        .captures_iter(text)
+        .filter_map(|c| {
+            let m = c.get(0)?;
+            Some((m.start(), m.end(), c[1].parse().ok()?))
+        })
+        .collect();
+    let mut out: Vec<(i32, String)> = Vec::new();
+    for (k, (_, end, n)) in marks.iter().enumerate() {
+        let stop = marks.get(k + 1).map_or(text.len(), |m| m.0);
+        // The last label ends at the first mark that closes it; one in the middle ends where the next number starts.
+        let label = text[*end..stop]
+            .split(['.', ',', ';', ')', '(', '"', '”'])
+            .find(|p| !p.trim().is_empty())
+            .unwrap_or("");
+        let mut label = tidy(label.trim_matches(|c: char| c.is_whitespace() || "“'‘’".contains(c)));
+        for joiner in [" to", " and", " or", " through"] {
+            if let Some(l) = label.strip_suffix(joiner) {
+                label = l.to_string();
+            }
+        }
+        if !label.starts_with(char::is_alphabetic) || words(&label) > 6 {
+            return None;
+        }
+        out.push((*n, label));
+    }
+    let rising = out.windows(2).all(|w| w[0].0 < w[1].0);
+    let span = out.last()?.0 - out.first()?.0;
+    (out.len() >= 2 && rising && span <= 10).then_some(out)
+}
+
+/// An anchor row near the items: two or more anchor words in one unit's cells, or "1 = Never, 2 = ...". Each label has
+/// the number of its point when the article gives one.
+fn anchor_line(us: &[Unit]) -> Option<Vec<(i32, String)>> {
     for u in us {
         let cells: Vec<String> = if u.cells.len() >= 2 {
             u.cells.iter().map(|c| tidy(c)).collect()
@@ -474,13 +508,9 @@ fn anchor_line(us: &[Unit]) -> Option<Vec<String>> {
             .cloned()
             .collect();
         if anchors.len() >= 2 && anchors.len() * 2 >= cells.len() {
-            return Some(anchors);
+            return Some((1..).zip(anchors).collect());
         }
-        let eq: Vec<String> = equals_label()
-            .captures_iter(&u.text)
-            .map(|c| tidy(&c[1]))
-            .collect();
-        if eq.len() >= 2 {
+        if let Some(eq) = equals_labels(&u.text) {
             return Some(eq);
         }
     }
@@ -657,6 +687,7 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
     let stated = reverse_statement()
         .captures(&window)
         .or_else(|| reverse_statement2().captures(&window));
+    let mut stated_pairs: Vec<(i32, i32)> = Vec::new();
     if let Some(m) = stated {
         let nums = numbers_in(&m[1]);
         let page = us[lo..=hi]
@@ -676,6 +707,55 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
             numbers: nums,
             text: tidy(m.get(0).unwrap().as_str()),
         });
+    }
+
+    // A scoring paragraph after the items: the reversed items with their values, the total and its range.
+    for (k, u) in us[c.last_unit.min(us.len() - 1)..=hi].iter().enumerate() {
+        if k == 0 || u.in_table {
+            continue;
+        }
+        let text = tidy(&u.text);
+        let read = prismsurvey_import::read_scoring(&text, s.items.len() as u32);
+        // Numbers beyond the last item belong to something else, such as another measure.
+        let fits = read
+            .reversed
+            .iter()
+            .all(|n| (1..=s.items.len() as u32).contains(n));
+        if !read.reversed.is_empty() && fits && s.recode.stated.is_none() {
+            for it in &mut s.items {
+                if read.reversed.contains(&it.number) {
+                    it.reverse = ReverseFlag {
+                        state: ReverseState::Suggested,
+                        reason: Some(format!("stated in the article, page {}", u.page)),
+                    };
+                }
+            }
+            s.recode.stated = Some(StatedList {
+                numbers: read.reversed,
+                text: text.clone(),
+            });
+            stated_pairs = read.pairs;
+            s.provenance
+                .push(prov("recode", file, u, 0.9, "the article's recode line"));
+        }
+        let scored = read.total || read.range.is_some();
+        if read.total && read.mean {
+            s.scoring.total_method = ScoreMethod::Mean;
+        }
+        if let (Some(range), None) = (read.range, s.score_range.stated) {
+            s.score_range.stated = Some(range);
+            s.score_range.stated_text = Some(text.clone());
+            s.provenance.push(prov(
+                "scoreRange",
+                file,
+                u,
+                0.85,
+                "the article's score range",
+            ));
+        }
+        if scored {
+            s.scoring.stated.push(text);
+        }
     }
 
     // Subscales: a code column (S1, F2) explained by a legend, or headings inside the table.
@@ -719,7 +799,7 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
     // Points and anchors.
     let near = &us[lo..=hi];
     let mut found_points: Option<u8> = None;
-    let mut labels: Option<Vec<String>> = None;
+    let mut labels: Option<Vec<(i32, String)>> = None;
     if let Some(m) = range_phrase().captures(&window) {
         let (a, b): (u8, u8) = (m[1].parse().unwrap_or(1), m[3].parse().unwrap_or(5));
         if b > a && b - a < 11 {
@@ -769,9 +849,21 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
         }
         match (found_points, labels) {
             (_, Some(l)) => {
-                let n = l.len() as u8;
-                let mut r = response_scale(n, classify_labels(&l), LabelMode::Every);
-                r.labels = l.into_iter().map(Some).collect();
+                let (first, last) = (l[0].0, l[l.len() - 1].0);
+                let n = (last - first + 1) as u8;
+                let all: Vec<String> = l.iter().map(|(_, t)| t.clone()).collect();
+                let mode = if l.len() == n as usize {
+                    LabelMode::Every
+                } else {
+                    LabelMode::EndsOnly
+                };
+                let mut r = response_scale(n, classify_labels(&all), mode);
+                r.label_mode = mode;
+                r.labels = vec![None; n as usize];
+                for (v, t) in l {
+                    r.labels[(v - first) as usize] = Some(t);
+                }
+                r.values = (first..=last).collect();
                 r.abbreviations = r
                     .labels
                     .iter()
@@ -812,6 +904,20 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
         }
     }
 
+    // The values given for the reversed items are the rule when they cover every point and are not the plain reflection.
+    let (lo_v, hi_v) = (s.response.lowest(), s.response.highest());
+    let covers = s
+        .response
+        .values
+        .iter()
+        .all(|v| stated_pairs.iter().filter(|p| p.0 == *v).count() == 1)
+        && stated_pairs.len() == s.response.values.len();
+    if covers && stated_pairs.iter().any(|(a, b)| *b != lo_v + hi_v - a) {
+        s.recode.rule = RecodeKind::Table {
+            pairs: stated_pairs,
+        };
+    }
+
     // Title: a named measure mentioned near the items, else the most named one in the article.
     let usable = |t: &str| {
         !STAT_NAMES
@@ -836,10 +942,16 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
         }
     }
     let most = counts
-        .into_iter()
-        .filter(|(_, n)| *n >= 2)
-        .max_by_key(|(_, n)| *n)
-        .map(|(t, _)| t);
+        .iter()
+        .filter(|(_, n)| **n >= 2)
+        .max_by_key(|(_, n)| **n)
+        .map(|(t, _)| t.clone());
+    // A name beside the items that the article uses elsewhere too is as good as certain.
+    let title_sure = match &name_near {
+        Some(t) if counts.get(t).is_some_and(|n| *n >= 2) => 0.9,
+        Some(_) => 0.7,
+        None => 0.5,
+    };
     // The nearest heading above the items: a short line with no closing full stop, in title case.
     let heading = us[c.first_unit.saturating_sub(12)..c.first_unit]
         .iter()
@@ -900,7 +1012,7 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
         "title",
         file,
         &us[c.first_unit],
-        0.5,
+        title_sure,
         "the measure's name in the text",
     ));
 
@@ -919,6 +1031,13 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
             .captures(&u.text)
             .map(|m| tidy(&m[1]))
             .unwrap_or_else(|| tidy(&u.text));
+        // "Desk Focus Scale. Instructions: Please indicate ...": they start after the word.
+        let (sentence, marked) = match instructions_word().find(&sentence) {
+            Some(m) if words(&sentence[m.end()..]) >= 3 => {
+                (sentence[m.end()..].trim().to_string(), true)
+            }
+            _ => (sentence, false),
+        };
         s.instructions = Instructions {
             text: sentence,
             origin: InstructionsOrigin::Verbatim,
@@ -928,8 +1047,12 @@ pub fn parse(c: &Candidate, us: &[Unit], pages: &[Page], blocks: &[Block], file:
             "instructions",
             file,
             u,
-            0.4,
-            "a sentence about the respondents' task",
+            if marked { 0.9 } else { 0.4 },
+            if marked {
+                "the text after \"Instructions\""
+            } else {
+                "a sentence about the respondents' task"
+            },
         ));
     } else {
         s.instructions = prismsurvey_core::instructions::house(s.format, &s.response, None);
@@ -1160,9 +1283,10 @@ re!(
     r#"(?i)\b(such as|e\.g\.|for example)\s*[“"]"#
 );
 re!(initials, r"\b[A-Z]\.\s");
+re!(equals_point, r"\b(\d{1,2})\s*=\s*");
 re!(
-    equals_label,
-    r"\b\d{1,2}\s*=\s*([A-Za-z][A-Za-z \-]{1,30}?)(?:[,;)]|\s+\d|$)"
+    instructions_word,
+    r"(?i)(?:^|[.;]\s+)(?:instructions|directions)\s*:\s*"
 );
 re!(small_number, r"\d{1,3}");
 re!(adapted, r"(?i)\badapted\s+from\s+([^.;]{3,80})");
@@ -1211,6 +1335,55 @@ mod tests {
         assert_eq!(s.response.labels[0].as_deref(), Some("Strongly Disagree"));
         assert_eq!(s.response.anchor_set, AnchorSet::Agreement);
         assert_eq!(s.title, "Garden Joy Scale");
+    }
+
+    #[test]
+    fn a_printed_measure_gives_its_anchors_scoring_and_instructions() {
+        let us = vec![
+            u("The Pond Calm Scale asks how calm people feel beside a pond."),
+            u("Pond Calm Scale. Instructions: Please indicate how much you agree with each statement, using the scale below."),
+            u("1 = Strongly disagree 2 = Disagree 3 = Neutral 4 = Agree 5 = Strongly agree"),
+            row(&["No.", "Item"]),
+            row(&["1.", "I feel calm beside a pond."]),
+            row(&["2.", "Ducks make me nervous."]),
+            row(&["3.", "I like to sit by the water."]),
+            row(&["4.", "I worry about falling in."]),
+            u("Scoring: Recode items 2 and 4 (1 = 5, 2 = 4, 3 = 3, 4 = 2, 5 = 1). Then add all four items together to get the score. Scores should range between 4 and 20."),
+        ];
+        let cs = candidates(&us);
+        let s = parse(&cs[0], &us, &[], &[], "a.pdf");
+        assert_eq!(s.response.points, 5);
+        assert_eq!(s.response.label_mode, LabelMode::Every);
+        assert_eq!(s.response.anchor_set, AnchorSet::Agreement);
+        assert_eq!(s.response.labels[3].as_deref(), Some("Agree"));
+        assert_eq!(s.recode.stated.as_ref().unwrap().numbers, vec![2, 4]);
+        assert_eq!(s.recode.rule, RecodeKind::Reflect);
+        assert_eq!(s.items[1].reverse.state, ReverseState::Suggested);
+        assert_eq!(s.items[0].reverse.state, ReverseState::NotReversed);
+        assert_eq!(s.score_range.stated, Some((4.0, 20.0)));
+        assert_eq!(s.scoring.total_method, ScoreMethod::Sum);
+        assert!(
+            s.instructions.text.starts_with("Please indicate how much"),
+            "{}",
+            s.instructions.text
+        );
+        assert_eq!(s.title, "Pond Calm Scale");
+        let sure = |f: &str| {
+            s.provenance
+                .iter()
+                .find(|p| p.field == f)
+                .unwrap()
+                .confidence
+        };
+        assert!(sure("title") >= 0.7 && sure("instructions") >= 0.7);
+    }
+
+    #[test]
+    fn points_named_at_the_ends_only_keep_their_numbers() {
+        let l = equals_labels("rated from (1 = not at all, 7 = very much)").unwrap();
+        assert_eq!(l, vec![(1, "not at all".into()), (7, "very much".into())]);
+        assert!(equals_labels("(1 = 5, 2 = 4, 3 = 3)").is_none());
+        assert!(equals_labels("M = 4.2, SD = 1.1").is_none());
     }
 
     #[test]

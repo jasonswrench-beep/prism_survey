@@ -5,4 +5,4 @@ pub mod directory;
 pub mod document;
 pub mod stored;
 
-pub use stored::{import_path, ImportReport};
+pub use stored::{import_path, read_scoring, ImportReport};

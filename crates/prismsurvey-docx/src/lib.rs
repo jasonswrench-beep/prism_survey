@@ -5,7 +5,9 @@
 //! splits across pages.
 
 use prismsurvey_core::instructions::box_grid_key;
-use prismsurvey_core::scale::{computed_range, recode_table, reversed_numbers};
+use prismsurvey_core::scale::{
+    computed_range, needed, recode_table, reversed_numbers, variable_names,
+};
 use prismsurvey_core::*;
 use std::io::Write;
 
@@ -682,6 +684,20 @@ fn scoring_key(scale: &Scale, offset: u32) -> String {
             .collect();
         out.push_str(&table(&[600, 600, 600], &rows, "PSScaleTable"));
     }
+    let names = variable_names(scale);
+    if let (Some(first), Some(last)) = (names.first(), names.last()) {
+        out.push_str(
+            &P::new("PSScoring")
+                .text(&format!("Names in the data: {first} to {last}."))
+                .xml(),
+        );
+    }
+    // "when at least 4 of the 5 are answered", said only when some may be missing.
+    let at_least = |of: usize| {
+        needed(scale, of)
+            .map(|n| format!(", when at least {n} of the {of} are answered"))
+            .unwrap_or_default()
+    };
     let count = scale.items.len() as u32;
     let method = |m: ScoreMethod| match m {
         ScoreMethod::Sum => "Add",
@@ -697,10 +713,11 @@ fn scoring_key(scale: &Scale, offset: u32) -> String {
         out.push_str(
             &P::new("PSScoring")
                 .text(&format!(
-                    "{}: {} items {}.",
+                    "{}: {} items {}{}.",
                     s.name,
                     method(scale.scoring.subscale_method),
-                    list_numbers(&items)
+                    list_numbers(&items),
+                    at_least(items.len())
                 ))
                 .xml(),
         );
@@ -713,8 +730,9 @@ fn scoring_key(scale: &Scale, offset: u32) -> String {
             .unwrap_or_else(|| "Total score".into());
         let how = match scale.scoring.total_from {
             TotalFrom::Items => format!(
-                "{} all items, after recoding.",
-                method(scale.scoring.total_method)
+                "{} all items, after recoding{}.",
+                method(scale.scoring.total_method),
+                at_least(scale.items.len())
             ),
             TotalFrom::Subscales => format!(
                 "{} the subscale scores.",
@@ -771,12 +789,14 @@ pub fn sources(scale: &Scale) -> String {
 fn styles_xml(opts: &ExportOptions) -> String {
     let font = esc(&opts.font);
     let sz = opts.size_pt * 2;
+    let title_sz = sz + 8;
     format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
 <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="{font}" w:hAnsi="{font}" w:eastAsia="{font}" w:cs="{font}"/><w:sz w:val="{sz}"/><w:szCs w:val="{sz}"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
 <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="PSInstructions"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="240" w:after="240"/><w:jc w:val="center"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="0" w:after="240"/><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:bCs/><w:sz w:val="{title_sz}"/><w:szCs w:val="{title_sz}"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:customStyle="1" w:styleId="PSInstructions"><w:name w:val="Instructions"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:after="240"/></w:pPr></w:style>
 <w:style w:type="paragraph" w:customStyle="1" w:styleId="PSItem"><w:name w:val="Item"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepLines/><w:tabs><w:tab w:val="left" w:pos="1080"/></w:tabs><w:spacing w:before="120" w:after="120"/><w:ind w:left="1080" w:hanging="1080"/></w:pPr></w:style>
 <w:style w:type="paragraph" w:customStyle="1" w:styleId="PSTableText"><w:name w:val="Scale Table Text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr></w:style>

@@ -3,12 +3,19 @@
 //! instructions, anchors and numbering. A study is saved as one `.pstudy` JSON file that carries its own copy of each
 //! scale (so it opens anywhere) and the library file it came from (so it can be brought up to date).
 
+use crate::demographics::count_questions;
 use crate::model::{HistoryEntry, Scale, SourcePlacement};
 use crate::pscale::{now_rfc3339, write_atomic, PscaleError};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-pub const STUDY_VERSION: u32 = 1;
+/// The newest study file this build reads. A study is written as version 1 unless it holds an open question, which
+/// releases up to 1.1.1 cannot read; those say the file is too new instead of failing on it.
+pub const STUDY_VERSION: u32 = 2;
+/// Seconds a rating item or a short typed question takes, a common rule of thumb.
+const SHORT_SECONDS: u32 = 7;
+/// Seconds a question answered in the respondent's own words takes.
+const OPEN_SECONDS: u32 = 60;
 pub const STUDY_EXTENSION: &str = "pstudy";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -47,6 +54,8 @@ pub struct StudyOptions {
     pub break_between_scales: bool,
     /// Section headings print on the respondent copy too (the researcher copy always has them).
     pub section_headings: bool,
+    /// The questionnaire's title prints at the top of the respondent copy (the researcher copy always has it).
+    pub print_title: bool,
 }
 
 impl Default for StudyOptions {
@@ -60,6 +69,7 @@ impl Default for StudyOptions {
             size_pt: 12,
             break_between_scales: false,
             section_headings: true,
+            print_title: true,
         }
     }
 }
@@ -85,6 +95,13 @@ pub enum Part {
         title: String,
         text: String,
     },
+    /// A question answered in the respondent's own words, printed with a box to write in.
+    OpenQuestion {
+        text: String,
+        /// The height of the box, in lines of writing.
+        #[serde(default = "default_lines")]
+        lines: u32,
+    },
     /// The start of a named section (decision 79): the parts after it, up to the next section, belong to it and move
     /// with it. A page break lives here, between sections, as "start on a new page".
     Section {
@@ -98,6 +115,21 @@ pub enum Part {
         title: String,
         text: String,
     },
+}
+
+fn default_lines() -> u32 {
+    6
+}
+
+/// How long a questionnaire is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Length {
+    /// The scales' items.
+    pub items: usize,
+    /// Typed and open questions.
+    pub questions: usize,
+    pub minutes: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -116,7 +148,7 @@ pub struct Study {
 impl Study {
     pub fn new(title: &str) -> Study {
         Study {
-            pstudy_version: STUDY_VERSION,
+            pstudy_version: 1,
             id: crate::scale::new_id(),
             title: title.into(),
             parts: Vec::new(),
@@ -146,10 +178,28 @@ impl Study {
         out
     }
 
-    /// Total items, and a rough time to complete (about seven seconds an item, a common rule of thumb).
-    pub fn length(&self) -> (usize, u32) {
+    /// Items, typed questions, and a rough time to complete: about seven seconds for an item or a short question and a
+    /// minute for a question answered in the respondent's own words.
+    pub fn length(&self) -> Length {
         let items: usize = self.scales().map(|s| s.items.len()).sum();
-        (items, (items as u32 * 7).div_ceil(60))
+        let (mut short, mut open) = (0, 0);
+        for p in &self.parts {
+            match p {
+                Part::Demographics { text, .. } => {
+                    let (s, o) = count_questions(text);
+                    short += s;
+                    open += o;
+                }
+                Part::OpenQuestion { text, .. } if !text.trim().is_empty() => open += 1,
+                _ => {}
+            }
+        }
+        let seconds = (items + short) as u32 * SHORT_SECONDS + open as u32 * OPEN_SECONDS;
+        Length {
+            items,
+            questions: short + open,
+            minutes: seconds.div_ceil(60),
+        }
     }
 }
 
@@ -171,7 +221,11 @@ pub fn load_study(path: &Path) -> Result<Study, PscaleError> {
 }
 
 pub fn save_study(study: &mut Study, path: &Path, summary: &str) -> Result<(), PscaleError> {
-    study.pstudy_version = STUDY_VERSION;
+    let open = study
+        .parts
+        .iter()
+        .any(|p| matches!(p, Part::OpenQuestion { .. }));
+    study.pstudy_version = if open { 2 } else { 1 };
     let version = study.history.last().map(|h| h.version + 1).unwrap_or(1);
     study.history.push(HistoryEntry {
         version,
@@ -239,7 +293,49 @@ mod tests {
         assert_eq!(st.number_offsets(), vec![0, 0, 0]);
         st.options.numbering = Numbering::RunOn;
         assert_eq!(st.number_offsets(), vec![0, 10, 15]);
-        assert_eq!(st.length(), (18, 3));
+        assert_eq!(
+            st.length(),
+            Length {
+                items: 18,
+                questions: 0,
+                minutes: 3
+            }
+        );
+    }
+
+    #[test]
+    fn typed_questions_count_towards_the_length() {
+        let mut st = Study::new("Typed");
+        st.parts.push(Part::Demographics {
+            title: "About you".into(),
+            text: "Age? ____\nDo you drive?\n☐ Yes\n☐ No\nYour year? ____".into(),
+        });
+        let l = st.length();
+        assert_eq!((l.items, l.questions, l.minutes), (0, 3, 1));
+        st.parts.push(Part::OpenQuestion {
+            text: "What would you change?".into(),
+            lines: 6,
+        });
+        let l = st.length();
+        assert_eq!((l.questions, l.minutes), (4, 2));
+    }
+
+    #[test]
+    fn only_a_study_with_an_open_question_is_written_as_version_2() {
+        let dir = std::env::temp_dir().join(format!("ps-study2-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("s.pstudy");
+        let mut st = Study::new("A");
+        save_study(&mut st, &path, "Created").unwrap();
+        assert_eq!(st.pstudy_version, 1);
+        st.parts.push(Part::OpenQuestion {
+            text: "Why?".into(),
+            lines: 4,
+        });
+        save_study(&mut st, &path, "Saved").unwrap();
+        assert_eq!(st.pstudy_version, 2);
+        assert_eq!(load_study(&path).unwrap(), st);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

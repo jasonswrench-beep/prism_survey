@@ -13,6 +13,7 @@ Every file starts with `"pscaleVersion": 1`. A file from a newer version of Pris
 | `pscaleVersion` | The format version (1). |
 | `id` | A random identifier that stays with the scale across saves and copies. |
 | `title`, `shortName` | Display title and an optional short name. |
+| `variableStem` | Optional. The items' columns in the data are this and the item number: `tb_` gives `tb_1`, `tb_2`. Left out of a new variant. |
 | `countSuffix` | When true, a number in the title such as the 16 in "Homophobia-16 Scale" is kept equal to the item count on save. |
 | `tags` | The researcher's own tags, in the order added. No fixed list; tags that differ only in capitals or spacing count as one. |
 | `format` | `likertBlankLine`, `likertBoxGrid` or `semanticDifferential`. |
@@ -21,7 +22,7 @@ Every file starts with `"pscaleVersion": 1`. A file from a newer version of Pris
 | `items` | `number`, verbatim `text`, `left` and `right` for a semantic differential, `reverse` (`state`: `notReversed`, `suggested`, `confirmed`; `reason`), `sourceText`, the wording as the source had it, so an edited item shows as changed from the source, and `leadIn`, text printed just above the item as the prompt for the block it starts. |
 | `recode` | `rule`: `{ "kind": "reflect" }` (lowest plus highest, minus the answer) or `{ "kind": "table", "pairs": [[1, 5], ...] }`; `stated`: the source's recode line with its numbers as written, repeats kept. |
 | `subscales` | `name`, `items` (`{ "kind": "list", "numbers": [...] }`, `odd`, `even`, or `{ "kind": "block", "first": 1, "last": 5 }`), and `otherNames` the source also uses. |
-| `scoring` | `subscaleMethod` and `totalMethod` (`sum`, `mean`), `totalFrom` (`items`, `subscales`), `hasTotal`, `totalName`, `otherTotalNames`, `stated` (the source's scoring sentences) and `interpretation` (how the source says to read the scores, line by line; printed in the researcher copy). |
+| `scoring` | `subscaleMethod` and `totalMethod` (`sum`, `mean`), `totalFrom` (`items`, `subscales`), `hasTotal`, `minAnswered` (how many of the scale's items must be answered for a total; left out when all must be, and a subscale asks for the same share of its items), `totalName`, `otherTotalNames`, `stated` (the source's scoring sentences) and `interpretation` (how the source says to read the scores, line by line; printed in the researcher copy). |
 | `scoreRange` | `stated` (as the source gives it), `statedText`, and `computed` (refreshed on every save). |
 | `source`, `adaptedFrom` | `apa` (APA 7 text, kept so the scale opens without Prism Reference Manager), `doi`, `referenceManagerId` (once linked). |
 | `sourcePlacement` | `underScale`, `references` or `none`. |

@@ -5,7 +5,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { askYesNo, call, errorText, inTauri, pickFile, pickFolder, pickSave } from './bridge';
 import { HelpView } from './HelpView';
-import { keepOneLine, oneLine, provenanceText } from './wording';
+import { keepOneLine, oneLine, provenanceText, stemProblem } from './wording';
 import { dailyCheckDue, readPrefs, writePrefs } from './updates';
 import type {
   AnchorSet,
@@ -1605,6 +1605,17 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
           <Field label="Short name">
             <input value={scale.shortName ?? ''} onChange={(e) => edit((s) => ({ ...s, shortName: e.target.value || undefined }))} />
           </Field>
+          <Field
+            label="Item names in the data start with"
+            hint={
+              !scale.variableStem
+                ? 'Optional. "tb_" names the items tb_1, tb_2 and so on.'
+                : (stemProblem(scale.variableStem) ??
+                  (scale.items.length ? `The items are ${scale.variableStem}${scale.items[0].number} to ${scale.variableStem}${scale.items[scale.items.length - 1].number}.` : undefined))
+            }
+          >
+            <input value={scale.variableStem ?? ''} onChange={(e) => edit((s) => ({ ...s, variableStem: e.target.value.trim() || undefined }))} />
+          </Field>
         </div>
         <TagEditor tags={scale.tags ?? []} known={knownTags} onChange={(tags) => edit((s) => ({ ...s, tags }))} />
         <label className="check">
@@ -1978,6 +1989,18 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
             <input type="checkbox" checked={scale.scoring.hasTotal} onChange={(e) => edit((s) => ({ ...s, scoring: { ...s.scoring, hasTotal: e.target.checked } }))} />
             The scale has a total score
           </label>
+          <Field label="Items that must be answered" hint={`Of ${scale.items.length}. Blank means all of them; a subscale asks for the same share of its items.`}>
+            <input
+              type="number"
+              min={1}
+              max={scale.items.length}
+              value={scale.scoring.minAnswered ?? ''}
+              onChange={(e) => {
+                const n = parseInt(e.target.value, 10);
+                edit((s) => ({ ...s, scoring: { ...s.scoring, minAnswered: n > 0 ? Math.min(n, s.items.length) : undefined } }));
+              }}
+            />
+          </Field>
         </div>
         {scale.scoring.hasTotal && (
           <div className="row">
@@ -2028,7 +2051,10 @@ function ConfirmForm({ onFocusField, parentChanges, scale, knownTags, notes, che
           <textarea rows={2} value={scale.adaptedFrom?.apa ?? ''} onChange={(e) => edit((s) => ({ ...s, adaptedFrom: e.target.value ? { ...(s.adaptedFrom ?? {}), apa: e.target.value } : undefined }))} />
         </Field>
         <div className="row">
-          <Field label="Licence status">
+          <Field
+            label="Licence status"
+            hint={scale.licence.status === 'localOnly' ? 'Where every typed or imported scale starts: nobody has said it may be shared. Change it once you know.' : undefined}
+          >
             <select value={scale.licence.status} onChange={(e) => edit((s) => ({ ...s, licence: { ...s.licence, status: e.target.value as LicenceStatus } }))}>
               {(Object.keys(LICENCE_LABEL) as LicenceStatus[]).map((l) => (
                 <option key={l} value={l}>
