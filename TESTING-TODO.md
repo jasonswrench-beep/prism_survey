@@ -1,5 +1,11 @@
 # What only a person can check
 
+## 1.2.1: 107 more measures (2026-12-16)
+
+- [ ] Install the 1.2.1 setup over 1.2.0, or let Help, Check for updates install it: the Measures tab holds 4,896 measures.
+- [ ] Search for two of the new measures (Life Orientation Test-Revised, for one) and open their records; an article link opens the article.
+- [ ] Spot-check the populations of the new measures: they were filled from words in each measure's name, purpose and sample.
+
 ## 1.2.0: open questions and the books' fixes (2026-12-16)
 
 - [ ] Install the 1.2.0 setup over 1.1.1, or let Help, Check for updates install it: Help says 1.2.0, and the Start menu and desktop shortcuts are there.

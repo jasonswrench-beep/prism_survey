@@ -43961,6 +43961,9 @@
       "source": "Costa, P. T.; McCrae, R. R. (1976). “Age differences in personality structure: A cluster analytic approach”. Journal of Gerontology. 31 (5): 564–570. Costa, Paul T.; McCrae, Robert R. (1985). “The NEO personality inventory manual”. Odessa, FL: Psychological Assessment Resources. Costa, P. T., Jr., & McCrae, R. R. (1992). NEO PI-R professional manual. Odessa, FL: Psychological Assessment Resources, Inc. Costa, P T. & McCrae, R. (1992). https://doi.org/10.1093/geronj/31.5.564",
       "doi": "10.1093/geronj/31.5.564",
       "articleUrl": "https://doi.org/10.1093/geronj/31.5.564",
+      "mergedIds": [
+        "MPSC-144"
+      ],
       "sample": "Norms are provided for diverse age and demographic groups, allowing for standardized comparison across the lifespan. Age group: Typically 12 years and older (adolescents and adults).",
       "reliability": "The NEO-FFI exhibits acceptable to good internal consistency, particularly considering its brevity (12 items per factor). The scale’s reliability statistics confirm its utility for measuring the five domains: Internal Consistency (NEO-FFI): Neuroticism (N): Cronbach’s Alpha = 0.79 Extraversion (E): Cronbach’s Alpha = 0.79 Openness (O): Cronbach’s Alpha = 0.80 Agreeableness (A): Cronbach’s Alpha = 0.75 Conscientiousness (C): Cronbach’s Alpha = 0.83 For comparison, the full NEO PI-R demonstrates higher internal consistency (e.g., N=0.92, E=0.89, …",
       "validity": "The validity of the NEO-FFI is fundamentally derived from the extensive validation studies conducted on the full NEO PI-R instrument. Because the 60 items of the FFI are a subset of the most factor-pure items from the longer inventory, the FFI retains strong structural validity, consistently replicating the five-factor structure across diverse populations.",
@@ -58206,6 +58209,9 @@
       "source": "Schutte, N. S., Malouff, J. M., Hall, L. E., Haggerty, D. J., Cooper, J. T., Golden, C. J., & Dornheim, L. (1998). Development and validation of a measure of emotional intelligence. Personality and Individual Differences, 25, 167–177. Schutte, N.S. and Malouff, J.M. (1999). Measuring Emotional Intelligence and Related Constructs. Edwin Mellen Press. Lewiston. New York. NY. Schutte, N.S., Malouff, J.M., Simunek, M., McKenley, J. and Hollander, S. (2002). https://doi.org/10.1016/s0191-8869(98)00001-4",
       "doi": "10.1016/s0191-8869(98)00001-4",
       "articleUrl": "https://doi.org/10.1016/s0191-8869(98)00001-4",
+      "mergedIds": [
+        "MPSC-085"
+      ],
       "sample": "Developed initially using undergraduate student samples in the United States. Age group: Adolescents and Adults (typically 16 years and older)",
       "reliability": "Schutte et al. (1998) reported an initial Cronbach’s alpha coefficient of 0.90 for the total scale score, indicating high reliability. Subsequent research across diverse populations and languages has consistently confirmed this strong level of internal consistency, with alpha coefficients typically ranging between 0.85 and 0.93.",
       "validity": "Initial studies demonstrated satisfactory construct validity for the SEIS. The scale showed significant positive correlations with other related psychological constructs, such as empathy, optimism, and measures of psychological adjustment, providing robust evidence for convergent validity. Furthermore, the scale demonstrated appropriate discriminant validity by showing weaker correlations with measures of personality traits (like the Big Five) that are theoretically distinct from EI.",
@@ -75853,6 +75859,9 @@
       "source": "Hazan, C., & Shaver, P. (1987). Romantic love conceptualized as an attachment process. Journal of Personality and Social Psychology, 52(3), 511–524. Tzeng, O. C. S. (1993). Measurement of love and intimate relations. Westport, CT: Greenwood Publishing Group, Inc. https://doi.org/10.1037/0022-3514.52.3.511",
       "doi": "10.1037/0022-3514.52.3.511",
       "articleUrl": "https://doi.org/10.1037/0022-3514.52.3.511",
+      "mergedIds": [
+        "MPSC-089"
+      ],
       "sample": "Initially validated on college student samples, but frequently used in studies involving married couples, dating individuals, and clinical populations focused on relationship issues. Age group: Typically utilized with adolescents (16 years and older) and…",
       "reliability": "Due to the scale’s initial deployment as a categorical (forced-choice) measure, traditional internal consistency metrics (like Cronbach’s alpha) are less applicable to the original format. However, when researchers adapted the GRAS into a multiple-item Likert format, the resulting subscales often demonstrated acceptable to good reliability scores.",
       "validity": "The Content Validity of the GRAS is considered robust because the descriptive items are direct, prototypical narratives derived from extensive clinical and observational descriptions of adult relational patterns. These narratives accurately reflect the core emotional and behavioral patterns associated with the three attachment styles. Criterion Validity has been consistently supported by numerous studies demonstrating that GRAS classifications correlate significantly with key relationship outcomes.",
@@ -76840,6 +76849,3315 @@
       "notes": [
         "Test type: Self-Report Questionnaire (often administered verbally by an interviewer to ensure comprehension)",
         "Language: English (Original); translations may exist in subsequent research."
+      ]
+    },
+    {
+      "id": "MPSC-005",
+      "name": "Integrative Hope Scale",
+      "abbreviation": "IHS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "cognition-motivation"
+      ],
+      "itemCount": 23,
+      "responseFormat": "6-point agreement scale.",
+      "purpose": "Measures hope as a broad construct that includes trust and confidence, positive future orientation, social relations and lack of perspective.",
+      "authors": "Schrank, B.; Woppmann, A.; Sibitz, I.; Lauber, C.",
+      "year": 2010,
+      "source": "Schrank, B., Woppmann, A., Sibitz, I., & Lauber, C. (2010). Development and validation of an integrative scale to assess hope. Health Expectations, 14, 417-428. https://doi.org/10.1111/j.1369-7625.2010.00645.x",
+      "doi": "10.1111/j.1369-7625.2010.00645.x",
+      "articleUrl": "https://doi.org/10.1111/j.1369-7625.2010.00645.x",
+      "sample": "489 adults from the Austrian general population.",
+      "reliability": "Alpha .92; subscales .85 and higher.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults",
+        "general"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-006",
+      "name": "Work Hope Scale",
+      "abbreviation": "WHS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "cognition-motivation"
+      ],
+      "itemCount": 24,
+      "responseFormat": "7-point scale from strongly disagree to strongly agree.",
+      "purpose": "Measures hope about work and career: having work goals, ways to reach them and the motivation to pursue them.",
+      "authors": "Juntunen, C. L.; Wettersten, K. B.",
+      "year": 2006,
+      "source": "Juntunen, C. L., & Wettersten, K. B. (2006). Work hope: Development and initial validation of a measure. Journal of Counseling Psychology, 53(1), 94-106. https://doi.org/10.1037/0022-0167.53.1.94",
+      "doi": "10.1037/0022-0167.53.1.94",
+      "articleUrl": "https://doi.org/10.1037/0022-0167.53.1.94",
+      "sample": "224 people: introductory psychology students, a community sample and low-income women.",
+      "reliability": "Alpha .90; two-week test-retest .90.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "general"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-007",
+      "name": "Life Orientation Test-Revised",
+      "abbreviation": "LOT-R",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "cognition-motivation"
+      ],
+      "itemCount": 10,
+      "responseFormat": "5-point agreement scale (0 to 4); includes filler items.",
+      "purpose": "Measures dispositional optimism, the general expectation that good things will happen.",
+      "authors": "Scheier, M. F.; Carver, C. S.; Bridges, M. W.",
+      "year": 1994,
+      "source": "Scheier, M. F., Carver, C. S., & Bridges, M. W. (1994). Distinguishing optimism from neuroticism (and trait anxiety, self-mastery, and self-esteem): A re-evaluation of the Life Orientation Test. Journal of Personality and Social Psychology, 67, 1063-1078. https://doi.org/10.1037/0022-3514.67.6.1063",
+      "doi": "10.1037/0022-3514.67.6.1063",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.67.6.1063",
+      "sample": "University students for the original LOT (624); the revision was tested on large student samples.",
+      "reliability": "Alpha .78 for the LOT-R.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-008",
+      "name": "Personal and Social Optimism Questionnaire",
+      "abbreviation": "POSO-E",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "cognition-motivation"
+      ],
+      "responseFormat": "4-point scale from incorrect to completely correct.",
+      "purpose": "Measures personal optimism, social optimism (about society and the world) and self-efficacy expectations.",
+      "authors": "Schweizer, K.; Koch, W.",
+      "year": 2001,
+      "source": "Schweizer, K., & Koch, W. (2001). The assessment of components of optimism by POSO-E. Personality and Individual Differences, 31, 563-574. https://doi.org/10.1016/s0191-8869(00)00161-6",
+      "doi": "10.1016/s0191-8869(00)00161-6",
+      "articleUrl": "https://doi.org/10.1016/s0191-8869(00)00161-6",
+      "sample": "348 participants.",
+      "reliability": "Alpha .78 personal optimism, .86 social optimism, .87 self-efficacy.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-009",
+      "name": "Positive and Negative Expectancies Questionnaire",
+      "abbreviation": "PANEQ",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "cognition-motivation"
+      ],
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Measures positive and negative expectancies, including optimism, pessimism and a fighting-spirit style of adapting to difficulty.",
+      "authors": "Olason, D. T.; Roger, D.",
+      "year": 2001,
+      "source": "Olason, D. T., & Roger, D. (2001). Optimism, pessimism and 'fighting spirit': A new approach to assessing expectancy and adaptation. Personality and Individual Differences, 31, 755-768. https://doi.org/10.1016/s0191-8869(00)00176-8",
+      "doi": "10.1016/s0191-8869(00)00176-8",
+      "articleUrl": "https://doi.org/10.1016/s0191-8869(00)00176-8",
+      "sample": "216 university students.",
+      "reliability": "Optimism subscale alpha .75; six-week test-retest .82.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-010",
+      "name": "Cancer Patient Optimism Scale",
+      "abbreviation": "CPOS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "cognition-motivation",
+        "health-physical"
+      ],
+      "itemCount": 4,
+      "responseFormat": "6-point frequency scale from never to always, converted to 0 to 100.",
+      "purpose": "Measures optimism in people with cancer: belief in their treatment choices and hope for a good outcome.",
+      "authors": "Radwin, L. E.; Washko, M.; Suchy, K. A.; Tyman, K.",
+      "year": 2005,
+      "source": "Radwin, L. E., Washko, M., Suchy, K. A., & Tyman, K. (2005). Development and pilot testing of four desired health outcome scales. Oncology Nursing Forum, 32, 92-96. https://doi.org/10.1188/05.onf.92-96",
+      "doi": "10.1188/05.onf.92-96",
+      "articleUrl": "https://doi.org/10.1188/05.onf.92-96",
+      "sample": "Patients receiving cancer treatment (pilot sample).",
+      "reliability": "Alpha .75.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-011",
+      "name": "HIV Treatment Optimism Scale",
+      "abbreviation": "HIV-TOS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "cognition-motivation",
+        "sexuality-gender",
+        "health-physical"
+      ],
+      "itemCount": 12,
+      "responseFormat": "4-point agreement scale from skeptical to optimistic.",
+      "purpose": "Measures optimism versus skepticism about HIV treatment among gay men, including beliefs about viral load and transmission.",
+      "authors": "Van de Ven, P.; Crawford, J.; Kippax, S.; Knox, S.; Prestage, G.",
+      "year": 2000,
+      "source": "Van de Ven, P., Crawford, J., Kippax, S., Knox, S., & Prestage, G. (2000). A scale of optimism-scepticism in the context of HIV treatments. AIDS Care, 12(2), 171-176. https://doi.org/10.1080/09540120050001841",
+      "doi": "10.1080/09540120050001841",
+      "articleUrl": "https://doi.org/10.1080/09540120050001841",
+      "sample": "532 men, most HIV positive and gay-identified.",
+      "reliability": "Alpha .79.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-015",
+      "name": "Multidimensional Anger Inventory",
+      "abbreviation": "MAI",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 38,
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Measures several dimensions of anger: frequency, duration, magnitude, mode of expression, hostile outlook and range of anger-provoking situations.",
+      "authors": "Siegel, J. M.",
+      "year": 1986,
+      "source": "Siegel, J. M. (1986). The Multidimensional Anger Inventory. Journal of Personality and Social Psychology, 51, 191-200. https://doi.org/10.1037/0022-3514.51.1.191",
+      "doi": "10.1037/0022-3514.51.1.191",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.51.1.191",
+      "sample": "198 college students and 288 factory workers.",
+      "reliability": "Total alpha .84 to .89; components .51 to .85.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "employees"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-019",
+      "name": "Awareness and Expression of Anger Indicator",
+      "abbreviation": "AEAI",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "responseFormat": "Interview: one vignette read aloud, with open answers coded by raters.",
+      "purpose": "Assesses awareness and expression of anger from responses to a hypothetical provoking vignette.",
+      "authors": "Catchlove, R. F. H.; Braha, R. E. D.",
+      "year": 1985,
+      "source": "Catchlove, R. F. H., & Braha, R. E. D. (1985). A test to measure the awareness and expression of anger. Psychotherapy and Psychosomatics, 43(3), 113-119. https://doi.org/10.1159/000287867",
+      "doi": "10.1159/000287867",
+      "articleUrl": "https://doi.org/10.1159/000287867",
+      "sample": "30 pre-surgical patients.",
+      "reliability": "Inter-rater reliability .94.",
+      "validity": "See source.",
+      "populations": [
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Structured interview",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-021",
+      "name": "Anger Control Inventory",
+      "abbreviation": "ACI",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "responseFormat": "Agreement ratings across anger-stimulus and anger-response scales.",
+      "purpose": "Measures anger control problems in terms of the situations that provoke anger and the person's typical anger responses.",
+      "authors": "Hoshmand, L. T.; Austin, G. W.",
+      "year": 1987,
+      "source": "Hoshmand, L. T., & Austin, G. W. (1987). Validation studies of a multifactor cognitive-behavioral anger control inventory. Journal of Personality Assessment, 51(3), 417-432. https://doi.org/10.1207/s15327752jpa5103_9",
+      "doi": "10.1207/s15327752jpa5103_9",
+      "articleUrl": "https://doi.org/10.1207/s15327752jpa5103_9",
+      "sample": "118 clinical clients and 190 undergraduates.",
+      "reliability": "Alpha .54 to .81 for stimulus scales and .76 to .89 for response scales.",
+      "validity": "Evidence reported: construct validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-022",
+      "name": "Anger Discomfort Scale",
+      "abbreviation": "ADS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 15,
+      "responseFormat": "4-point scale from almost never to almost always.",
+      "purpose": "Measures how uncomfortable a person is with their own anger, inwardly and with others; related to anger suppression.",
+      "authors": "Sharkin, B. S.; Gelso, C. J.",
+      "year": 1991,
+      "source": "Sharkin, B. S., & Gelso, C. J. (1991). The Anger Discomfort Scale: Beginning reliability and validity data. Measurement and Evaluation in Counseling and Development.",
+      "sample": "150 undergraduates.",
+      "reliability": "Alpha .81; test-retest .87.",
+      "validity": "Evidence reported: factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-023",
+      "name": "Anger Related Reactions and Goals Inventory",
+      "abbreviation": "ARGI",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "responseFormat": "Rating scale; see source.",
+      "purpose": "Measures the goals people pursue and the strategies they use when regulating anger.",
+      "authors": "Kubiak, T.; Wiedig-Allison, M.; Zgoriecki, S.; Weber, H.",
+      "year": 2011,
+      "source": "Kubiak, T., Wiedig-Allison, M., Zgoriecki, S., & Weber, H. (2011). Habitual goals and strategies in anger regulation: Psychometric evaluation of the Anger-Related Reactions and Goals Inventory (ARGI). Journal of Individual Differences, 32(1), 1-13. https://doi.org/10.1027/1614-0001/a000030",
+      "doi": "10.1027/1614-0001/a000030",
+      "articleUrl": "https://doi.org/10.1027/1614-0001/a000030",
+      "sample": "See source.",
+      "reliability": "See source.",
+      "validity": "Evidence reported: construct validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-024",
+      "name": "Anger Readiness to Change Questionnaire",
+      "abbreviation": "ARCQ",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 12,
+      "responseFormat": "5-point agreement scale from -2 to +2.",
+      "purpose": "Measures readiness to change problem anger, using the stages-of-change model (precontemplation, contemplation, action), mainly with offenders.",
+      "authors": "Williamson, P.; Day, A.; Howells, K.; Bubner, S.; Jauncey, S.",
+      "year": 2003,
+      "source": "Williamson, P., Day, A., Howells, K., Bubner, S., & Jauncey, S. (2003). Assessing offender readiness to change problems with anger. Psychology, Crime & Law, 9(4), 295-307. https://doi.org/10.1080/1068316031000073371",
+      "doi": "10.1080/1068316031000073371",
+      "articleUrl": "https://doi.org/10.1080/1068316031000073371",
+      "sample": "Adult male offenders referred for anger programs.",
+      "reliability": "Alpha .58 to .79 for the three stages; .82 with precontemplation reversed.",
+      "validity": "Evidence reported: factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-025",
+      "name": "Short Anger Measure",
+      "abbreviation": "SAM",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 12,
+      "responseFormat": "5-point frequency scale from never to very often, for the past week.",
+      "purpose": "Measures angry feelings and aggressive impulses over the past week, as a brief anger measure for forensic and at-risk groups.",
+      "authors": "Gerace, A.; Day, A.",
+      "year": 2014,
+      "source": "Gerace, A., & Day, A. (2014). The Short Anger Measure: Development of a measure to assess anger in forensic populations. Journal of Forensic Nursing, 10(1), 44-49. https://doi.org/10.1097/jfn.0000000000000010",
+      "doi": "10.1097/jfn.0000000000000010",
+      "articleUrl": "https://doi.org/10.1097/jfn.0000000000000010",
+      "sample": "Offenders and at-risk adolescents.",
+      "reliability": "Alpha .91; test-retest .74.",
+      "validity": "Evidence reported: concurrent validity, construct validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adolescents"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-026",
+      "name": "Extended Satisfaction with Life Scale",
+      "abbreviation": "ESWLS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 50,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures satisfaction with life in general and in eight areas: social life, sexual life, relationships, self, physical appearance, family, school and job.",
+      "authors": "Alfonso, V. C.; Allison, D. B.; Rader, D. E.; Gorman, B. S.",
+      "year": 1996,
+      "source": "Alfonso, V. C., Allison, D. B., Rader, D. E., & Gorman, B. S. (1996). The Extended Satisfaction with Life Scale: Development and psychometric properties. Social Indicators Research, 38, 275-301. https://doi.org/10.1007/bf00292049",
+      "doi": "10.1007/bf00292049",
+      "articleUrl": "https://doi.org/10.1007/bf00292049",
+      "sample": "302 undergraduates; 109 retested.",
+      "reliability": "Alpha high for all five-item subscales and for job satisfaction (see source for values).",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "parents-families",
+        "employees"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-027",
+      "name": "Quality of Life Enjoyment and Satisfaction Questionnaire",
+      "abbreviation": "Q-LES-Q",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing",
+        "health-physical"
+      ],
+      "itemCount": 93,
+      "responseFormat": "5-point scale from not at all or never to frequently or all of the time; an 18-item abbreviated form exists.",
+      "purpose": "Measures how much enjoyment and satisfaction people get from different areas of daily life, such as health, feelings, work, household, school, leisure and social relations.",
+      "authors": "Endicott, J.; Nee, J.; Harrison, W.; Blumenthal, R.",
+      "year": 1993,
+      "source": "Endicott, J., Nee, J., Harrison, W., & Blumenthal, R. (1993). Quality of Life Enjoyment and Satisfaction Questionnaire: A new measure. Psychopharmacology Bulletin, 29(2), 321-326.",
+      "sample": "Outpatients with major depression; later inpatients with mental illness.",
+      "reliability": "Subscale alphas .90 to .96 in depressed outpatients.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-028",
+      "name": "Life Satisfaction Index for the Third Age",
+      "abbreviation": "LSITA",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 35,
+      "responseFormat": "6-point agreement scale.",
+      "purpose": "Measures life satisfaction and successful aging in people aged 50 and older, across zest, fortitude, congruence, self-concept and mood.",
+      "authors": "Barrett, A. J.; Murk, P. J.",
+      "year": 2006,
+      "source": "Barrett, A. J., & Murk, P. J. (2006). Life Satisfaction Index for the Third Age (LSITA): A measurement of successful aging. In E. P. Isaac (Ed.), Proceedings of the 2006 Midwest Research-to-Practice Conference in Adult, Continuing, Extension, and Community Education.",
+      "sample": "654 US adults aged 50 and older.",
+      "reliability": "Total alpha .93; domains .56 to .84.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-029",
+      "name": "Perceived Life Satisfaction Scale",
+      "abbreviation": "PLSS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 19,
+      "responseFormat": "6-point scale, converted when scoring dissatisfaction.",
+      "purpose": "Measures how satisfied or dissatisfied children and adolescents aged 8 to 18 are with different parts of their lives.",
+      "authors": "Adelman, H. S.; Taylor, L.; Nelson, P.",
+      "year": 1989,
+      "source": "Adelman, H. S., Taylor, L., & Nelson, P. (1989). Minor's dissatisfaction with their life circumstances. Child Psychiatry and Human Development, 20, 135-147. https://doi.org/10.1007/bf00711660",
+      "doi": "10.1007/bf00711660",
+      "articleUrl": "https://doi.org/10.1007/bf00711660",
+      "sample": "Young people aged 8 to 18; later 222 students in grades 8 to 12.",
+      "reliability": "Alpha .89; test-retest .85.",
+      "validity": "Evidence reported: concurrent validity, convergent validity.",
+      "respondent": "self",
+      "populations": [
+        "children",
+        "adolescents"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-030",
+      "name": "Personality Evaluation Inventory",
+      "abbreviation": "PEI",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation"
+      ],
+      "itemCount": 54,
+      "responseFormat": "4-point agreement scale.",
+      "purpose": "Measures self-confidence in college students across areas such as academic work, appearance, athletics, romance, social interaction and speaking, plus general confidence.",
+      "authors": "Shrauger, J. S.; Schohn, M.",
+      "year": 1995,
+      "source": "Shrauger, J. S., & Schohn, M. (1995). Self-confidence in college students: Conceptualization, measurement, and behavioral implications. Assessment, 2(3), 255-278. https://doi.org/10.1177/1073191195002003006",
+      "doi": "10.1177/1073191195002003006",
+      "articleUrl": "https://doi.org/10.1177/1073191195002003006",
+      "sample": "College students; domains chosen from what 483 students rated as important.",
+      "reliability": "Subscale alphas .71 to .90; one-month test-retest .73 to .90 (mood .49).",
+      "validity": "Evidence reported: concurrent validity, convergent validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-031",
+      "name": "Individual Learning Profile",
+      "abbreviation": "ILP",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation",
+        "education-learning"
+      ],
+      "itemCount": 40,
+      "responseFormat": "4-point frequency scale from never to always.",
+      "purpose": "Measures how often students feel confident in academic skills: reading and writing, IT, numeracy, time management, speaking and exams.",
+      "authors": "Pulford, B. D.; Sohal, H.",
+      "year": 2006,
+      "source": "Pulford, B. D., & Sohal, H. (2006). The influence of personality on HE students' confidence in their academic abilities. Personality and Individual Differences, 41(8), 1409-1419. https://doi.org/10.1016/j.paid.2006.05.010",
+      "doi": "10.1016/j.paid.2006.05.010",
+      "articleUrl": "https://doi.org/10.1016/j.paid.2006.05.010",
+      "sample": "First-year undergraduates; follow-up with 130 first and second year students.",
+      "reliability": "Domain alphas .74 to .93.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-033",
+      "name": "CAPA Confidence Inventory",
+      "abbreviation": "CCI",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation",
+        "work-organizations",
+        "education-learning"
+      ],
+      "itemCount": 190,
+      "responseFormat": "5-point scale from no confidence at all to complete confidence.",
+      "purpose": "Measures confidence in doing a wide range of tasks linked to Holland career themes, as part of an online system for exploring college majors.",
+      "authors": "Betz, N. E.; Borgen, F. H.",
+      "year": 2010,
+      "source": "Betz, N. E., & Borgen, F. H. (2010). The CAPA Integrative Online System for College Major Exploration. Journal of Career Assessment, 18(4), 317-327. https://doi.org/10.1177/1069072710374492",
+      "doi": "10.1177/1069072710374492",
+      "articleUrl": "https://doi.org/10.1177/1069072710374492",
+      "sample": "University students (644 in the reliability study).",
+      "reliability": "Alpha .76 to .94 across themes, domains and engagement styles.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-034",
+      "name": "Trait-Robustness of Self-Confidence Inventory",
+      "abbreviation": "TROSCI",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation"
+      ],
+      "itemCount": 8,
+      "responseFormat": "9-point agreement scale.",
+      "purpose": "Measures how robust an athlete's self-confidence is, that is, how well it holds up after poor performance or setbacks.",
+      "authors": "Beattie, S.; Hardy, L.; Savage, J.; Woodman, T.; Callow, N.",
+      "year": 2011,
+      "source": "Beattie, S., Hardy, L., Savage, J., Woodman, T., & Callow, N. (2011). Development and validation of a trait measure of robustness of self-confidence. Psychology of Sport and Exercise, 12(2), 184-191. https://doi.org/10.1016/j.psychsport.2010.09.008",
+      "doi": "10.1016/j.psychsport.2010.09.008",
+      "articleUrl": "https://doi.org/10.1016/j.psychsport.2010.09.008",
+      "sample": "268 university athletes, plus a second sample for confirmation.",
+      "reliability": "Alpha .88; one-week test-retest .90.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-035",
+      "name": "Trait Sport-Confidence Inventory",
+      "abbreviation": "TSCI",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation"
+      ],
+      "itemCount": 13,
+      "responseFormat": "9-point scale from low to high.",
+      "purpose": "Measures athletes' general belief in their ability to succeed in sport, compared with the most confident athlete they know.",
+      "authors": "Vealey, R. S.",
+      "year": 1986,
+      "source": "Vealey, R. S. (1986). Conceptualization of sport-confidence and competitive orientation: Preliminary investigation and instrument development. Journal of Sport Psychology, 8(2), 221-246. https://doi.org/10.1123/jsp.8.3.221",
+      "doi": "10.1123/jsp.8.3.221",
+      "articleUrl": "https://doi.org/10.1123/jsp.8.3.221",
+      "sample": "High school and college athletes and elite gymnasts.",
+      "reliability": "Alpha .93; test-retest .83 to .89 over one day to one month.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adolescents",
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-036",
+      "name": "Mathematics Self-Efficacy Scale",
+      "abbreviation": "MSS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation",
+        "education-learning"
+      ],
+      "itemCount": 8,
+      "responseFormat": "4-point confidence scale.",
+      "purpose": "Measures students' confidence that they could solve specific mathematics problems, taken from the PISA 2003 student questionnaire.",
+      "year": 2005,
+      "source": "OECD. (2005). PISA 2003 technical report. OECD Publishing. https://doi.org/10.1787/9789264010543-en",
+      "doi": "10.1787/9789264010543-en",
+      "articleUrl": "https://doi.org/10.1787/9789264010543-en",
+      "sample": "15-year-old students in PISA countries.",
+      "reliability": "Mean alpha .85 (.78 to .91 across countries); test-retest .68 to .85.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-037",
+      "name": "Future Life Events Scale",
+      "abbreviation": "FLES",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation"
+      ],
+      "responseFormat": "Respondents answer each item and then rate their confidence as a percentage.",
+      "purpose": "Measures confidence judgments about predictions of future life events, as an online measure of self-confidence and metacognition.",
+      "authors": "Kleitman, S.; Stankov, L.",
+      "year": 2007,
+      "source": "Kleitman, S., & Stankov, L. (2007). Self-confidence and metacognitive processes. Learning and Individual Differences, 17(2), 161-173. https://doi.org/10.1016/j.lindif.2007.03.004",
+      "doi": "10.1016/j.lindif.2007.03.004",
+      "articleUrl": "https://doi.org/10.1016/j.lindif.2007.03.004",
+      "sample": "University students.",
+      "reliability": "Alpha .75 to .90 for confidence scores.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Performance-based confidence ratings",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-038",
+      "name": "Melbourne Curiosity Inventory",
+      "abbreviation": "MCI",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 40,
+      "responseFormat": "4-point scales; separate state (right now) and trait (generally) instructions, 20 items each.",
+      "purpose": "Measures curiosity both as a passing state and as a stable trait.",
+      "authors": "Naylor, F. D.",
+      "year": 1981,
+      "source": "Naylor, F. D. (1981). A state-trait curiosity inventory. Australian Psychologist, 16(2), 172-183. https://doi.org/10.1080/00050068108255893",
+      "doi": "10.1080/00050068108255893",
+      "articleUrl": "https://doi.org/10.1080/00050068108255893",
+      "sample": "Australian high school and university students.",
+      "reliability": "Alpha .88 to .92 (state) and .84 to .93 (trait).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adolescents",
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-041",
+      "name": "Differential Emotions Scale",
+      "abbreviation": "DES-IV",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 36,
+      "responseFormat": "5-point frequency scale.",
+      "purpose": "Measures how often a person experiences 12 basic emotions such as interest, joy, sadness, anger, fear, shame and guilt.",
+      "authors": "Izard, C. E.; Libero, D. Z.; Putnam, P.; Haynes, O. M.",
+      "year": 1993,
+      "source": "Izard, C. E., Libero, D. Z., Putnam, P., & Haynes, O. M. (1993). Stability of emotion experiences and their relations to traits of personality. Journal of Personality and Social Psychology, 64, 847-860. https://doi.org/10.1037/0022-3514.64.5.847",
+      "doi": "10.1037/0022-3514.64.5.847",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.64.5.847",
+      "sample": "Adults, adolescents and mothers of infants.",
+      "reliability": "Test-retest .50 to .83 over 2.5 to 6 months (see source for alphas).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "children",
+        "adolescents",
+        "parents-families",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-045",
+      "name": "Activation-Deactivation Adjective Check List",
+      "abbreviation": "AD-ACL",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 20,
+      "responseFormat": "4-point scale describing feelings at this moment.",
+      "purpose": "Measures momentary arousal states: energetic arousal (energy versus tiredness) and tense arousal (tension versus calmness).",
+      "authors": "Thayer, R. E.",
+      "year": 1989,
+      "source": "Thayer, R. E. (1989). The biopsychology of mood and arousal. Oxford University Press. https://doi.org/10.1093/oso/9780195068276.001.0001",
+      "doi": "10.1093/oso/9780195068276.001.0001",
+      "articleUrl": "https://doi.org/10.1093/oso/9780195068276.001.0001",
+      "sample": "211 University of Rochester students (initial factor analysis); 486 students for reliability.",
+      "reliability": "Estimated internal consistency high for all four dimensions (see source).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report adjective checklist"
+      ]
+    },
+    {
+      "id": "MPSC-046",
+      "name": "UWIST Mood Adjective Checklist",
+      "abbreviation": "UMACL",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 29,
+      "responseFormat": "4-point scale of how well each word describes current feelings.",
+      "purpose": "Measures current mood on three main dimensions (energetic arousal, tense arousal, hedonic tone) plus anger-frustration.",
+      "authors": "Matthews, G.; Jones, D. M.; Chamberlain, A. G.",
+      "year": 1990,
+      "source": "Matthews, G., Jones, D. M., & Chamberlain, A. G. (1990). Refining the measurement of mood: The UWIST Mood Adjective Checklist. British Journal of Psychology, 81, 17-42. https://doi.org/10.1111/j.2044-8295.1990.tb02343.x",
+      "doi": "10.1111/j.2044-8295.1990.tb02343.x",
+      "articleUrl": "https://doi.org/10.1111/j.2044-8295.1990.tb02343.x",
+      "sample": "230 Welsh students and 158 adults in a keyboard training course.",
+      "reliability": "Alpha .82 to .88 for the three main scales.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report adjective checklist"
+      ]
+    },
+    {
+      "id": "MPSC-047",
+      "name": "Dundee Stress State Questionnaire",
+      "abbreviation": "DSSQ",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing"
+      ],
+      "itemCount": 96,
+      "responseFormat": "5-point scales for mood and thinking style; 5-point frequency scale for thought content.",
+      "purpose": "Measures the feelings, motivation and thinking people experience while performing tasks, such as task engagement, distress and worry.",
+      "authors": "Matthews, G.; Campbell, S. E.; Falconer, S.",
+      "year": 2002,
+      "source": "Matthews, G., Campbell, S. E., Falconer, S., et al. (2002). Fundamental dimensions of subjective state in performance settings: Task engagement, distress, and worry. Emotion, 2, 315-340. https://doi.org/10.1037/1528-3542.2.4.315",
+      "doi": "10.1037/1528-3542.2.4.315",
+      "articleUrl": "https://doi.org/10.1037/1528-3542.2.4.315",
+      "sample": "Students and adults completing performance tasks in the UK and US.",
+      "reliability": "Alpha .76 to .89 for the three principal scales.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-048",
+      "name": "Beth Israel Hospital Psychosomatic Questionnaire",
+      "abbreviation": "BIQ",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 17,
+      "responseFormat": "Rated by an interviewer after a clinical interview; original yes-no format.",
+      "purpose": "Clinician-rated measure of alexithymia: difficulty identifying and putting feelings into words and an externally oriented thinking style.",
+      "authors": "Sifneos, P. E.",
+      "year": 1973,
+      "source": "Sifneos, P. E. (1973). The prevalence of alexithymic characteristics in psychosomatic patients. Psychotherapy and Psychosomatics, 22, 250-262. https://doi.org/10.1159/000286529",
+      "doi": "10.1159/000286529",
+      "articleUrl": "https://doi.org/10.1159/000286529",
+      "sample": "Psychosomatic patients.",
+      "reliability": "See source.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity.",
+      "respondent": "other",
+      "populations": [
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Observer rating scale"
+      ]
+    },
+    {
+      "id": "MPSC-049",
+      "name": "Modified Beth Israel Questionnaire",
+      "abbreviation": "M-BIQ",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 12,
+      "responseFormat": "7-point rating scale completed by the interviewer.",
+      "purpose": "Observer-rated measure of alexithymia completed by a clinician after an interview, improving on the original Beth Israel Questionnaire.",
+      "authors": "Taylor, G. J.; Bagby, R. M.; Parker, J. D. A.",
+      "year": 1997,
+      "source": "Taylor, G. J., Bagby, R. M., & Parker, J. D. A. (1997). Disorders of affect regulation: Alexithymia in medical and psychiatric illness. Cambridge University Press. https://doi.org/10.1017/cbo9780511526831",
+      "doi": "10.1017/cbo9780511526831",
+      "articleUrl": "https://doi.org/10.1017/cbo9780511526831",
+      "sample": "Psychiatric and medical patients.",
+      "reliability": "Alpha .70 to .90 across studies.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity.",
+      "respondent": "other",
+      "populations": [
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Observer rating scale"
+      ]
+    },
+    {
+      "id": "MPSC-050",
+      "name": "California Q-set Alexithymia Prototype",
+      "abbreviation": "CAQ-AP",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 100,
+      "responseFormat": "Q-sort: an observer sorts 100 statements into nine categories from least to most characteristic.",
+      "purpose": "Observer measure of alexithymia based on how closely a person's California Q-set description matches an expert prototype of alexithymia.",
+      "authors": "Haviland, M. G.; Reise, S. P.",
+      "year": 1996,
+      "source": "Haviland, M. G., & Reise, S. P. (1996). A California Q-set alexithymia prototype and its relationship to ego-control and ego-resiliency. Journal of Psychosomatic Research, 41, 597-608. https://doi.org/10.1016/s0022-3999(96)00223-1",
+      "doi": "10.1016/s0022-3999(96)00223-1",
+      "articleUrl": "https://doi.org/10.1016/s0022-3999(96)00223-1",
+      "sample": "Prototype built from 13 alexithymia experts; tested with 155 undergraduates.",
+      "reliability": "See source.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity.",
+      "respondent": "other",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Observer rating scale (Q-sort)"
+      ]
+    },
+    {
+      "id": "MPSC-051",
+      "name": "Observation Alexithymia Scale",
+      "abbreviation": "OAS",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 33,
+      "responseFormat": "4-point rating scale.",
+      "purpose": "Observer measure of alexithymia that people who know someone well, professionals or laypersons, can complete.",
+      "authors": "Haviland, M. G.; Warren, W. L.; Riggs, M. L.",
+      "year": 2000,
+      "source": "Haviland, M. G., Warren, W. L., & Riggs, M. L. (2000). An observer scale to measure alexithymia. Psychosomatics, 41, 385-392. https://doi.org/10.1176/appi.psy.41.5.385",
+      "doi": "10.1176/appi.psy.41.5.385",
+      "articleUrl": "https://doi.org/10.1176/appi.psy.41.5.385",
+      "sample": "203 health science students rating people they knew well.",
+      "reliability": "Alpha .88 to .89; subscales .72 to .86.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "other",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Observer rating scale"
+      ]
+    },
+    {
+      "id": "MPSC-052",
+      "name": "Toronto Structured Interview for Alexithymia",
+      "abbreviation": "TSIA",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 24,
+      "responseFormat": "Structured interview; interviewer scores answers 0 to 2 with probes.",
+      "purpose": "Structured interview for assessing alexithymia: difficulty identifying and describing feelings, externally oriented thinking and limited imagination.",
+      "authors": "Bagby, R. M.; Taylor, G. J.; Parker, J. D.; Dickens, S. E.",
+      "year": 2006,
+      "source": "Bagby, R. M., Taylor, G. J., Parker, J. D. A., & Dickens, S. E. (2006). The development of the Toronto structured interview for alexithymia: Item selection, factor structure, reliability, and concurrent validity. Psychotherapy and Psychosomatics, 75, 25-39. https://doi.org/10.1159/000089224",
+      "doi": "10.1159/000089224",
+      "articleUrl": "https://doi.org/10.1159/000089224",
+      "sample": "136 community adults and psychiatric outpatients.",
+      "reliability": "Alpha .70 to .88 (one subscale .61).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "populations": [
+        "patients",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Structured interview"
+      ]
+    },
+    {
+      "id": "MPSC-053",
+      "name": "Bermond-Vorst Alexithymia Questionnaire",
+      "abbreviation": "BVAQ",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 40,
+      "responseFormat": "5-point scale; half the items are reverse keyed; two 20-item parallel forms.",
+      "purpose": "Measures five aspects of alexithymia: difficulty identifying, verbalizing and analyzing emotions, reduced emotionalizing and reduced fantasizing.",
+      "authors": "Vorst, H.; Bermond, B.",
+      "year": 2001,
+      "source": "Vorst, H., & Bermond, B. (2001). Validity and reliability of the Bermond-Vorst alexithymia questionnaire. Personality and Individual Differences, 30, 413-434. https://doi.org/10.1016/s0191-8869(00)00033-7",
+      "doi": "10.1016/s0191-8869(00)00033-7",
+      "articleUrl": "https://doi.org/10.1016/s0191-8869(00)00033-7",
+      "sample": "Dutch, Belgian and English university students.",
+      "reliability": "See source.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-054",
+      "name": "Psychological Treatment Inventory-Alexithymia Scale",
+      "abbreviation": "PTI-AS",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 5,
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Very short measure of alexithymia: difficulty identifying, describing and analyzing feelings and an impoverished inner emotional life.",
+      "authors": "Gori, A.; Giannini, M.; Palmieri, G.; Salvini, R.; Schuldberg, D.",
+      "year": 2012,
+      "source": "Gori, A., Giannini, M., Palmieri, G., Salvini, R., & Schuldberg, D. (2012). Assessment of alexithymia: Psychometric properties of the Psychological Treatment Inventory-Alexithymia Scale (PTI-AS). Psychology, 3(3), 231-236. https://doi.org/10.4236/psych.2012.33032",
+      "doi": "10.4236/psych.2012.33032",
+      "articleUrl": "https://doi.org/10.4236/psych.2012.33032",
+      "sample": "743 adults from the general population and 35 patients with eating disorders.",
+      "reliability": "Alpha .88.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "patients",
+        "adults",
+        "general"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-055",
+      "name": "Alexithymia Observation Scale for Children",
+      "abbreviation": "AOSC",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 12,
+      "responseFormat": "Rating scale completed by an adult observer.",
+      "purpose": "Observer measure of alexithymia in children, completed from behavioral observation by teachers or parents.",
+      "authors": "Fukunishi, I.; Yoshida, H.; Wogan, J.",
+      "year": 1998,
+      "source": "Fukunishi, I., Yoshida, H., & Wogan, J. (1998). Development of the Alexithymia Scale for Children: A preliminary study. Psychological Reports, 82, 43-49. https://doi.org/10.2466/pr0.1998.82.1.43",
+      "doi": "10.2466/pr0.1998.82.1.43",
+      "articleUrl": "https://doi.org/10.2466/pr0.1998.82.1.43",
+      "sample": "Japanese school children (286 in the component analysis).",
+      "reliability": "Alpha .84; two-month test-retest .71.",
+      "validity": "Evidence reported: construct validity, convergent validity.",
+      "respondent": "other",
+      "populations": [
+        "children",
+        "parents-families",
+        "employees"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Observer rating scale"
+      ]
+    },
+    {
+      "id": "MPSC-056",
+      "name": "Toronto Alexithymia Scale for Children",
+      "abbreviation": "TAS-12",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 12,
+      "responseFormat": "3-point scale in children's wording.",
+      "purpose": "Measures alexithymia in children and adolescents: difficulty identifying and describing feelings, adapted from the TAS-20.",
+      "authors": "Heaven, P. C. L.; Ciarrochi, J.; Hurrell, K.",
+      "year": 2010,
+      "source": "Heaven, P. C. L., Ciarrochi, J., & Hurrell, K. (2010). The distinctiveness and utility of a brief measure of alexithymia for adolescents. Personality and Individual Differences, 49, 222-227. https://doi.org/10.1016/j.paid.2010.03.039",
+      "doi": "10.1016/j.paid.2010.03.039",
+      "articleUrl": "https://doi.org/10.1016/j.paid.2010.03.039",
+      "sample": "944 adolescents; 796 eight-year-old children in a later study.",
+      "reliability": "Alpha .87.",
+      "validity": "Evidence reported: convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "children",
+        "adolescents"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-058",
+      "name": "Multidimensional Emotional Empathy Scale",
+      "abbreviation": "MDEES",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 30,
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Measures the affective side of empathy in adolescents and adults: responding to others' positive and negative emotional situations.",
+      "authors": "Caruso, D. R.; Mayer, J. D.",
+      "year": 1998,
+      "source": "Caruso, D. R., & Mayer, J. D. (1998). A measure of emotional empathy for adolescents and adults.",
+      "sample": "503 adults and adolescents.",
+      "reliability": "Alpha .88 (full scale); subscales .44 to .8 range.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adolescents",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-059",
+      "name": "Feeling and Thinking Scale",
+      "abbreviation": "FTS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 12,
+      "responseFormat": "5-point scale from not like me at all to very like me.",
+      "purpose": "Measures empathy in children aged 8 and 9, with affective and cognitive parts; adapted from the Interpersonal Reactivity Index.",
+      "authors": "Garton, A. F.; Gringart, E.",
+      "year": 2005,
+      "source": "Garton, A. F., & Gringart, E. (2005). The development of a scale to measure empathy in 8- and 9-year old children. Australian Journal of Educational and Developmental Psychology, 5, 17-25.",
+      "sample": "Australian primary school children aged 8 and 9.",
+      "reliability": "Alpha .69 (affective) and .54 (cognitive).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "children"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-060",
+      "name": "Basic Empathy Scale",
+      "abbreviation": "BES",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 20,
+      "responseFormat": "5-point agreement scale; a 40-item development version exists.",
+      "purpose": "Measures affective and cognitive empathy in adolescents: sharing and understanding another person's emotions.",
+      "authors": "Jolliffe, D.; Farrington, D. P.",
+      "year": 2006,
+      "source": "Jolliffe, D., & Farrington, D. P. (2006). Development and validation of the Basic Empathy Scale. Journal of Adolescence, 29, 589-611. https://doi.org/10.1016/j.adolescence.2005.08.010",
+      "doi": "10.1016/j.adolescence.2005.08.010",
+      "articleUrl": "https://doi.org/10.1016/j.adolescence.2005.08.010",
+      "sample": "363 Year 10 students in the UK.",
+      "reliability": "Alpha .87 (.79 cognitive, .85 affective).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adolescents"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-061",
+      "name": "Griffith Empathy Measure",
+      "abbreviation": "GEM",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing",
+        "relationships-family"
+      ],
+      "itemCount": 23,
+      "responseFormat": "9-point agreement scale completed by a parent about the child.",
+      "purpose": "Parent-report measure of cognitive and affective empathy in children and adolescents.",
+      "authors": "Dadds, M. R.",
+      "year": 2008,
+      "source": "Dadds, M. R., et al. (2008). A measure of cognitive and affective empathy in children using parent ratings. Child Psychiatry and Human Development, 39, 111-122. https://doi.org/10.1007/s10578-007-0075-4",
+      "doi": "10.1007/s10578-007-0075-4",
+      "articleUrl": "https://doi.org/10.1007/s10578-007-0075-4",
+      "sample": "Parents of Australian children and adolescents.",
+      "reliability": "Alpha .81 overall; .62 cognitive and .83 affective.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "other",
+      "populations": [
+        "children",
+        "adolescents",
+        "parents-families"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Parent report"
+      ]
+    },
+    {
+      "id": "MPSC-062",
+      "name": "Questionnaire of Cognitive and Affective Empathy",
+      "abbreviation": "QCAE",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 31,
+      "responseFormat": "4-point forced-choice agreement scale.",
+      "purpose": "Measures cognitive empathy (perspective taking, online simulation) and affective empathy (emotion contagion, proximal and peripheral responsivity).",
+      "authors": "Reniers, R.; Corcoran, R.; Drake, R.; Shryane, N. M.; Vollm, B. A.",
+      "year": 2011,
+      "source": "Reniers, R., Corcoran, R., Drake, R., Shryane, N. M., & Vollm, B. A. (2011). The QCAE: A questionnaire of cognitive and affective empathy. Journal of Personality Assessment, 93, 84-95. https://doi.org/10.1080/00223891.2010.528484",
+      "doi": "10.1080/00223891.2010.528484",
+      "articleUrl": "https://doi.org/10.1080/00223891.2010.528484",
+      "sample": "925 adults, mostly from the UK.",
+      "reliability": "Subscale alphas .65 to .85.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-063",
+      "name": "Kids' Empathic Development Scale",
+      "abbreviation": "KEDS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "responseFormat": "Children view faceless pictures of social scenes, name or point to the emotion and answer questions about it.",
+      "purpose": "Measures cognitive, affective and behavioral empathy in primary school children using picture-based scenarios.",
+      "authors": "Reid, C.; Davis, D.; Horlin, C.; Anderson, M.; Baughman, N.; Campbell, C.",
+      "year": 2013,
+      "source": "Reid, C., Davis, D., Horlin, C., Anderson, M., Baughman, N., & Campbell, C. (2013). The kids' empathic development scale (KEDS): A multi-dimensional measure of empathy in primary school-aged children. British Journal of Developmental Psychology, 31, 231-256. https://doi.org/10.1111/bjdp.12002",
+      "doi": "10.1111/bjdp.12002",
+      "articleUrl": "https://doi.org/10.1111/bjdp.12002",
+      "sample": "Australian primary school children.",
+      "reliability": "Alpha .84 overall; .63 affective, .82 cognitive, .84 behavioral.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, predictive validity.",
+      "populations": [
+        "children"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Picture-based child interview",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-064",
+      "name": "Resilience Scale for Adults",
+      "abbreviation": "RSA",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 33,
+      "responseFormat": "7-point semantic differential format (a 37-item five-factor version also exists).",
+      "purpose": "Measures protective resources that support resilience in adults: personal competence, social competence, family cohesion, social resources and structured style.",
+      "authors": "Friborg, O.; Hjemdal, O.; Rosenvinge, J. H.; Martinussen, M.",
+      "year": 2003,
+      "source": "Friborg, O., Hjemdal, O., Rosenvinge, J. H., & Martinussen, M. (2003). A new rating scale for adult resilience: What are the central protective resources behind healthy adjustment? International Journal of Methods in Psychiatric Research, 12(2), 65-76. https://doi.org/10.1002/mpr.143",
+      "doi": "10.1002/mpr.143",
+      "articleUrl": "https://doi.org/10.1002/mpr.143",
+      "sample": "Norwegian adults, including patients and healthy controls.",
+      "reliability": "Alpha .67 to .90 across factors.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "parents-families",
+        "patients",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-066",
+      "name": "Child and Youth Resilience Measure",
+      "abbreviation": "CYRM-28",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 28,
+      "responseFormat": "5-point scale.",
+      "purpose": "Measures resilience in children and youth across individual, relational and contextual resources, designed to be culturally relevant.",
+      "authors": "Ungar, M.; Liebenberg, L.",
+      "year": 2011,
+      "source": "Ungar, M., & Liebenberg, L. (2011). Assessing resilience across cultures using mixed methods: Construction of the Child and Youth Resilience Measure. Journal of Mixed Methods Research, 5(2), 126-149. https://doi.org/10.1177/1558689811400607",
+      "doi": "10.1177/1558689811400607",
+      "articleUrl": "https://doi.org/10.1177/1558689811400607",
+      "sample": "Youth exposed to adversity in 11 countries.",
+      "reliability": "Subscale alphas .77 to .83.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "children",
+        "adolescents"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-069",
+      "name": "ClassMaps Survey",
+      "abbreviation": "CMS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing",
+        "education-learning"
+      ],
+      "itemCount": 55,
+      "responseFormat": "Rating scale; subscales of 5 to 8 items.",
+      "purpose": "Measures students' views of the classroom features that support academic engagement and resilience, such as relationships with the teacher and peers and self-determination.",
+      "authors": "Doll, B.; Kurien, S.; LeClair, C.; Spies, R.; Champion, A.; Osborn, A.",
+      "year": 2009,
+      "source": "Doll, B., Kurien, S., LeClair, C., Spies, R., Champion, A., & Osborn, A. (2009). The ClassMaps Survey: A framework for promoting positive classroom environments. In R. Gilman, E. S. Huebner, & M. J. Furlong (Eds.), Handbook of positive psychology in schools. Routledge. https://doi.org/10.4324/9780203884089-27",
+      "doi": "10.4324/9780203884089-27",
+      "articleUrl": "https://doi.org/10.4324/9780203884089-27",
+      "sample": "US elementary and middle school students.",
+      "reliability": "Subscale alphas consistently high (see source).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "children",
+        "adolescents",
+        "employees"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-070",
+      "name": "Miller Behavioral Style Scale",
+      "abbreviation": "MBSS",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "health-physical"
+      ],
+      "itemCount": 32,
+      "responseFormat": "Yes-no choices about strategies for four imagined stressful situations.",
+      "purpose": "Measures two styles of attending to threat: monitoring (seeking information) and blunting (distracting oneself), using imagined stressful scenarios.",
+      "authors": "Miller, S. M.",
+      "year": 1987,
+      "source": "Miller, S. M. (1987). Monitoring and blunting: Validation of a questionnaire to assess styles of information seeking under threat. Journal of Personality and Social Psychology, 52(2), 345-353. https://doi.org/10.1037/0022-3514.52.2.345",
+      "doi": "10.1037/0022-3514.52.2.345",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.52.2.345",
+      "sample": "College students and medical patients.",
+      "reliability": "Alpha from .67 (blunting) upward.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-073",
+      "name": "Sensation Seeking Scale (Form VI)",
+      "abbreviation": "SSS Form VI",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "responseFormat": "Forced choice between two statements.",
+      "purpose": "Measures the tendency to seek varied, novel and intense experiences: thrill and adventure seeking, experience seeking, disinhibition and boredom susceptibility.",
+      "authors": "Zuckerman, M.",
+      "year": 1994,
+      "source": "Zuckerman, M. (1994). Behavioral expressions and biosocial bases of sensation seeking. Cambridge University Press.",
+      "sample": "US and UK samples including a large English twin sample.",
+      "reliability": "Total alpha .83 to .86 for Form V (see source for Form VI).",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-074",
+      "name": "Impulsive Sensation Seeking Scale from ZKPQ",
+      "abbreviation": "ImpSS (ZKPQ)",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 19,
+      "responseFormat": "True-false items.",
+      "purpose": "Measures impulsive sensation seeking: acting without planning and seeking thrills, from the Zuckerman-Kuhlman Personality Questionnaire.",
+      "authors": "Zuckerman, M.; Kuhlman, D. M.; Joireman, J.; Teta, P.; Kraft, M.",
+      "year": 1993,
+      "source": "Zuckerman, M., Kuhlman, D. M., Joireman, J., Teta, P., & Kraft, M. (1993). A comparison of three structural models for personality: The big three, the big five, and the alternative five. Journal of Personality and Social Psychology, 65, 757-768. https://doi.org/10.1037/0022-3514.65.4.757",
+      "doi": "10.1037/0022-3514.65.4.757",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.65.4.757",
+      "sample": "522 undergraduates and a second sample of 157.",
+      "reliability": "Alpha .77 to .78.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-075",
+      "name": "Impulsive Sensation Seeking Scale from ZKPQ 69-item Short Form",
+      "abbreviation": "ImpSS (ZKPQ-69)",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "responseFormat": "True-false items.",
+      "purpose": "Measures impulsive sensation seeking within the 69-item short form of the Zuckerman-Kuhlman Personality Questionnaire.",
+      "authors": "Aluja, A.; Garcia, O.; Garcia, L. F.",
+      "year": 2003,
+      "source": "Aluja, A., Garcia, O., & Garcia, L. F. (2003). Psychometric properties of the Zuckerman-Kuhlman personality questionnaire (ZKPQ-III-R): A study of a shortened form. Personality and Individual Differences, 34, 1083-1097. https://doi.org/10.1016/s0191-8869(02)00097-1",
+      "doi": "10.1016/s0191-8869(02)00097-1",
+      "articleUrl": "https://doi.org/10.1016/s0191-8869(02)00097-1",
+      "sample": "1,006 Spanish undergraduates.",
+      "reliability": "Alpha .78 (men) and .81 (women).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-076",
+      "name": "ImpSS Scale from Cross-Cultural Shortened Form of the ZKPQ",
+      "abbreviation": "ImpSS (ZKPQ-50-CC)",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 10,
+      "responseFormat": "True-false items.",
+      "purpose": "Measures impulsive sensation seeking in a 50-item cross-cultural short form of the ZKPQ developed in four countries.",
+      "authors": "Aluja, A.; Rossier, J.; Garcia, L. F.; Angleitner, A.; Kuhlman, D. M.; Zuckerman, M.",
+      "year": 2006,
+      "source": "Aluja, A., Rossier, J., Garcia, L. F., Angleitner, A., Kuhlman, D. M., & Zuckerman, M. (2006). A cross-cultural shortened form of the ZKPQ (ZKPQ-50-CC) adapted to English, French, German and Spanish languages. Personality and Individual Differences, 41, 619-628. https://doi.org/10.1016/j.paid.2006.03.001",
+      "doi": "10.1016/j.paid.2006.03.001",
+      "articleUrl": "https://doi.org/10.1016/j.paid.2006.03.001",
+      "sample": "4,621 adults from Germany, Spain, Switzerland and the US.",
+      "reliability": "Alpha above .70 in each country for most scales.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-077",
+      "name": "Zuckerman-Kuhlman-Aluja Personality Questionnaire",
+      "abbreviation": "ZKA-PQ",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 200,
+      "responseFormat": "4-point agreement scale.",
+      "purpose": "Measures five personality domains (aggressiveness, activity, extraversion, neuroticism, sensation seeking) with four facets each.",
+      "authors": "Aluja, A.; Kuhlman, M.; Zuckerman, M.",
+      "year": 2010,
+      "source": "Aluja, A., Kuhlman, M., & Zuckerman, M. (2010). Development of the Zuckerman-Kuhlman-Aluja Personality Questionnaire (ZKA-PQ): A factor/facet version of the Zuckerman-Kuhlman Personality Questionnaire (ZKPQ). Journal of Personality Assessment, 92, 1-17. https://doi.org/10.1080/00223891.2010.497406",
+      "doi": "10.1080/00223891.2010.497406",
+      "articleUrl": "https://doi.org/10.1080/00223891.2010.497406",
+      "sample": "Spanish and American adult samples.",
+      "reliability": "Mean domain alpha .88 (Spain) and .91 (US).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report inventory"
+      ]
+    },
+    {
+      "id": "MPSC-078",
+      "name": "Novelty Seeking Scale",
+      "abbreviation": "NS (TCI-R)",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "responseFormat": "5-point scale.",
+      "purpose": "Measures novelty seeking: exploratory excitability, impulsiveness, extravagance and disorderliness, as part of the Temperament and Character Inventory-Revised.",
+      "authors": "Cloninger, C. R.; Svrakic, D. M.; Bayon, C.; Przybeck, T. R.",
+      "year": 1999,
+      "source": "Cloninger, C. R., Svrakic, D. M., Bayon, C., & Przybeck, T. R. (1999). Measurement of psychopathology as variants of personality. In C. R. Cloninger (Ed.), Personality and psychopathology. American Psychiatric Press. https://doi.org/10.1176/appi.books.9781615376322.lg03",
+      "doi": "10.1176/appi.books.9781615376322.lg03",
+      "articleUrl": "https://doi.org/10.1176/appi.books.9781615376322.lg03",
+      "sample": "Clinical and non-clinical samples in several languages, including a Spanish validation.",
+      "reliability": "Total NS alpha .63 in a Spanish sample; facets .45 to .67.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-079",
+      "name": "Brief Sensation Seeking Scale",
+      "abbreviation": "BSSS",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 8,
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Brief measure of sensation seeking covering experience seeking, boredom susceptibility, thrill and adventure seeking and disinhibition, designed for adolescents.",
+      "authors": "Hoyle, R. H.; Stephenson, M. T.; Palmgreen, P.; Lorch, E. P.; Donohew, R. L.",
+      "year": 2002,
+      "source": "Hoyle, R. H., Stephenson, M. T., Palmgreen, P., Lorch, E. P., & Donohew, R. L. (2002). Reliability and validity of a brief measure of sensation seeking. Personality and Individual Differences, 32, 401-414. https://doi.org/10.1016/s0191-8869(01)00032-0",
+      "doi": "10.1016/s0191-8869(01)00032-0",
+      "articleUrl": "https://doi.org/10.1016/s0191-8869(01)00032-0",
+      "sample": "1,302 US middle and high school students.",
+      "reliability": "Alpha .74 to .79 for most groups (.68 in one).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adolescents"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-080",
+      "name": "Mayer-Salovey-Caruso Emotional Intelligence Test",
+      "abbreviation": "MSCEIT",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 141,
+      "responseFormat": "Performance tasks with consensus or expert scoring; about 30 to 45 minutes.",
+      "purpose": "Ability test of emotional intelligence: perceiving, using, understanding and managing emotions, scored against consensus or expert answers.",
+      "authors": "Mayer, J. D.; Salovey, P.; Caruso, D. R.",
+      "year": 2002,
+      "source": "Mayer, J. D., Salovey, P., & Caruso, D. R. (2002). Mayer-Salovey-Caruso Emotional Intelligence Test (MSCEIT): User's manual. Multi-Health Systems.",
+      "sample": "Over 5,000 respondents from more than 50 research sites.",
+      "reliability": "Split-half reliability at total, area and branch levels (see source).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, predictive validity.",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Ability test"
+      ]
+    },
+    {
+      "id": "MPSC-081",
+      "name": "Levels of Emotional Awareness Scale",
+      "abbreviation": "LEAS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 20,
+      "responseFormat": "Open written answers to brief scenarios, scored 0 to 4 for level of awareness.",
+      "purpose": "Measures emotional awareness: how complex and differentiated a person's descriptions of their own and others' feelings are in imagined scenes.",
+      "authors": "Lane, R. D.; Quinlan, D. M.; Schwartz, G. E.; Walker, P. A.; Zeitlin, S. B.",
+      "year": 1990,
+      "source": "Lane, R. D., Quinlan, D. M., Schwartz, G. E., Walker, P. A., & Zeitlin, S. B. (1990). The levels of emotional awareness scale: A cognitive-developmental measure of emotion. Journal of Personality Assessment, 55, 124-134. https://doi.org/10.1080/00223891.1990.9674052",
+      "doi": "10.1080/00223891.1990.9674052",
+      "articleUrl": "https://doi.org/10.1080/00223891.1990.9674052",
+      "sample": "Undergraduates and later larger samples.",
+      "reliability": "Alpha .81.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Performance-based scored responses"
+      ]
+    },
+    {
+      "id": "MPSC-082",
+      "name": "Situational Test of Emotional Understanding/Management",
+      "abbreviation": "STEU/STEM",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 42,
+      "responseFormat": "Multiple-choice situational judgment items (STEU 42; STEM 44).",
+      "purpose": "Ability tests of emotional intelligence: understanding what emotions arise in situations (STEU) and choosing effective ways to manage emotions (STEM).",
+      "authors": "MacCann, C.; Roberts, R. D.",
+      "year": 2008,
+      "source": "MacCann, C., & Roberts, R. D. (2008). New paradigms for assessing emotional intelligence: Theory and data. Emotion, 8, 540-551. https://doi.org/10.1037/a0012746",
+      "doi": "10.1037/a0012746",
+      "articleUrl": "https://doi.org/10.1037/a0012746",
+      "sample": "207 psychology undergraduates and a community sample.",
+      "reliability": "Alpha .71 (STEU); .68 to .92 for STEM formats.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity.",
+      "populations": [
+        "college-students",
+        "general"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Ability test"
+      ]
+    },
+    {
+      "id": "MPSC-083",
+      "name": "Trait Meta-Mood Scale",
+      "abbreviation": "TMMS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 48,
+      "responseFormat": "5-point agreement scale; 30-item and 24-item Spanish versions exist.",
+      "purpose": "Measures how people reflect on their moods: attention to feelings, clarity of feelings and mood repair.",
+      "authors": "Salovey, P.; Mayer, J. D.; Goldman, S.; Turvey, C.; Palfai, T.",
+      "year": 1995,
+      "source": "Salovey, P., Mayer, J. D., Goldman, S., Turvey, C., & Palfai, T. (1995). Emotional attention, clarity, and repair: Exploring emotional intelligence using the Trait Meta-Mood Scale. In J. W. Pennebaker (Ed.), Emotion, disclosure, and health (pp. 125-154). https://doi.org/10.1037/10182-006",
+      "doi": "10.1037/10182-006",
+      "articleUrl": "https://doi.org/10.1037/10182-006",
+      "sample": "US undergraduates.",
+      "reliability": "Alpha .82 to .87 for the three subscales.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-086",
+      "name": "Workgroup Emotional Intelligence Profile",
+      "abbreviation": "WEIP",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing",
+        "work-organizations"
+      ],
+      "itemCount": 30,
+      "responseFormat": "7-point agreement scale; a shorter WEIP-S exists.",
+      "purpose": "Measures the emotional intelligence of work team members: dealing with one's own emotions and with others' emotions.",
+      "authors": "Jordan, P. J.; Ashkanasy, N. M.; Hartel, C. E. J.; Hooper, G. S.",
+      "year": 2002,
+      "source": "Jordan, P. J., Ashkanasy, N. M., Hartel, C. E. J., & Hooper, G. S. (2002). Workgroup emotional intelligence: Scale development and relationship to team process effectiveness and goal focus. Human Resource Management Review, 12(2), 195-214. https://doi.org/10.1016/s1053-4822(02)00046-3",
+      "doi": "10.1016/s1053-4822(02)00046-3",
+      "articleUrl": "https://doi.org/10.1016/s1053-4822(02)00046-3",
+      "sample": "Australian work team members and students.",
+      "reliability": "Total alpha .80; broad scales .79 to .80; subscales .71 to .80.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-087",
+      "name": "Multidimensional Emotional Intelligence Assessment",
+      "abbreviation": "MEIA",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "emotion-wellbeing"
+      ],
+      "itemCount": 150,
+      "responseFormat": "6-point agreement scale; a 122-item workplace version (MEIA-W) exists.",
+      "purpose": "Measures ten dimensions of emotional intelligence, such as recognizing, regulating and using emotions, empathy and creative thinking.",
+      "authors": "Tett, R. P.; Fox, K. E.; Wang, A.",
+      "year": 2005,
+      "source": "Tett, R. P., Fox, K. E., & Wang, A. (2005). Development and validation of a self-report measure of emotional intelligence as a multidimensional trait domain. Personality and Social Psychology Bulletin, 31, 859-888. https://doi.org/10.1177/0146167204272860",
+      "doi": "10.1177/0146167204272860",
+      "articleUrl": "https://doi.org/10.1177/0146167204272860",
+      "sample": "US undergraduates.",
+      "reliability": "Dimension alphas .74 to .83 (average .79).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report inventory"
+      ]
+    },
+    {
+      "id": "MPSC-090",
+      "name": "Attachment Style Questionnaire",
+      "abbreviation": "ASQ",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family"
+      ],
+      "itemCount": 40,
+      "responseFormat": "6-point agreement scale.",
+      "purpose": "Measures adult attachment without assuming a current romantic relationship: confidence, discomfort with closeness, need for approval, preoccupation with relationships and relationships as secondary.",
+      "authors": "Feeney, J. A.; Noller, P.; Hanrahan, M.",
+      "year": 1994,
+      "source": "Feeney, J. A., Noller, P., & Hanrahan, M. (1994). Assessing adult attachment. In M. B. Sperling & W. H. Berman (Eds.), Attachment in adults: Clinical and developmental perspectives (pp. 128-152). Guilford.",
+      "sample": "Australian undergraduates and Grade 8 students.",
+      "reliability": "Subscale alphas .76 to .84.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-091",
+      "name": "Adult Attachment Questionnaire",
+      "abbreviation": "AAQ",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family"
+      ],
+      "itemCount": 17,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures adult attachment orientations in close relationships: avoidance and ambivalence (anxiety).",
+      "authors": "Simpson, J. A.; Rholes, W. S.; Phillips, D.",
+      "year": 1996,
+      "source": "Simpson, J. A., Rholes, W. S., & Phillips, D. (1996). Conflict in close relationships: An attachment perspective. Journal of Personality and Social Psychology, 71, 899-914. https://doi.org/10.1037/0022-3514.71.5.899",
+      "doi": "10.1037/0022-3514.71.5.899",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.71.5.899",
+      "sample": "Dating couples (123 in the factor analysis).",
+      "reliability": "Alpha .70 to .76.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "couples",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-092",
+      "name": "State Adult Attachment Measure",
+      "abbreviation": "SAAM",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family"
+      ],
+      "itemCount": 21,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures momentary (state) attachment security, anxiety and avoidance.",
+      "authors": "Gillath, O.; Hart, J.; Noftle, E. E.; Stockdale, G. D.",
+      "year": 2009,
+      "source": "Gillath, O., Hart, J., Noftle, E. E., & Stockdale, G. D. (2009). Development and validation of a state adult attachment measure (SAAM). Journal of Research in Personality, 43(3), 362-373. https://doi.org/10.1016/j.jrp.2008.12.009",
+      "doi": "10.1016/j.jrp.2008.12.009",
+      "articleUrl": "https://doi.org/10.1016/j.jrp.2008.12.009",
+      "sample": "347 US undergraduates; replicated with Dutch students.",
+      "reliability": "Alpha .83 to .87.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-093",
+      "name": "Pet Attachment Questionnaire",
+      "abbreviation": "PAQ",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family"
+      ],
+      "itemCount": 26,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures attachment anxiety and avoidance in people's relationships with their pets.",
+      "authors": "Zilcha-Mano, S.; Mikulincer, M.; Shaver, P. R.",
+      "year": 2011,
+      "source": "Zilcha-Mano, S., Mikulincer, M., & Shaver, P. R. (2011). An attachment perspective on human-pet relationships: Conceptualization and assessment of pet attachment orientations. Journal of Research in Personality, 45, 345-357. https://doi.org/10.1016/j.jrp.2011.04.001",
+      "doi": "10.1016/j.jrp.2011.04.001",
+      "articleUrl": "https://doi.org/10.1016/j.jrp.2011.04.001",
+      "sample": "300 Israeli pet owners aged 13 to 68.",
+      "reliability": "Alpha .86 (anxiety) and .87 (avoidance).",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-094",
+      "name": "Caregiving System Scale",
+      "abbreviation": "CSS",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family"
+      ],
+      "itemCount": 20,
+      "responseFormat": "7-point self-descriptiveness scale.",
+      "purpose": "Measures hyperactivation and deactivation of the caregiving system: how people respond when others need help.",
+      "authors": "Shaver, P. R.; Mikulincer, M.; Shemesh-Iron, M.",
+      "year": 2010,
+      "source": "Shaver, P. R., Mikulincer, M., & Shemesh-Iron, M. (2010). A behavioral-systems perspective on prosocial behavior. In M. Mikulincer & P. Shaver (Eds.), Prosocial motives, emotions, and behavior (pp. 73-92). https://doi.org/10.1037/12061-004",
+      "doi": "10.1037/12061-004",
+      "articleUrl": "https://doi.org/10.1037/12061-004",
+      "sample": "Israeli and American undergraduates.",
+      "reliability": "Alpha .81 to .88.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-095",
+      "name": "Social Support Scale Based on Attachment Theory",
+      "abbreviation": "SSS",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family"
+      ],
+      "itemCount": 45,
+      "responseFormat": "Rating scale; see source.",
+      "purpose": "Measures beliefs about and use of social support from an attachment perspective, including positive and negative beliefs about others' support.",
+      "authors": "Frias, M.; Shaver, P. R.; Diaz-Loving, R.",
+      "year": 2014,
+      "source": "Frias, M., Shaver, P. R., & Diaz-Loving, R. (2014). Individualism and collectivism as moderators of the association between attachment insecurities, coping, and social support. Journal of Social and Personal Relationships, 31, 3-31. https://doi.org/10.1177/0265407513484631",
+      "doi": "10.1177/0265407513484631",
+      "articleUrl": "https://doi.org/10.1177/0265407513484631",
+      "sample": "366 US undergraduates.",
+      "reliability": "Subscale alphas from .79 (see source).",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-096",
+      "name": "Power Behavioral System Scale",
+      "abbreviation": "PBSS",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family"
+      ],
+      "responseFormat": "7-point self-descriptiveness scale.",
+      "purpose": "Measures hyperactivation and deactivation of the power (assertion) behavioral system during disagreements and conflicts.",
+      "authors": "Shaver, P. R.; Segev, M.; Mikulincer, M.",
+      "year": 2011,
+      "source": "Shaver, P. R., Segev, M., & Mikulincer, M. (2011). A behavioral systems perspective on power and aggression. In P. R. Shaver & M. Mikulincer (Eds.), Human aggression and violence (pp. 71-87). https://doi.org/10.1037/12346-004",
+      "doi": "10.1037/12346-004",
+      "articleUrl": "https://doi.org/10.1037/12346-004",
+      "sample": "362 Israeli undergraduates.",
+      "reliability": "Alpha .85 and .90; four-month test-retest .74 and .79.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-097",
+      "name": "Study of Values, 4th Edition",
+      "abbreviation": "SOV4",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation"
+      ],
+      "responseFormat": "Ipsative point allocation between paired value statements.",
+      "purpose": "Measures the relative importance of six value types: theoretical, economic, aesthetic, social, political and religious.",
+      "authors": "Kopelman, R. E.; Rovenpor, J. L.; Guan, M.",
+      "year": 2003,
+      "source": "Kopelman, R. E., Rovenpor, J. L., & Guan, M. (2003). The Study of Values: Construction of the fourth edition. Journal of Vocational Behavior, 62, 203-220. https://doi.org/10.1016/s0001-8791(02)00047-7",
+      "doi": "10.1016/s0001-8791(02)00047-7",
+      "articleUrl": "https://doi.org/10.1016/s0001-8791(02)00047-7",
+      "sample": "121 graduate and 58 undergraduate business students.",
+      "reliability": "Mean alpha .67 across the six values.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report inventory",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-098",
+      "name": "Virtues Scale",
+      "abbreviation": "VS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation"
+      ],
+      "itemCount": 140,
+      "responseFormat": "Rating scale of how accurately each virtue describes the respondent.",
+      "purpose": "Measures virtue-based personality: empathy, order, resourcefulness and serenity.",
+      "authors": "Cawley, M. J.; Martin, J. E.; Johnson, J. A.",
+      "year": 2000,
+      "source": "Cawley, M. J., III, Martin, J. E., & Johnson, J. A. (2000). A virtues approach to personality. Personality and Individual Differences, 28, 997-1013. https://doi.org/10.1016/s0191-8869(99)00207-x",
+      "doi": "10.1016/s0191-8869(99)00207-x",
+      "articleUrl": "https://doi.org/10.1016/s0191-8869(99)00207-x",
+      "sample": "390 undergraduates; two validation samples of 181 and 143.",
+      "reliability": "Alpha .80 to .93 across subscales and samples.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-099",
+      "name": "Schwartz Value Survey",
+      "abbreviation": "SVS",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation"
+      ],
+      "itemCount": 56,
+      "responseFormat": "9-point importance scale from opposed to my values (-1) to supreme importance (7).",
+      "purpose": "Measures the importance of ten basic human values, such as power, achievement, benevolence, tradition and universalism, as guiding principles in life.",
+      "authors": "Schwartz, S. H.",
+      "year": 1992,
+      "source": "Schwartz, S. H. (1992). Universals in the content and structure of values: Theoretical advances and empirical tests in 20 countries. Advances in Experimental Social Psychology, 25, 1-65. https://doi.org/10.1016/s0065-2601(08)60281-6",
+      "doi": "10.1016/s0065-2601(08)60281-6",
+      "articleUrl": "https://doi.org/10.1016/s0065-2601(08)60281-6",
+      "sample": "Students and school teachers in 20 countries.",
+      "reliability": "Mean value-type alphas .55 to .75.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "employees"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-101",
+      "name": "Moral Foundations Questionnaire",
+      "abbreviation": "MFQ",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "cognition-motivation",
+        "social-attitudes-culture"
+      ],
+      "itemCount": 30,
+      "responseFormat": "6-point relevance and agreement scales; a 20-item short form exists.",
+      "purpose": "Measures how much people rely on five moral foundations: harm, fairness, ingroup loyalty, authority and purity.",
+      "authors": "Graham, J.; Nosek, B. A.; Haidt, J.; Iyer, R.; Koleva, S.; Ditto, P. H.",
+      "year": 2011,
+      "source": "Graham, J., Nosek, B. A., Haidt, J., Iyer, R., Koleva, S., & Ditto, P. H. (2011). Mapping the moral domain. Journal of Personality and Social Psychology, 101, 366-385. https://doi.org/10.1037/a0021847",
+      "doi": "10.1037/a0021847",
+      "articleUrl": "https://doi.org/10.1037/a0021847",
+      "sample": "Large internet samples (over 34,000 for the final version).",
+      "reliability": "Moderate alphas across the five foundations (see source).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-102",
+      "name": "Attachment to God Scale",
+      "abbreviation": "AGS",
+      "collection": "Psychological",
+      "groups": [
+        "religion-spirituality"
+      ],
+      "itemCount": 9,
+      "responseFormat": "7-point scale from not characteristic of me to characteristic of me.",
+      "purpose": "Measures attachment to God in two dimensions: avoidance and anxiety.",
+      "authors": "Rowatt, W. C.; Kirkpatrick, L. A.",
+      "year": 2002,
+      "source": "Rowatt, W. C., & Kirkpatrick, L. A. (2002). Two dimensions of attachment to God and their relation to affect, religiosity, and personality constructs. Journal for the Scientific Study of Religion, 41(4), 637-651. https://doi.org/10.1111/1468-5906.00143",
+      "doi": "10.1111/1468-5906.00143",
+      "articleUrl": "https://doi.org/10.1111/1468-5906.00143",
+      "sample": "120 community adults and 254 undergraduates.",
+      "reliability": "Alpha .92 (avoidance) and .80 (anxiety).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-103",
+      "name": "Trust/Mistrust in God Scale",
+      "abbreviation": "TMGS",
+      "collection": "Psychological",
+      "groups": [
+        "religion-spirituality"
+      ],
+      "itemCount": 16,
+      "responseFormat": "5-point scale from not at all to very much; a 6-item short form exists.",
+      "purpose": "Measures trust and mistrust in God, especially in Jewish samples.",
+      "authors": "Rosmarin, D. H.; Pargament, K. I.; Mahoney, A.",
+      "year": 2009,
+      "source": "Rosmarin, D. H., Pargament, K. I., & Mahoney, A. (2009). The role of religiousness in anxiety, depression and happiness in a Jewish community sample: A preliminary investigation. Mental Health Religion and Culture, 12(2), 97-113. https://doi.org/10.1080/13674670802321933",
+      "doi": "10.1080/13674670802321933",
+      "articleUrl": "https://doi.org/10.1080/13674670802321933",
+      "sample": "565 Jewish adults.",
+      "reliability": "Alpha .96 (trust) and .76 (mistrust).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-104",
+      "name": "Religious Coping Index",
+      "abbreviation": "RCI",
+      "collection": "Psychological",
+      "groups": [
+        "religion-spirituality"
+      ],
+      "itemCount": 3,
+      "responseFormat": "Interviewer-administered; answers combined on a 0 to 10 scale.",
+      "purpose": "Brief global measure of how much a person relies on religious beliefs and practices to cope with stress.",
+      "authors": "Koenig, H. G.; Cohen, H. J.; Blazer, D. G.; Pieper, C.; Meador, K. G.; Shelp, F.; Goli, V.; DiPasquale, B.",
+      "year": 1992,
+      "source": "Koenig, H. G., Cohen, H. J., Blazer, D. G., Pieper, C., Meador, K. G., Shelp, F., Goli, V., & DiPasquale, B. (1992). Religious coping and depression among elderly, hospitalized medically ill men. American Journal of Psychiatry, 149, 1693-1700. https://doi.org/10.1176/ajp.149.12.1693",
+      "doi": "10.1176/ajp.149.12.1693",
+      "articleUrl": "https://doi.org/10.1176/ajp.149.12.1693",
+      "sample": "Hospitalized male veterans in North Carolina (850 aged 65 and older; 161 aged 18 to 40).",
+      "reliability": "Alpha .82; 24-hour test-retest high (see source).",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity, predictive validity.",
+      "populations": [
+        "patients"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Interview-administered scale"
+      ]
+    },
+    {
+      "id": "MPSC-106",
+      "name": "JCOPE",
+      "abbreviation": "JCOPE",
+      "collection": "Psychological",
+      "groups": [
+        "emotion-wellbeing",
+        "religion-spirituality"
+      ],
+      "itemCount": 16,
+      "responseFormat": "5-point frequency scale from never to always.",
+      "purpose": "Measures positive and negative religious coping within the Jewish tradition.",
+      "authors": "Rosmarin, D. H.; Pargament, K. I.; Krumrei, E. J.",
+      "year": 2009,
+      "source": "Rosmarin, D. H., Pargament, K. I., & Krumrei, E. J. (2009). Religious coping among Jews: Development and initial validation of the JCOPE. Journal of Clinical Psychology, 65(7), 670-683. https://doi.org/10.1002/jclp.20574",
+      "doi": "10.1002/jclp.20574",
+      "articleUrl": "https://doi.org/10.1002/jclp.20574",
+      "sample": "468 Jewish adults from congregations in New York and the Midwest.",
+      "reliability": "Alpha .93 (positive) and .69 (negative).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-108",
+      "name": "Santosh-Francis Scale of Attitude towards Hinduism",
+      "abbreviation": "SFSAH",
+      "collection": "Psychological",
+      "groups": [
+        "religion-spirituality"
+      ],
+      "itemCount": 19,
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Measures a positive attitude toward Hinduism along a single dimension.",
+      "authors": "Francis, L. J.; Santosh, R.; Robbins, M.; Vij, S.",
+      "year": 2008,
+      "source": "Francis, L. J., Santosh, R., Robbins, M., & Vij, S. (2008). Assessing attitude toward Hinduism: The Santosh-Francis Scale. Mental Health, Religion and Culture, 11(6), 609-621. https://doi.org/10.1080/13674670701846469",
+      "doi": "10.1080/13674670701846469",
+      "articleUrl": "https://doi.org/10.1080/13674670701846469",
+      "sample": "330 young people aged 12 to 35 at a Hindu youth festival in London.",
+      "reliability": "Alpha .83 to .87.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity.",
+      "respondent": "self",
+      "populations": [
+        "adolescents"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-109",
+      "name": "Buddhist Beliefs and Practices Scale",
+      "abbreviation": "BBPS",
+      "collection": "Psychological",
+      "groups": [
+        "religion-spirituality"
+      ],
+      "itemCount": 11,
+      "responseFormat": "Rating scale; see source.",
+      "purpose": "Measures Buddhist beliefs and practices.",
+      "authors": "Emavardhana, T.; Tori, C. D.",
+      "year": 1997,
+      "source": "Emavardhana, T., & Tori, C. D. (1997). Changes in self-concept, ego defense mechanisms, and religiosity following seven-day Vipassana meditation retreats. Journal for the Scientific Study of Religion, 36(2), 194-206. https://doi.org/10.2307/1387552",
+      "doi": "10.2307/1387552",
+      "articleUrl": "https://doi.org/10.2307/1387552",
+      "sample": "438 members of the Young Buddhist Association of Thailand.",
+      "reliability": "Alpha .69 and .87 in two samples.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-110",
+      "name": "New Age Orientation Scale",
+      "abbreviation": "NAOS",
+      "collection": "Psychological",
+      "groups": [
+        "religion-spirituality"
+      ],
+      "itemCount": 22,
+      "responseFormat": "Rating scale; see source.",
+      "purpose": "Measures beliefs and practices typical of New Age spirituality, such as astrology, healing and spiritual energies.",
+      "authors": "Granqvist, P.; Hagekull, B.",
+      "year": 2001,
+      "source": "Granqvist, P., & Hagekull, B. (2001). Seeking security in the new age: On attachment and emotional compensation. Journal for the Scientific Study of Religion, 40(3), 527-545. https://doi.org/10.1111/0021-8294.00075",
+      "doi": "10.1111/0021-8294.00075",
+      "articleUrl": "https://doi.org/10.1111/0021-8294.00075",
+      "sample": "50 New Age believers and comparison groups in Sweden.",
+      "reliability": "Alpha .95.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-112",
+      "name": "Trimmed MACH",
+      "abbreviation": "MACH*",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 5,
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Short measure of Machiavellianism derived from the Mach IV using item response theory.",
+      "authors": "Rauthmann, J.",
+      "year": 2013,
+      "source": "Rauthmann, J. (2013). Investigating the Mach IV with item response theory and proposing the trimmed Mach*. Journal of Personality Assessment, 95, 388-397. https://doi.org/10.1080/00223891.2012.742905",
+      "doi": "10.1080/00223891.2012.742905",
+      "articleUrl": "https://doi.org/10.1080/00223891.2012.742905",
+      "sample": "528 German-speaking adults online.",
+      "reliability": "Alpha .77.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-114",
+      "name": "Machiavellian Personality Scale",
+      "abbreviation": "MPS",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 16,
+      "responseFormat": "Agreement scale.",
+      "purpose": "Measures Machiavellianism in four parts: distrust of others, amoral manipulation, desire for control and desire for status.",
+      "authors": "Dahling, J. J.; Whitaker, B. G.; Levy, P. E.",
+      "year": 2009,
+      "source": "Dahling, J. J., Whitaker, B. G., & Levy, P. E. (2009). The development and validation of a new Machiavellianism scale. Journal of Management, 35, 219-257. https://doi.org/10.1177/0149206308318618",
+      "doi": "10.1177/0149206308318618",
+      "articleUrl": "https://doi.org/10.1177/0149206308318618",
+      "sample": "US students and employees.",
+      "reliability": "Alpha .79 to .88.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity.",
+      "respondent": "self",
+      "populations": [
+        "employees"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-115",
+      "name": "Narcissistic Admiration and Rivalry Questionnaire",
+      "abbreviation": "NARQ",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 18,
+      "responseFormat": "6-point agreement scale; a 6-item brief version exists.",
+      "purpose": "Measures two forms of narcissism: admiration (self-promotion) and rivalry (self-defense through derogating others).",
+      "authors": "Back, M. D.; Kufner, A. C. P.; Dufner, M.; Gerlach, T. M.; Rauthmann, J. F.; Denissen, J. J. A.",
+      "year": 2013,
+      "source": "Back, M. D., Kufner, A. C. P., Dufner, M., Gerlach, T. M., Rauthmann, J. F., & Denissen, J. J. A. (2013). Narcissistic admiration and rivalry: Disentangling the bright and dark sides of narcissism. Journal of Personality and Social Psychology, 105, 1013-1037. https://doi.org/10.1037/a0034431",
+      "doi": "10.1037/a0034431",
+      "articleUrl": "https://doi.org/10.1037/a0034431",
+      "sample": "Seven samples, over 4,000 German and English speakers.",
+      "reliability": "Alpha .88 (admiration) and .83 (rivalry).",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-117",
+      "name": "Psychological Entitlement Scale",
+      "abbreviation": "PES",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 9,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures psychological entitlement: a stable sense that one deserves more and is entitled to more than others.",
+      "authors": "Campbell, W. K.; Bonacci, A. M.; Shelton, J.; Exline, J. J.; Bushman, B. J.",
+      "year": 2004,
+      "source": "Campbell, W. K., Bonacci, A. M., Shelton, J., Exline, J. J., & Bushman, B. J. (2004). Psychological entitlement: Interpersonal consequences and validation of a self-report measure. Journal of Personality Assessment, 83, 29-45. https://doi.org/10.1207/s15327752jpa8301_04",
+      "doi": "10.1207/s15327752jpa8301_04",
+      "articleUrl": "https://doi.org/10.1207/s15327752jpa8301_04",
+      "sample": "262 University of Georgia undergraduates.",
+      "reliability": "See source.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-118",
+      "name": "Communal Narcissism Inventory",
+      "abbreviation": "CNI",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 16,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures communal narcissism: grandiose self-views in communal areas such as helpfulness, warmth and trustworthiness.",
+      "authors": "Gebauer, J. E.; Sedikides, C.; Verplanken, B.; Maio, G. R.",
+      "year": 2012,
+      "source": "Gebauer, J. E., Sedikides, C., Verplanken, B., & Maio, G. R. (2012). Communal narcissism. Journal of Personality and Social Psychology, 103, 854-878. https://doi.org/10.1037/a0029629",
+      "doi": "10.1037/a0029629",
+      "articleUrl": "https://doi.org/10.1037/a0029629",
+      "sample": "Students and online samples in Germany, the US and the UK.",
+      "reliability": "Alpha .86 to .95; eight-week test-retest .71.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-119",
+      "name": "Egoism Scale",
+      "abbreviation": "ES",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 20,
+      "responseFormat": "5-point agreement scale (a 3-point version has also been used).",
+      "purpose": "Measures egoism: the tendency to put one's own interests first at the expense of others.",
+      "authors": "Weigel, R. H.; Hessing, D. J.; Elffers, H.",
+      "year": 1999,
+      "source": "Weigel, R. H., Hessing, D. J., & Elffers, H. (1999). Egoism: Concept, measurement and implications for deviance. Psychology, Crime & Law, 5, 349-378. https://doi.org/10.1080/10683169908401777",
+      "doi": "10.1080/10683169908401777",
+      "articleUrl": "https://doi.org/10.1080/10683169908401777",
+      "sample": "887 Dutch adults and 258 US adults.",
+      "reliability": "Alpha .80 to .84; nine-month test-retest .73.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-120",
+      "name": "Short Sadistic Impulse Scale",
+      "abbreviation": "SSIS",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 10,
+      "responseFormat": "Agree-disagree items.",
+      "purpose": "Measures sadistic impulses: enjoyment of hurting or dominating others.",
+      "authors": "O'Meara, A.; Davies, J.; Hammond, S.",
+      "year": 2011,
+      "source": "O'Meara, A., Davies, J., & Hammond, S. (2011). The psychometric properties and utility of the short sadistic impulse scale (SSIS). Psychological Assessment, 23, 523-531. https://doi.org/10.1037/a0022400",
+      "doi": "10.1037/a0022400",
+      "articleUrl": "https://doi.org/10.1037/a0022400",
+      "sample": "407 undergraduates and later community samples.",
+      "reliability": "Alpha .86 to .87.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students",
+        "general"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-122",
+      "name": "Sensational Interests Questionnaire",
+      "abbreviation": "SIQ-R",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 19,
+      "responseFormat": "Rating of interest in each topic.",
+      "purpose": "Measures interest in violent and unusual topics: militarism, paranormal beliefs and deviant group identity.",
+      "authors": "Egan, V.; Figueredo, A. J.; Wolf, P.; McBride, K.; Sefcek, J.; Vasquez, G.; Charles, K.",
+      "year": 2005,
+      "source": "Egan, V., Figueredo, A. J., Wolf, P., McBride, K., Sefcek, J., Vasquez, G., & Charles, K. (2005). Sensational interests, mating effort, and personality: Evidence for cross-cultural validity. Journal of Individual Differences, 26(1), 11-19. https://doi.org/10.1027/1614-0001.26.1.11",
+      "doi": "10.1027/1614-0001.26.1.11",
+      "articleUrl": "https://doi.org/10.1027/1614-0001.26.1.11",
+      "sample": "301 community adults; later 1,321 in a cross-cultural study.",
+      "reliability": "Alpha .86 (militarism), .81 (paranormal), .41 (deviant identity).",
+      "validity": "Evidence reported: concurrent validity, convergent validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-124",
+      "name": "Perfectionistic Self-Presentation Scale",
+      "abbreviation": "PSPS",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 27,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures perfectionistic self-presentation: promoting one's perfection and hiding or not disclosing imperfections.",
+      "authors": "Hewitt, P. L.; Flett, G.; Sherry, S. B.",
+      "year": 2003,
+      "source": "Hewitt, P. L., Flett, G. L., Sherry, S. B., Habke, M., Parkin, M., Lam, R. W., McMurtry, B., Ediger, E., Fairlie, P., & Stein, M. B. (2003). The interpersonal expression of perfection: Perfectionistic self-presentation and psychological distress. Journal of Personality and Social Psychology, 84, 1303-1325. https://doi.org/10.1037/0022-3514.84.6.1303",
+      "doi": "10.1037/0022-3514.84.6.1303",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.84.6.1303",
+      "sample": "661 students and 12 further samples.",
+      "reliability": "Alpha .83 and higher for two facets; lower for nondisclosure.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-126",
+      "name": "World Values Survey",
+      "abbreviation": "WVS",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "responseFormat": "Mixed response formats; 16 items define the two cultural dimensions.",
+      "purpose": "Large survey of values and beliefs used to place societies on traditional versus secular-rational and survival versus self-expression dimensions.",
+      "authors": "Inglehart, R.; Baker, W. E.",
+      "year": 2000,
+      "source": "Inglehart, R., & Baker, W. E. (2000). Modernization, cultural change, and the persistence of traditional values. American Sociological Review, 65, 19-51. https://doi.org/10.1177/000312240006500103",
+      "doi": "10.1177/000312240006500103",
+      "articleUrl": "https://doi.org/10.1177/000312240006500103",
+      "sample": "Representative national samples in over 65 societies.",
+      "reliability": "Reported at the society level (see source).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Survey (country-level)",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-128",
+      "name": "Cultural Orientation Scale",
+      "abbreviation": "COS",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "itemCount": 26,
+      "responseFormat": "7-point agreement scale.",
+      "purpose": "Measures individualistic versus collectivistic orientation with normative and evaluative parts.",
+      "authors": "Bierbrauer, G.; Meyer, H.; Wolfradt, U.",
+      "year": 1994,
+      "source": "Bierbrauer, G., Meyer, H., & Wolfradt, U. (1994). Measurement of normative and evaluative aspects in individualistic and collectivistic orientations: The Cultural Orientation Scale (COS). In U. Kim, H. C. Triandis, C. Kagitcibasi, S.-C. Choi, & G. Yoon (Eds.), Individualism and collectivism: Theory, method, and applications. Sage.",
+      "sample": "German and Korean students.",
+      "reliability": "Alpha .70 (Korea) and .56 (Germany).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-129",
+      "name": "Cross-cultural (Chinese) Personality Assessment Inventory",
+      "abbreviation": "CPAI-2",
+      "collection": "Psychological",
+      "groups": [
+        "personality",
+        "social-attitudes-culture"
+      ],
+      "itemCount": 541,
+      "responseFormat": "Yes-no items; forms with 341 and 268 items exist.",
+      "purpose": "Comprehensive personality inventory developed in China that includes indigenous Chinese traits as well as clinical and validity scales.",
+      "authors": "Cheung, F. M.; Cheung, S.-F.; Zhang, J.-X.",
+      "year": 2004,
+      "source": "Cheung, F. M., Cheung, S.-F., & Zhang, J.-X. (2004). What is 'Chinese' personality? Subgroup differences in the Chinese Personality Assessment Inventory (CPAI-2). Acta Psychologica Sinica, 36, 491-499.",
+      "sample": "Chinese normative samples from Hong Kong and mainland China.",
+      "reliability": "Mean alpha .67 (.47 to .85); one-week test-retest .56 to .94.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report inventory"
+      ]
+    },
+    {
+      "id": "MPSC-130",
+      "name": "Social Axioms Survey",
+      "abbreviation": "SAS",
+      "collection": "Psychological",
+      "groups": [
+        "cognition-motivation",
+        "social-attitudes-culture"
+      ],
+      "itemCount": 60,
+      "responseFormat": "5-point scale from strongly disbelieve to strongly believe; 109- and 40-item versions exist.",
+      "purpose": "Measures general beliefs about how the world works, such as social cynicism, reward for application, social complexity, fate control and religiosity.",
+      "authors": "Leung, K.; Bond, M. H.; Reimel de Carrasquel, S.; Munoz, C.; Hernandez, M.; Murakami, F.",
+      "year": 2002,
+      "source": "Leung, K., Bond, M. H., Reimel de Carrasquel, S., Munoz, C., Hernandez, M., Murakami, F., et al. (2002). Social axioms: The search for universal dimensions of general beliefs about how the world functions. Journal of Cross-Cultural Psychology, 33, 286-302. https://doi.org/10.1177/0022022102033003005",
+      "doi": "10.1177/0022022102033003005",
+      "articleUrl": "https://doi.org/10.1177/0022022102033003005",
+      "sample": "Students and adults in Hong Kong and Venezuela, later 40 societies.",
+      "reliability": "Factor alphas around .60 to .74 for some factors (see source).",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-131",
+      "name": "Tightness and Looseness Scale",
+      "abbreviation": "T&LS",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "itemCount": 6,
+      "responseFormat": "6-point agreement scale.",
+      "purpose": "Measures how tight (strong norms, low tolerance of deviance) or loose a society's culture is.",
+      "authors": "Gelfand, M. J.; Raver, J. L.; Nishii, L. H.; Leslie, L. M.; Lun, J.; Lim, B. C.",
+      "year": 2011,
+      "source": "Gelfand, M. J., Raver, J. L., Nishii, L. H., Leslie, L. M., Lun, J., Lim, B. C., et al. (2011). Differences between tight and loose cultures: A 33-nation study. Science, 332, 1100-1104. https://doi.org/10.1126/science.1197754",
+      "doi": "10.1126/science.1197754",
+      "articleUrl": "https://doi.org/10.1126/science.1197754",
+      "sample": "Students and adults in 33 nations.",
+      "reliability": "National-level alpha .85.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report survey"
+      ]
+    },
+    {
+      "id": "MPSC-132",
+      "name": "General Intergroup Contact Quantity and Contact Quality",
+      "abbreviation": "CQCQ",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "itemCount": 10,
+      "responseFormat": "7-point rating scales (five-point versions also used).",
+      "purpose": "Measures how much contact a person has with an outgroup and how good that contact is.",
+      "authors": "Islam, M. R.; Hewstone, M.",
+      "year": 1993,
+      "source": "Islam, M. R., & Hewstone, M. (1993). Dimensions of contact as predictors of intergroup anxiety, perceived outgroup variability, and outgroup attitude: An integrative model. Personality and Social Psychology Bulletin, 19, 700-710. https://doi.org/10.1177/0146167293196005",
+      "doi": "10.1177/0146167293196005",
+      "articleUrl": "https://doi.org/10.1177/0146167293196005",
+      "sample": "Hindu and Muslim students in Bangladesh.",
+      "reliability": "Quantity alpha .82 to .90.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, predictive validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-133",
+      "name": "Cross-Group Friendships",
+      "abbreviation": "CGF",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "responseFormat": "5-point rating scale; two-item and four-item versions.",
+      "purpose": "Measures the number and closeness of a person's friendships with outgroup members.",
+      "authors": "Turner, R. N.; Hewstone, M.; Voci, A.",
+      "year": 2007,
+      "source": "Turner, R. N., Hewstone, M., & Voci, A. (2007). Reducing explicit and implicit outgroup prejudice via direct and extended contact: The mediating role of self-disclosure and intergroup anxiety. Journal of Personality and Social Psychology, 93, 369-388. https://doi.org/10.1037/0022-3514.93.3.369",
+      "doi": "10.1037/0022-3514.93.3.369",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.93.3.369",
+      "sample": "UK students and adults in several studies.",
+      "reliability": "Alpha .84 for the two-item version.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-134",
+      "name": "Extended Contact via Work Colleagues, Neighbors, Friends, and Family Members",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "responseFormat": "6-point rating scale.",
+      "purpose": "Measures extended contact: knowing ingroup neighbors, colleagues, friends and family who have outgroup friends.",
+      "authors": "Tausch, N.; Hewstone, M.; Schmid, K.; Hughes, J.; Cairns, E.",
+      "year": 2011,
+      "source": "Tausch, N., Hewstone, M., Schmid, K., Hughes, J., & Cairns, E. (2011). Extended contact effects as a function of closeness of relationship with ingroup contacts. Group Processes & Intergroup Relations, 14, 239-254. https://doi.org/10.1177/1368430210390534",
+      "doi": "10.1177/1368430210390534",
+      "articleUrl": "https://doi.org/10.1177/1368430210390534",
+      "sample": "424 adults in Northern Ireland.",
+      "reliability": "Alpha .73 to .84 across contact types.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity.",
+      "respondent": "self",
+      "populations": [
+        "parents-families",
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-135",
+      "name": "Group Membership Salience During Contact: Measure 1",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "itemCount": 3,
+      "responseFormat": "5-point agreement scale.",
+      "purpose": "Measures how salient group memberships were during contact with outgroup members.",
+      "authors": "Voci, A.; Hewstone, M.",
+      "year": 2003,
+      "source": "Voci, A., & Hewstone, M. (2003). Intergroup contact and prejudice towards immigrants in Italy: The mediational role of anxiety and the moderational role of group salience. Group Processes and Intergroup Relations, 6, 37-54. https://doi.org/10.1177/1368430203006001011",
+      "doi": "10.1177/1368430203006001011",
+      "articleUrl": "https://doi.org/10.1177/1368430203006001011",
+      "sample": "Italian adults reporting contact with immigrants.",
+      "reliability": "Alpha .63.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-136",
+      "name": "Stereotype Content Model",
+      "abbreviation": "SCM",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "responseFormat": "5-point scales from not at all to extremely; groups in columns, traits in rows.",
+      "purpose": "Measures how groups in a society are seen on warmth and competence, the two main dimensions of stereotypes.",
+      "authors": "Fiske, S. T.; Cuddy, A. J.; Glick, P.; Xu, J.",
+      "year": 2002,
+      "source": "Fiske, S. T., Cuddy, A. J., Glick, P., & Xu, J. (2002). A model of (often mixed) stereotype content: Competence and warmth respectively follow from perceived status and competition. Journal of Personality and Social Psychology, 82(6), 878-902. https://doi.org/10.1037/0022-3514.82.6.878",
+      "doi": "10.1037/0022-3514.82.6.878",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.82.6.878",
+      "sample": "US students and adults; later many countries.",
+      "reliability": "Alpha averaged .86 (.67 to .94).",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report rating task",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-137",
+      "name": "Evaluation Thermometer",
+      "abbreviation": "ET",
+      "collection": "Psychological",
+      "groups": [
+        "sexuality-gender",
+        "social-attitudes-culture"
+      ],
+      "itemCount": 1,
+      "responseFormat": "Single rating from 0 to 100 degrees.",
+      "purpose": "Measures overall evaluation of a target group (originally gay men and lesbians) on a single feeling-thermometer item.",
+      "authors": "Haddock, G.; Zanna, M. P.; Esses, V. M.",
+      "year": 1993,
+      "source": "Haddock, G., Zanna, M. P., & Esses, V. M. (1993). Assessing the structure of prejudicial attitudes: The case of attitudes toward homosexuals. Journal of Personality and Social Psychology, 65, 1105-1118. https://doi.org/10.1037/0022-3514.65.6.1105",
+      "doi": "10.1037/0022-3514.65.6.1105",
+      "articleUrl": "https://doi.org/10.1037/0022-3514.65.6.1105",
+      "sample": "145 undergraduates.",
+      "reliability": "Test-retest .77.",
+      "validity": "Evidence reported: concurrent validity, convergent validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "college-students"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report rating"
+      ]
+    },
+    {
+      "id": "MPSC-138",
+      "name": "Internalized Homophobia Scale-Revised",
+      "abbreviation": "IHP-R",
+      "collection": "Psychological",
+      "groups": [
+        "mental-health",
+        "sexuality-gender"
+      ],
+      "itemCount": 9,
+      "responseFormat": "5-point agreement scale (originally given as an interview).",
+      "purpose": "Measures internalized homophobia in gay and bisexual men and women.",
+      "authors": "Herek, G. M.; Gillis, J. R.; Cogan, J. C.",
+      "year": 2009,
+      "source": "Herek, G. M., Gillis, J. R., & Cogan, J. C. (2009). Internalized stigma among sexual minority adults: Insights from a social psychological perspective. Journal of Counseling Psychology, 56, 32-43. https://doi.org/10.1037/a0014672",
+      "doi": "10.1037/a0014672",
+      "articleUrl": "https://doi.org/10.1037/a0014672",
+      "sample": "More than 1,000 gay and bisexual men in New York; later lesbian, gay and bisexual adults.",
+      "reliability": "Alpha .71 to .85.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
+      ]
+    },
+    {
+      "id": "MPSC-143",
+      "name": "Big Five Questionnaire",
+      "abbreviation": "BFQ",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 132,
+      "responseFormat": "5-point scale.",
+      "purpose": "Measures the Big Five personality dimensions (energy, friendliness, conscientiousness, emotional stability, openness) with facets and a lie scale.",
+      "authors": "Caprara, G. V.; Barbaranelli, C.; Borgogni, L.; Perugini, M.",
+      "year": 1993,
+      "source": "Caprara, G. V., Barbaranelli, C., Borgogni, L., & Perugini, M. (1993). The Big Five Questionnaire: A new questionnaire to assess the five factor model. Personality and Individual Differences, 15, 281-288. https://doi.org/10.1016/0191-8869(93)90218-r",
+      "doi": "10.1016/0191-8869(93)90218-r",
+      "articleUrl": "https://doi.org/10.1016/0191-8869(93)90218-r",
+      "sample": "Italian students and adults; translated versions.",
+      "reliability": "Alpha .55 to .85 across countries.",
+      "validity": "See source.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report inventory"
+      ]
+    },
+    {
+      "id": "MPSC-145",
+      "name": "NEO Personality Inventory, Revised",
+      "abbreviation": "NEO-PI-R",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 240,
+      "responseFormat": "5-point agreement scale; self and observer forms.",
+      "purpose": "Measures the five-factor model of personality with 30 facets, six per domain.",
+      "authors": "Costa, P. T.; McCrae, R. R.",
+      "year": 1992,
+      "source": "Costa, P. T., Jr., & McCrae, R. R. (1992). Revised NEO Personality Inventory (NEO-PI-R) and NEO Five-Factor Inventory (NEO-FFI) professional manual. Psychological Assessment Resources.",
+      "sample": "US normative samples; many translations.",
+      "reliability": "Facet medians .62 to .70 across cultures (see source).",
+      "validity": "Evidence reported: construct validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report inventory"
+      ]
+    },
+    {
+      "id": "MPSC-146",
+      "name": "HEXACO Personality Inventory",
+      "abbreviation": "HEXACO-PI-R",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 100,
+      "responseFormat": "5-point agreement scale; 200- and 60-item versions exist.",
+      "purpose": "Measures six personality dimensions: honesty-humility, emotionality, extraversion, agreeableness, conscientiousness and openness.",
+      "authors": "Lee, K.; Ashton, M. C.",
+      "year": 2004,
+      "source": "Lee, K., & Ashton, M. C. (2004). Psychometric properties of the HEXACO Personality Inventory. Multivariate Behavioral Research, 39, 329-358. https://doi.org/10.1207/s15327906mbr3902_8",
+      "doi": "10.1207/s15327906mbr3902_8",
+      "articleUrl": "https://doi.org/10.1207/s15327906mbr3902_8",
+      "sample": "Canadian, Dutch and Italian students and adults.",
+      "reliability": "Alpha .79 to .92 in several samples.",
+      "validity": "See source.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report inventory"
+      ]
+    },
+    {
+      "id": "MPSC-148",
+      "name": "Nonverbal Personality Questionnaire",
+      "abbreviation": "NPQ",
+      "collection": "Psychological",
+      "groups": [
+        "personality"
+      ],
+      "itemCount": 136,
+      "responseFormat": "7-point likelihood scale for each pictured behavior.",
+      "purpose": "Measures 16 personality traits using pictures of behaviors instead of words, for use across languages and cultures.",
+      "authors": "Paunonen, S. V.; Jackson, D. N.; Keinonen, M.",
+      "year": 1990,
+      "source": "Paunonen, S. V., Jackson, D. N., & Keinonen, M. (1990). The structured nonverbal assessment of personality. Journal of Personality, 58, 481-502. https://doi.org/10.1111/j.1467-6494.1990.tb00239.x",
+      "doi": "10.1111/j.1467-6494.1990.tb00239.x",
+      "articleUrl": "https://doi.org/10.1111/j.1467-6494.1990.tb00239.x",
+      "sample": "Students in several countries.",
+      "reliability": "Alpha .38 to .91 across traits and cultures.",
+      "validity": "Evidence reported: convergent validity, discriminant validity.",
+      "respondent": "self",
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Nonverbal self-report inventory"
+      ]
+    },
+    {
+      "id": "MPSC-150",
+      "name": "Valenced Contact",
+      "abbreviation": "VC",
+      "collection": "Psychological",
+      "groups": [
+        "social-attitudes-culture"
+      ],
+      "responseFormat": "4-point frequency scale.",
+      "purpose": "Measures how often a person has positive and negative contact experiences with an outgroup.",
+      "authors": "Barlow, F. K.; Paolini, S.; Pedersen, A.",
+      "year": 2012,
+      "source": "Barlow, F. K., Paolini, S., Pedersen, A., et al. (2012). The contact caveat: Negative contact predicts increased prejudice more than positive contact predicts reduced prejudice. Personality and Social Psychology Bulletin, 38, 1629-1643. https://doi.org/10.1177/0146167212457953",
+      "doi": "10.1177/0146167212457953",
+      "articleUrl": "https://doi.org/10.1177/0146167212457953",
+      "sample": "1,383 German adults; later Australian and US samples.",
+      "reliability": "Alpha .78 for both positive and negative contact.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity, predictive validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale",
+        "Number of items: See source"
+      ]
+    },
+    {
+      "id": "MPSC-151",
+      "name": "Group Membership Salience During Contact: Measure 2",
+      "collection": "Psychological",
+      "groups": [
+        "relationships-family",
+        "social-attitudes-culture"
+      ],
+      "itemCount": 4,
+      "responseFormat": "7-point rating scale for each grandparent.",
+      "purpose": "Measures how salient age-group membership is during contact with grandparents.",
+      "authors": "Harwood, J.; Hewstone, M.; Paolini, S.; Voci, A.",
+      "year": 2005,
+      "source": "Harwood, J., Hewstone, M., Paolini, S., & Voci, A. (2005). Grandparent-grandchild contact and attitudes towards older adults: Moderator and mediator effects. Personality and Social Psychology Bulletin, 31, 393-406. https://doi.org/10.1177/0146167204271577",
+      "doi": "10.1177/0146167204271577",
+      "articleUrl": "https://doi.org/10.1177/0146167204271577",
+      "sample": "US young adults rating each grandparent.",
+      "reliability": "Alpha .76 to .80 across grandparents.",
+      "validity": "Evidence reported: concurrent validity, construct validity, convergent validity, discriminant validity, factorial validity.",
+      "respondent": "self",
+      "populations": [
+        "adults"
+      ],
+      "languages": [
+        "English"
+      ],
+      "verification": "verified",
+      "notes": [
+        "Test type: Self-report scale"
       ]
     },
     {

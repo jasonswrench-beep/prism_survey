@@ -223,3 +223,12 @@ The pipeline runs from end to end on the benchmark folders: of the 57 articles, 
     - An article's "1 = ..., 2 = ..." line keeps every label and its number, and its scoring paragraph is read with the importer's rules. A capital letter whose font gives it the width of a space no longer splits its word.
     - Change the context finds and makes plurals that change the word, and gives every word of a new target a capital where the old one had one in a title.
 100. **These fixes ship as 1.2.0** (2026-12-16), since they add a block, two fields and an option. The questionnaire's title prints on existing questionnaires too, so the release notes open with it: a working title can name a condition.
+
+## The third batch of measures (2026-12-16)
+
+101. **107 more measures, making 4,285.** Jason's verified third batch of 2026-12-16 holds 110 measures (ids MPSC-005 to MPSC-151, with gaps).
+    - Three were in the catalogue already under another name, so they are kept once and the new id is recorded on the older record: MPSC-085 on 3349 (Schutte Emotional Intelligence Scale), MPSC-089 on 1762 (General Relationship Attitudes Scale) and MPSC-144 on 2524 (the NEO-FFI). Nothing else in the 4,178 shipped records changes.
+    - Groups and populations are those in Jason's file, except that Managers and firms was taken off two sensation seeking scales (MPSC-073 and MPSC-079), whose samples are not managers.
+    - Six author lists that left out authors were completed from the article's own record, with one misprinted name in a reference (MPSC-005), and MPSC-063 takes its name from its article.
+    - Checked together with the first two batches' workbook: 0 problems. Every DOI was looked up and leads to the article its reference names; 11 of the 107 have none.
+    - Ships as 1.2.1, since nothing but the catalogue changes, as 1.1.1 did (decision 98).
