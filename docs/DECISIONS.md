@@ -222,3 +222,4 @@ The pipeline runs from end to end on the benchmark folders: of the 57 articles, 
     - `variableStem` and `scoring.minAnswered` are optional fields, so the scale file stays at version 1.
     - An article's "1 = ..., 2 = ..." line keeps every label and its number, and its scoring paragraph is read with the importer's rules. A capital letter whose font gives it the width of a space no longer splits its word.
     - Change the context finds and makes plurals that change the word, and gives every word of a new target a capital where the old one had one in a title.
+100. **These fixes ship as 1.2.0** (2026-12-16), since they add a block, two fields and an option. The questionnaire's title prints on existing questionnaires too, so the release notes open with it: a working title can name a condition.

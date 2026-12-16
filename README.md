@@ -30,7 +30,7 @@ Phase 6 (the Comm Add On) has its first part: the Directory of Communication Rel
 
 The measure library is built: 4,178 published measures in 18 categories, with the Comm Directory as the Communication category, in one Measures tab with filters for who answers, population, length, language, collection and verification. Each record describes the measure and links to the original article; it never holds the items (decision 96). The catalogue ships as [addons/measures/catalogue.json](addons/measures/catalogue.json), built from the audited workbook by **Prism Survey Measures Check.bat** (see [docs/CATALOGUE-BUILD-NOTE.md](docs/CATALOGUE-BUILD-NOTE.md)).
 
-Version 0.1.0 is ready to release once it has been tried by hand: what it does and does not do is in [docs/RELEASE-NOTES-0.1.0.md](docs/RELEASE-NOTES-0.1.0.md).
+The current version is 1.2.0, signed, for Windows and for Macs with Apple silicon ([releases](https://github.com/jasonswrench-beep/prism_survey/releases)). What is new in it is in [docs/RELEASE-NOTES-1.2.0.md](docs/RELEASE-NOTES-1.2.0.md).
 
 Phase 7 (recommendations) is built for its three rule-based bases: in the study builder, "Suggest measures" offers library scales and Comm Directory entries in the same area as the study's scales, leaves out near-copies of what is already there, weighs their length against the time the researcher sets and their format against the rest of the study, and favours measures used together in the researcher's earlier studies. Every suggestion shows its reasons.
 

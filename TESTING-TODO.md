@@ -1,5 +1,14 @@
 # What only a person can check
 
+## 1.2.0: open questions and the books' fixes (2026-12-16)
+
+- [ ] Install the 1.2.0 setup over 1.1.1, or let Help, Check for updates install it: Help says 1.2.0, and the Start menu and desktop shortcuts are there.
+- [ ] Open a questionnaire of your own made in 1.1.1 and export the respondent copy: its title prints at the top, and turning off Questionnaire title on the respondent copy takes it away.
+- [ ] Add an Open question with a box 6 lines high, export the respondent copy, and write in the box in Word and by hand on a printed page.
+- [ ] On one of your own scales, fill in Items that must be answered and Item names in the data start with, then export the researcher copy: both are there.
+- [ ] Use Find in an article on two of your own articles and check every point label, the scoring and the instructions against the page.
+- [ ] Use Change the context on a scale whose target has a plural that changes the word, and read every reworded item, the title and the instructions.
+
 ## 1.1.1: 84 more measures (2026-12-12)
 
 - [ ] Install the 1.1.1 setup over 1.1.0, or let Help, Check for updates install it: the Measures tab holds 4,789 measures.
